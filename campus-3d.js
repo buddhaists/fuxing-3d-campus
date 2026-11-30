@@ -18048,6 +18048,49 @@ function buildSportsLayer() {
 
   // 8) v2.12.6 依 Google 空拍：運動場內場僅為草皮，無跳遠助跑道、沙坑等設施（原跳遠設施與警示錐移除）
 
+  // 8.5) v2.13.4 依 Google Earth 2026/10/4 空拍底圖補建：西側 100 公尺直線跑道向北延伸段（lz = −35.5 ～ −65.0 m）
+  {
+    const chuteW = rx - innerCurbR; // 6.95 m（6 道標準寬度）
+    const chuteZ1 = -65.0, chuteZ2 = cz - straight / 2; // −65.0 ～ −35.5 m
+    const chuteLen = chuteZ2 - chuteZ1;
+    const chuteCx = cx - (rx + innerCurbR) / 2;
+    const chuteCz = (chuteZ1 + chuteZ2) / 2;
+    // 外緣白色路緣石（西側、東側與北端收口）
+    const chuteCurb = new THREE.Mesh(
+      new THREE.PlaneGeometry(chuteW + 0.70, chuteLen + 0.35),
+      outerCurbMesh.material
+    );
+    chuteCurb.rotation.x = -Math.PI / 2;
+    chuteCurb.position.set(chuteCx, 0.081, chuteCz - 0.175);
+    chuteCurb.receiveShadow = true;
+    tg.add(chuteCurb);
+    // 紅色 PU 直線延伸跑道本體
+    const chutePU = new THREE.Mesh(
+      new THREE.PlaneGeometry(chuteW, chuteLen),
+      trackMesh.material
+    );
+    chutePU.rotation.x = -Math.PI / 2;
+    chutePU.position.set(chuteCx, 0.101, chuteCz);
+    chutePU.receiveShadow = true;
+    tg.add(chutePU);
+    // 5 條白色直線分道線（對齊環形跑道 6 道寬度）
+    const chuteLineMat = new THREE.LineBasicMaterial({ color: 0xf5f5f0, transparent: true, opacity: 0.72 });
+    for (let l = 1; l <= 5; l++) {
+      const lx = cx - (rx - l * 1.15);
+      const lGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(lx, 0.131, chuteZ1 + 0.4),
+        new THREE.Vector3(lx, 0.131, chuteZ2)
+      ]);
+      tg.add(new THREE.Line(lGeo, chuteLineMat));
+    }
+    // 北端白色起跑線
+    const startLineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(cx - rx + 0.15, 0.132, chuteZ1 + 1.8),
+      new THREE.Vector3(cx - innerCurbR - 0.15, 0.132, chuteZ1 + 1.8)
+    ]);
+    tg.add(new THREE.Line(startLineGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })));
+  }
+
   // v2.12.54 跑道本體（步道、緣石、PU、分道線、草皮）繞中心旋轉 5.07°，與航照及校舍同方向
   {
     const t = TRACK_CFG.th * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
@@ -24518,7 +24561,7 @@ let planShowExt = false;   // v2.12.87 依使用者指示移除「處室分機�
 let planShowPaths = true;
 let planShowTrees = true;
 let planShowImg = false;
-let planShowSat = false;   // v2.12.32 疊加空拍底圖（校園樹木資訊平臺航照，已依樹木普查座標對位）
+let planShowSat = false;   // v2.13.4 疊加空拍底圖（Google Earth 2026/10/4 衛星空拍圖，已精準對位至 3D 座標）
 let _satTex = null;
 
 const plan3DOverlayGroup = new THREE.Group();
@@ -27499,11 +27542,11 @@ function renderPlanSvg() {
   // 4) Update 3D Official Floor Plan Texture Overlay (`☐ 疊加官方原圖`)
   while (planImg3DGroup.children.length) planImg3DGroup.remove(planImg3DGroup.children[0]);
   if (planShowSat) {
-    // 空拍底圖：涵蓋模型座標 x −140～130 m、z −100～78 m（assets/sat_aligned.jpg，每公尺 5 像素）
+    // 空拍底圖：涵蓋模型座標 x −140～130 m、z −79～75 m（Google Earth 2026/10/4 正射對位，assets/sat_aligned.jpg，每公尺 5 像素）
     if (!_satTex) { _satTex = new THREE.TextureLoader().load('./assets/sat_aligned.jpg', () => requestRender(4)); _satTex.colorSpace = THREE.SRGBColorSpace; }
-    const satMesh = new THREE.Mesh(new THREE.PlaneGeometry(270, 178), new THREE.MeshBasicMaterial({ map: _satTex, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide }));
+    const satMesh = new THREE.Mesh(new THREE.PlaneGeometry(270, 154), new THREE.MeshBasicMaterial({ map: _satTex, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide }));
     satMesh.rotation.x = -Math.PI / 2;
-    satMesh.position.set(-5, 0.4, -11);
+    satMesh.position.set(-5, 0.4, -2);
     satMesh.renderOrder = 5;
     planImg3DGroup.add(satMesh);
   }
@@ -27767,7 +27810,7 @@ document.getElementById('plan-show-trees')?.addEventListener('change', e => {
 document.getElementById('plan-show-sat')?.addEventListener('change', e => {
   planShowSat = e.target.checked;
   renderPlanSvg();
-  showToast(planShowSat ? '已疊加校園空拍底圖（依樹木普查座標對位，可比對模型與實景）' : '已關閉空拍底圖');
+  showToast(planShowSat ? '已疊加校園空拍底圖（Google Earth 2026/10/4 航照對位，可比對模型與實景）' : '已關閉空拍底圖');
 });
 document.getElementById('plan-show-img')?.addEventListener('change', e => {
   planShowImg = e.target.checked;

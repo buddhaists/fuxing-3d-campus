@@ -1,12 +1,12 @@
 // 屏東縣屏東市復興國小 3D 數位校園 (Service Worker)
-// Version: fuxing-3d-campus-v2.13.3
+// Version: fuxing-3d-campus-v2.13.4
 
-const CACHE_NAME = 'fuxing-3d-campus-v2.13.3';
+const CACHE_NAME = 'fuxing-3d-campus-v2.13.4';
 
 // 長效靜態快取：three.js、vendor、tex/ 實景貼圖照片等「幾乎不會隨每次改版變動」的資源。
 // 與程式碼快取分開，改版時不會被清除，回訪使用者不必重新下載十幾 MB 的圖片。
 // 若更換了 vendor/ 或 tex/ 內的檔案內容但檔名不變，請遞增這個版本號才會讓使用者更新。
-const STATIC_CACHE = 'fuxing-3d-campus-static-v1';
+const STATIC_CACHE = 'fuxing-3d-campus-static-v2';
 const isStaticAsset = pathname => /\/(vendor|tex)\//.test(pathname);
 
 // 核心極速快取清單 (App Shell + 3D 引擎 + 1:1 2.5D 高清預覽底圖 + 核心平面圖 + 離線 QR Code)
