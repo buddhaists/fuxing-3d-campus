@@ -1985,9 +1985,10 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     };
 
     // ------------------------------------------------------------------------
-    // A. 北棟前中偏西 L 形主草坪（嚴格依 FSPS_Middle_004.png 1:1 尺寸：南寬 18.4m、北寬 16.0m、深 6.3m，東北角內凹 2.4m×1.8m）
-    //    北緣退縮北棟樓梯 2.7m（z = -19.50 ～ -13.20），x = -11.50 ～ +6.90
+    // A. 北棟前中偏西 L 形主草坪（嚴格依分布圖02 1:1 尺寸：南寬 18.4m、北寬 16.0m、深 6.3m，東北角內凹 2.4m×1.8m；
+    //    後段整體東移 +3.00m 至 x = -8.50 ～ +9.90，東緣切齊北棟中央階梯 ax(11)=+9.53）
     // ------------------------------------------------------------------------
+    const markA = nfg.children.length;
     {
       const curbW = 0.13, curbH = 0.075, lawnH = 0.055;
       // 西側主草坪（16.0m × 6.3m：x = -11.50..+4.50, z = -19.50..-13.20）
@@ -2041,9 +2042,9 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     }
 
     // ------------------------------------------------------------------------
-    // B. 西北角草坪（嚴格依 FSPS_Middle_004.png 1:1 尺寸：3.9m × 5.4m 矩形，移除圖上未標示之北段延伸與紅磚區）
-    //    x = -22.15 ～ -18.25 (寬 3.90m), z = -19.60 ～ -14.20 (深 5.40m)
+    // B. 西棟大樓東北側草坪（3.9m × 5.4m 矩形，後段西移 -0.68m 至 x = -22.83 ～ -18.93，西緣距西棟東立面精準 2.10m）
     // ------------------------------------------------------------------------
+    const markB = nfg.children.length;
     {
       const curbW = 0.13, curbH = 0.075, lawnH = 0.055;
       addBox(nfg, 3.90 - curbW * 2, lawnH, 5.40 - curbW * 2, makeLawnMat(3.9 / 2.4, 5.4 / 2.4), -20.20, yBase + lawnH / 2, -16.90, false);
@@ -2074,8 +2075,10 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     // （原 Section C 東側微丘草地已依 FSPS_Middle_004.png 移除，改為開闊連鎖磚步道）
 
     // ------------------------------------------------------------------------
-    // D. 東北角 5.7m × 6.9m 黑紅格紋安全橡膠地墊（對應平面圖 5.7M×6.9M 深綠區，東緣 x = 37.20 與共融遊戲場無縫相接）
+    // D. 東北角 5.7m × 6.9m 安全橡膠地墊區（後段東移 +3.35m、南移 +0.90m：x = 34.85 ～ 40.55，
+    //    北緣與北棟 L 形草地齊平，東緣與緊貼東棟樓梯之共融遊戲場無縫相接）
     // ------------------------------------------------------------------------
+    const markD = nfg.children.length;
     const rubberMat = new THREE.MeshStandardMaterial({ map: makeRubberMatTex(), roughness: 0.90 });
     addBox(nfg, 5.70, 0.07, 6.90, rubberMat, 34.35, yBase + 0.035, -16.95, false);
     // 地墊北緣與西緣灰水泥收邊與排水溝帶（附不鏽鋼方形排水格柵）
@@ -2104,6 +2107,18 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
       }
       nfg.add(wb);
     }
+
+    // 依「中庭草地區域分布圖02.png」與 Google Earth 衛星圖精準平移三區（由後往前切分確保索引穩定）
+    const shiftRange = (from, to, dx, dz) => {
+      const sub = new THREE.Group();
+      sub.position.set(dx, 0, dz);
+      for (const ch of nfg.children.slice(from, to)) sub.add(ch);
+      nfg.add(sub);
+    };
+    const endD = nfg.children.length;
+    shiftRange(markD, endD, 3.35, 0.90);
+    shiftRange(markB, markD, -0.68, 0.0);
+    shiftRange(markA, markB, 3.00, 0.0);
   }
   NORTH_XF.apply(nfgRoot);
 
@@ -2265,8 +2280,8 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
 {
   const pg = new THREE.Group();
   pg.userData = { landmarkId: 'playground-zone' };
-  // 位置：嚴格依 FSPS_Middle_004.png 與南移 +5.0m 後之 5.7m×6.9m 黑紅橡膠地墊東緣 (x = 37.20) 及南緣 (z = -8.50) 無縫貼齊，寬 8.4m、向北棟多凸出 2.4m（深 9.3m）
-  const px = 41.40, pz = -13.15;
+  // 位置：依「中庭草地區域分布圖02.png」與 Google Earth 衛星圖：東緣 (x = 48.95) 緊貼東棟樓梯西緣、西緣 (x = 40.55) 與南緣 (z = -7.60) 無縫貼齊 5.7m×6.9m 地墊區，向北多凸出 2.4m（深 9.3m）
+  const px = 44.75, pz = -12.25;
   pg.position.y = 0.16 - COURTYARD_SINK.D;   // 中庭鋪面（已下沉）之上
 
   const postGreen = new THREE.MeshStandardMaterial({ color: 0x3aa346, roughness: 0.38, metalness: 0.1 });
