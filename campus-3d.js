@@ -1982,48 +1982,48 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     };
 
     // ------------------------------------------------------------------------
-    // A. 北棟前中偏西 L 形主草坪（依 FSPS_Middle_004.png 輪廓與東/西棟 3F 實景校正：中央走道精確維持約 3 格 2.7m 連鎖磚寬 ≈ 8.5m）
-    //    z = -19.50 ～ -7.20 (深 12.30m，北緣退縮北棟樓梯 2.7m)，x = -11.50 ～ +6.90 (南寬 18.4m / 北寬 16.0m，東北角內凹 2.4m×2.8m)
+    // A. 北棟前中偏西 L 形主草坪（嚴格依 FSPS_Middle_004.png 1:1 尺寸：南寬 18.4m、北寬 16.0m、深 6.3m，東北角內凹 2.4m×1.8m）
+    //    北緣退縮北棟樓梯 2.7m（z = -19.50 ～ -13.20），x = -11.50 ～ +6.90
     // ------------------------------------------------------------------------
     {
       const curbW = 0.13, curbH = 0.075, lawnH = 0.055;
-      // 西側主草坪（16.0m × 12.3m：x = -11.50..+4.50, z = -19.50..-7.20）
-      addBox(nfg, 16.00 - curbW, lawnH, 12.30 - curbW * 2, makeLawnMat(16.0 / 2.6, 12.3 / 2.6), -3.50 + curbW / 2, yBase + lawnH / 2, -13.35, false);
-      // 東南突出翼（2.4m × 9.5m：x = +4.50..+6.90, z = -16.70..-7.20，與西段無縫相連）
-      addBox(nfg, 2.40, lawnH, 9.50 - curbW * 2, makeLawnMat(2.4 / 2.6, 9.5 / 2.6), 5.70 - curbW / 2, yBase + lawnH / 2, -11.95, false);
+      // 西側主草坪（16.0m × 6.3m：x = -11.50..+4.50, z = -19.50..-13.20）
+      addBox(nfg, 16.00 - curbW, lawnH, 6.30 - curbW * 2, makeLawnMat(16.0 / 2.6, 6.3 / 2.6), -3.50 + curbW / 2, yBase + lawnH / 2, -16.35, false);
+      // 東南突出翼（2.4m × 4.5m：x = +4.50..+6.90, z = -17.70..-13.20，與西段無縫相連）
+      addBox(nfg, 2.40, lawnH, 4.50 - curbW * 2, makeLawnMat(2.4 / 2.6, 4.5 / 2.6), 5.70 - curbW / 2, yBase + lawnH / 2, -15.45, false);
       // 連續 L 形外圍平緣灰水泥緣石
-      addBox(nfg, 18.40, curbH, curbW, curbGreyMat, -2.30, yBase + curbH / 2, -7.20 + curbW / 2, false);  // 南緣 (18.4m)
+      addBox(nfg, 18.40, curbH, curbW, curbGreyMat, -2.30, yBase + curbH / 2, -13.20 + curbW / 2, false); // 南緣 (18.4m)
       addBox(nfg, 16.00, curbH, curbW, curbGreyMat, -3.50, yBase + curbH / 2, -19.50 + curbW / 2, false); // 北緣 (16.0m)
-      addBox(nfg, curbW, curbH, 12.30, curbGreyMat, -11.50 + curbW / 2, yBase + curbH / 2, -13.35, false);// 西緣 (12.3m)
-      addBox(nfg, curbW, curbH, 9.50, curbGreyMat, 6.90 - curbW / 2, yBase + curbH / 2, -11.95, false);   // 東南緣 (9.5m)
-      addBox(nfg, 2.40, curbH, curbW, curbGreyMat, 5.70, yBase + curbH / 2, -16.70 + curbW / 2, false);   // 東北內凹南緣 (2.4m)
-      addBox(nfg, curbW, curbH, 2.80, curbGreyMat, 4.50 - curbW / 2, yBase + curbH / 2, -18.10, false);   // 東北內凹西緣 (2.8m)
+      addBox(nfg, curbW, curbH, 6.30, curbGreyMat, -11.50 + curbW / 2, yBase + curbH / 2, -16.35, false); // 西緣 (6.3m)
+      addBox(nfg, curbW, curbH, 4.50, curbGreyMat, 6.90 - curbW / 2, yBase + curbH / 2, -15.45, false);   // 東南緣 (4.5m)
+      addBox(nfg, 2.40, curbH, curbW, curbGreyMat, 5.70, yBase + curbH / 2, -17.70 + curbW / 2, false);  // 東北內凹南緣 (2.4m)
+      addBox(nfg, curbW, curbH, 1.80, curbGreyMat, 4.50 - curbW / 2, yBase + curbH / 2, -18.60, false);  // 東北內凹西緣 (1.8m)
       // 南緣與西緣外側連續水泥排水蓋板帶與方形金屬格柵
-      addBox(nfg, 19.00, 0.036, 0.54, concreteStripMat, -2.30, yBase + 0.018, -6.86, false);
+      addBox(nfg, 19.00, 0.036, 0.54, concreteStripMat, -2.30, yBase + 0.018, -12.86, false);
       for (let gIdx = 0; gIdx < 7; gIdx++) {
-        addBox(nfg, 0.40, 0.044, 0.40, grateMat, -10.50 + gIdx * 2.70, yBase + 0.022, -6.86, false);
+        addBox(nfg, 0.40, 0.044, 0.40, grateMat, -10.50 + gIdx * 2.70, yBase + 0.022, -12.86, false);
       }
-      addBox(nfg, 0.54, 0.036, 12.84, concreteStripMat, -11.84, yBase + 0.018, -13.10, false);
-      for (let gIdx = 0; gIdx < 5; gIdx++) {
-        addBox(nfg, 0.40, 0.044, 0.40, grateMat, -11.84, yBase + 0.022, -18.50 + gIdx * 2.70, false);
+      addBox(nfg, 0.54, 0.036, 6.84, concreteStripMat, -11.84, yBase + 0.018, -16.10, false);
+      for (let gIdx = 0; gIdx < 3; gIdx++) {
+        addBox(nfg, 0.40, 0.044, 0.40, grateMat, -11.84, yBase + 0.022, -18.70 + gIdx * 2.50, false);
       }
     }
-    // 草坪內貫穿東西向之淺灰水泥分隔窄道（對齊北段 16m 範圍，對應 20261201_142607.jpg）
-    addBox(nfg, 15.70, 0.06, 0.46, concreteStripMat, -3.50, yBase + 0.035, -16.40, false);
+    // 草坪內貫穿東西向之淺灰水泥分隔窄道（對齊北段 16m 範圍）
+    addBox(nfg, 15.70, 0.06, 0.42, concreteStripMat, -3.50, yBase + 0.035, -17.90, false);
     // 3 株自然修剪挺立綠灌木
-    addNaturalShrub(-8.8, -15.3, 0.68, 1.22, false);
-    addNaturalShrub(-3.6, -15.2, 0.74, 1.30, false);
-    addNaturalShrub(1.2, -15.0, 0.72, 1.28, false);
+    addNaturalShrub(-8.8, -16.8, 0.68, 1.22, false);
+    addNaturalShrub(-3.6, -16.8, 0.74, 1.30, false);
+    addNaturalShrub(1.2, -16.7, 0.72, 1.28, false);
     // 草地西中段伴生細幹小喬木
-    addCourtyardTree(-1.4, -12.6, 1.85, 1.95, { trunkR: 0.11, lightBark: true, lean: 0.14, branches: 4, clusters: 16, heightMult: 0.92 });
+    addCourtyardTree(-1.4, -15.8, 1.85, 1.95, { trunkR: 0.11, lightBark: true, lean: 0.14, branches: 4, clusters: 16, heightMult: 0.92 });
     // 草地東段開闊茂密火焰木大喬木（穩固位於 L 形主草坪內）
-    addCourtyardTree(3.2, -12.2, 2.55, 3.35, { trunkR: 0.28, branches: 5, tallLush: true, blossoms: true });
+    addCourtyardTree(3.0, -15.8, 2.55, 3.35, { trunkR: 0.28, branches: 5, tallLush: true, blossoms: true });
     // 南緣整齊排列之彩色小風車列（8 支均布於 18.4m 南緣內側）
     {
       const pwColors = [0xe84855, 0xf4c430, 0x3a86ff, 0xff6b9d, 0x2ec4b6, 0xff9f1c];
       const stickMat = new THREE.MeshStandardMaterial({ color: 0xc2b280, roughness: 0.85 });
       for (let i = 0; i < 8; i++) {
-        const px = -10.2 + i * 2.24, pz = -7.62;
+        const px = -10.2 + i * 2.24, pz = -13.62;
         addMesh(nfg, new THREE.CylinderGeometry(0.012, 0.014, 0.68, 5), stickMat, px, yBase + 0.36, pz, false);
         const head = new THREE.Group();
         head.position.set(px, yBase + 0.68, pz + 0.03);
@@ -2038,55 +2038,56 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     }
 
     // ------------------------------------------------------------------------
-    // B. 西北角草坪（寬 3.9m × 深 9.0m：x = -22.15 ～ -18.25, z = -19.60 ～ -10.60）
+    // B. 西北角草坪（嚴格依 FSPS_Middle_004.png 1:1 尺寸：3.9m × 5.4m 矩形，移除圖上未標示之北段延伸與紅磚區）
+    //    x = -22.15 ～ -18.25 (寬 3.90m), z = -19.60 ～ -14.20 (深 5.40m)
     // ------------------------------------------------------------------------
     {
       const curbW = 0.13, curbH = 0.075, lawnH = 0.055;
-      addBox(nfg, 3.90 - curbW * 2, lawnH, 9.00 - curbW * 2, makeLawnMat(3.9 / 2.4, 9.0 / 2.4), -20.20, yBase + lawnH / 2, -15.10, false);
-      addBox(nfg, 3.90, curbH, curbW, curbGreyMat, -20.20, yBase + curbH / 2, -10.60 - curbW / 2, false); // 南緣
+      addBox(nfg, 3.90 - curbW * 2, lawnH, 5.40 - curbW * 2, makeLawnMat(3.9 / 2.4, 5.4 / 2.4), -20.20, yBase + lawnH / 2, -16.90, false);
+      addBox(nfg, 3.90, curbH, curbW, curbGreyMat, -20.20, yBase + curbH / 2, -14.20 - curbW / 2, false); // 南緣
       addBox(nfg, 3.90, curbH, curbW, curbGreyMat, -20.20, yBase + curbH / 2, -19.60 + curbW / 2, false); // 北緣
-      addBox(nfg, curbW, curbH, 9.00, curbGreyMat, -18.25 - curbW / 2, yBase + curbH / 2, -15.10, false); // 東緣
-      addBox(nfg, curbW, curbH, 9.00, curbGreyMat, -22.15 + curbW / 2, yBase + curbH / 2, -15.10, false); // 西緣
+      addBox(nfg, curbW, curbH, 5.40, curbGreyMat, -18.25 - curbW / 2, yBase + curbH / 2, -16.90, false); // 東緣
+      addBox(nfg, curbW, curbH, 5.40, curbGreyMat, -22.15 + curbW / 2, yBase + curbH / 2, -16.90, false); // 西緣
       // 東緣與南緣外側水泥排水溝帶與方形格柵
-      addBox(nfg, 0.54, 0.036, 9.54, concreteStripMat, -17.92, yBase + 0.018, -14.83, false);
-      addBox(nfg, 4.44, 0.036, 0.54, concreteStripMat, -19.93, yBase + 0.018, -10.26, false);
-      for (const gz of [-18.40, -15.70, -13.00, -10.80]) addBox(nfg, 0.40, 0.044, 0.40, grateMat, -17.92, yBase + 0.022, gz, false);
-      addBox(nfg, 0.40, 0.044, 0.40, grateMat, -20.20, yBase + 0.022, -10.26, false);
+      addBox(nfg, 0.54, 0.036, 5.94, concreteStripMat, -17.92, yBase + 0.018, -16.63, false);
+      addBox(nfg, 4.44, 0.036, 0.54, concreteStripMat, -19.93, yBase + 0.018, -13.86, false);
+      for (const gz of [-18.70, -16.50, -14.30]) addBox(nfg, 0.40, 0.044, 0.40, grateMat, -17.92, yBase + 0.022, gz, false);
+      addBox(nfg, 0.40, 0.044, 0.40, grateMat, -20.20, yBase + 0.022, -13.86, false);
     }
     // 樟樹樹基周圍自然陰影微土色草皮過渡斑
     {
       const shadeSoilMat = new THREE.MeshStandardMaterial({ color: 0x5c5b3e, roughness: 0.96, transparent: true, opacity: 0.40 });
-      const sp = addMesh(nfg, new THREE.CircleGeometry(1.05, 16), shadeSoilMat, -20.30, yBase + 0.058, -15.20, false);
+      const sp = addMesh(nfg, new THREE.CircleGeometry(1.05, 16), shadeSoilMat, -20.30, yBase + 0.058, -16.80, false);
       sp.rotation.x = -Math.PI / 2;
     }
-    // 西棟北側主景大樟樹
-    addCourtyardTree(-20.30, -15.20, 2.85, 3.55, { trunkR: 0.26, lean: 0.05, leanX: -0.04, branches: 6, tallLush: true, plaque: true });
+    // 西棟北側主景大樟樹（完全植於 3.9m×5.4m 草皮內）
+    addCourtyardTree(-20.30, -16.80, 2.85, 3.55, { trunkR: 0.26, lean: 0.05, leanX: -0.04, branches: 6, tallLush: true, plaque: true });
     // 草坪東南角標誌性「雙層圓球修剪灌木」
-    addTwoTierTopiary(-18.85, -11.45);
-    // 靠西側低矮自然綠叢
-    addNaturalShrub(-21.35, -13.20, 0.46, 0.70, false);
-    addNaturalShrub(-21.35, -17.60, 0.52, 0.85, false);
+    addTwoTierTopiary(-18.85, -14.85);
+    // 靠西側低矮自然綠叢（完全位於 3.9m×5.4m 草皮內）
+    addNaturalShrub(-21.35, -15.45, 0.46, 0.70, false);
+    addNaturalShrub(-21.35, -18.30, 0.52, 0.85, false);
 
     // （原 Section C 東側微丘草地已依 FSPS_Middle_004.png 移除，改為開闊連鎖磚步道）
 
     // ------------------------------------------------------------------------
-    // D. 東北角黑紅格紋安全橡膠地墊（寬 5.7m × 深 10.8m：x = 31.50..37.20, z = -20.40..-9.60，南緣與南棟草坪間維持約 3 格 2.7m 連鎖磚走道寬）
+    // D. 東北角 5.7m × 6.9m 黑紅格紋安全橡膠地墊（對應平面圖 5.7M×6.9M 深綠區，東緣 x = 37.20 與共融遊戲場無縫相接）
     // ------------------------------------------------------------------------
     const rubberMat = new THREE.MeshStandardMaterial({ map: makeRubberMatTex(), roughness: 0.90 });
-    addBox(nfg, 5.70, 0.07, 10.80, rubberMat, 34.35, yBase + 0.035, -15.00, false);
+    addBox(nfg, 5.70, 0.07, 6.90, rubberMat, 34.35, yBase + 0.035, -16.95, false);
     // 地墊北緣與西緣灰水泥收邊與排水溝帶（附不鏽鋼方形排水格柵）
     addBox(nfg, 6.10, 0.038, 0.62, concreteStripMat, 34.35, yBase + 0.019, -20.76, false);
     for (let gIdx = 0; gIdx < 3; gIdx++) {
       addBox(nfg, 0.40, 0.046, 0.40, grateMat, 32.15 + gIdx * 2.20, yBase + 0.023, -20.76, false);
     }
-    addBox(nfg, 0.54, 0.038, 11.10, concreteStripMat, 31.18, yBase + 0.019, -15.00, false);
-    for (const gz of [-19.00, -16.30, -13.60, -10.90]) {
+    addBox(nfg, 0.54, 0.038, 7.20, concreteStripMat, 31.18, yBase + 0.019, -16.95, false);
+    for (const gz of [-19.40, -16.95, -14.50]) {
       addBox(nfg, 0.40, 0.046, 0.40, grateMat, 31.18, yBase + 0.023, gz, false);
     }
     // 白色雙人公園長椅（坐落於橡膠地墊西南角、面向中庭）
     {
       const wb = new THREE.Group();
-      wb.position.set(31.65, yBase + 0.04, -9.40);
+      wb.position.set(31.65, yBase + 0.04, -13.30);
       const whitePaintMat = new THREE.MeshStandardMaterial({ color: 0xf2f3f0, roughness: 0.48 });
       const legMat = new THREE.MeshStandardMaterial({ color: 0xcfd3d6, roughness: 0.4, metalness: 0.4 });
       for (let s = 0; s < 3; s++) {
@@ -2261,8 +2262,8 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
 {
   const pg = new THREE.Group();
   pg.userData = { landmarkId: 'playground-zone' };
-  // 位置：與黑紅橡膠地墊東緣 (x = 37.20) 及南緣 (z = -9.60) 無縫貼齊，寬 8.4m、向北棟多凸出 2.4m（深 13.2m：z = -22.80..-9.60）
-  const px = 41.40, pz = -16.20;
+  // 位置：嚴格依 FSPS_Middle_004.png 與 5.7m×6.9m 黑紅橡膠地墊東緣 (x = 37.20) 及南緣 (z = -13.50) 無縫貼齊，寬 8.4m、向北棟多凸出 2.4m（深 9.3m）
+  const px = 41.40, pz = -18.15;
   pg.position.y = 0.16 - COURTYARD_SINK.D;   // 中庭鋪面（已下沉）之上
 
   const postGreen = new THREE.MeshStandardMaterial({ color: 0x3aa346, roughness: 0.38, metalness: 0.1 });
@@ -2284,8 +2285,8 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
   };
   const P = (x, y, z) => [px + x, y, pz + z];
 
-  // 1) 彩色 EPDM 安全地墊（8.4m × 13.2m，青綠底、米色寬弧帶、彩繪小鳥／小魚）
-  const matW = 8.4, matD = 13.2;
+  // 1) 彩色 EPDM 安全地墊（8.4m × 9.3m，青綠底、米色寬弧帶、彩繪小鳥／小魚）
+  const matW = 8.4, matD = 9.3;
   {
     const m = canvasMat(1420, 920, (ctx, W, H) => {
       ctx.fillStyle = '#3c7564'; ctx.fillRect(0, 0, W, H);
@@ -12708,11 +12709,11 @@ function buildSouthBuilding() {
   buildCircularWindowTowerBay(6, southSkyBlueTowerMat, true);
   buildCircularWindowTowerBay(10, southFreshGreenTowerMat, false);
 
-  // 14.1 洗石子收邊緣石（寬 28.5m × 深 13.2m，與北棟前草坪／橡膠地墊之間精確維持約 3 格 2.7m 連鎖磚走道寬 ≈ 8.5m）
+  // 14.1 洗石子收邊緣石（嚴格依 FSPS_Middle_004.png 1:1 尺寸：寬 28.5m × 深 8.1m，東端緊貼東側樓梯、西端留出寬敞中庭步道）
   const southCurbMat = new THREE.MeshStandardMaterial({ color: 0xbbb6aa, roughness: 0.78 });
-  const curbZ = zNorth - 13.20;
+  const curbZ = zNorth - 8.10;
   const curbX2 = ax(5) - 0.35;       // 約 +35.43m（東側樓梯西緣外側）
-  const curbX1 = curbX2 - 28.50;     // 28.5m 寬（約 +6.93m）
+  const curbX1 = curbX2 - 28.50;     // 嚴格 28.5m 寬（約 +6.93m）
   const curbW = curbX2 - curbX1;
   const curbCx = (curbX1 + curbX2) / 2;
   const hillDepth = zNorth - curbZ;
@@ -12728,14 +12729,14 @@ function buildSouthBuilding() {
       addBox(frontLand, 0.40, 0.048, 0.40, sGrateMat, curbX1 + 1.45 + gi * 2.84, PY + 0.024, curbZ - 0.36, false);
     }
     addBox(frontLand, 0.54, 0.04, hillDepth + 0.64, sDrainMat, curbX1 - 0.36, PY + 0.02, (zNorth + curbZ) / 2 - 0.32, false);
-    for (let gi = 0; gi < 5; gi++) {
-      addBox(frontLand, 0.40, 0.048, 0.40, sGrateMat, curbX1 - 0.36, PY + 0.024, curbZ + 1.20 + gi * 2.70, false);
+    for (let gi = 0; gi < 3; gi++) {
+      addBox(frontLand, 0.40, 0.048, 0.40, sGrateMat, curbX1 - 0.36, PY + 0.024, curbZ + 1.35 + gi * 2.70, false);
     }
   }
   // 全區連續草皮底板：避免山丘橢球體之間與緣石轉角露出下方花磚
   addBox(frontLand, curbW - 0.16, 0.06, hillDepth - 0.16, grassMoundMat, curbCx, PY + 0.03, (zNorth + curbZ) / 2, false);
 
-  // 14.2 微地形草坡與沙質土丘（完整收束於 28.5m × 13.2m 草坪範圍內，保留恐龍沙土丘與綠草坡起伏）
+  // 14.2 微地形草坡與沙質土丘（完整收束於 28.5m × 8.1m 草坪範圍內，保留恐龍沙土丘與綠草坡起伏）
   const sandyKnollMat = (() => {
     const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const cx = cv.getContext('2d');
     cx.fillStyle = '#5f9a45'; cx.fillRect(0, 0, 512, 256);
@@ -12751,7 +12752,7 @@ function buildSouthBuilding() {
     const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = THREE.RepeatWrapping;
     return new THREE.MeshStandardMaterial({ map: tx, roughness: 0.95 });
   })();
-  const moundCz = zNorth - 6.40, moundRz = 6.20;
+  const moundCz = zNorth - 3.90, moundRz = 4.00;
   const berms = [
     { cx: curbX2 - 3.6, rx: 3.2, H: 1.05, mat: grassMoundMat },
     { cx: ax(7) - 1.4,  rx: 6.8, H: 1.65, mat: sandyKnollMat },
@@ -12769,7 +12770,7 @@ function buildSouthBuilding() {
   };
   window.__southHillAt = (x, z) => (x >= curbX1 && x <= curbX2 && z >= curbZ && z <= zNorth) ? hAt(x, z) : null;
   const leftMoundGroup = new THREE.Group();
-  const lMoundCx = ax(7) - 2.2, lMoundCz = zNorth - 6.50;
+  const lMoundCx = ax(7) - 2.2, lMoundCz = zNorth - 3.95;
   leftMoundGroup.position.set(lMoundCx, 0, lMoundCz);
 
   // 14.5 【綠色長頸恐龍雕塑】(Iconic Green Sauropod Dinosaur Sculpture — 依 south_photo_02/03 實景精細雕塑)
@@ -16792,14 +16793,14 @@ function buildNewBuilding() {
       const WZ = zw => zw + 9.0;
       const juncCurbMat = new THREE.MeshStandardMaterial({ color: 0xbdb8ac, roughness: 0.72 });
       const gardenLawnMat = new THREE.MeshStandardMaterial({ color: 0x4f8a36, roughness: 0.9 });
-      // 依 FSPS_Middle_004.png 與西棟 3F 實景重塑西南角不規則草坪輪廓（北緣齊平至 z = -7.50 銜接中庭 3 格連鎖磚主走道）
+      // 依 FSPS_Middle_004.png 重塑西南角不規則草坪輪廓（西緣沿西棟 8.4m、北緣 8.1m、內折 3.6m / 2.4m / 1.8m 斜角 / 4.2m 貼齊坡道外側排水溝）
       const poly = [
-        [-23.40, -7.50],
-        [-15.30, -7.50],
-        [-15.30, -1.20],
-        [-12.90, -1.20],
-        [-11.55,  0.80],
-        [-8.68,   0.80],
+        [-23.40, -3.42],
+        [-15.30, -3.42],
+        [-15.30,  0.18],
+        [-12.90,  0.18],
+        [-11.55,  1.45],
+        [-8.68,   1.45],
         [-8.68,   4.98],
         [-23.40,  4.98]
       ];
@@ -16825,7 +16826,7 @@ function buildNewBuilding() {
         const cb = addBox(g, L + 0.18, 0.24, 0.20, juncCurbMat, (x1 + x2) / 2, 0.12, WZ((z1 + z2) / 2), false);
         cb.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
       }
-      addBox(g, 0.20, 0.24, 4.98 + 7.50, juncCurbMat, -23.40, 0.12, WZ((4.98 - 7.50) / 2), false);
+      addBox(g, 0.20, 0.24, 4.98 + 3.42, juncCurbMat, -23.40, 0.12, WZ((4.98 - 3.42) / 2), false);
       for (let k = 0; k < poly.length; k++) {
         const [x1, z1] = poly[k], [x2, z2] = poly[(k + 1) % poly.length];
         skirt(x1, z1, x2, z2);
@@ -16876,10 +16877,10 @@ function buildNewBuilding() {
       addBox(g, 1.12, 0.05, 1.18, hatchMat, -14.35, 0.22, WZ(0.92), false);
       addMesh(g, new THREE.CylinderGeometry(0.024, 0.024, 1.65, 8), handrailMat, -13.65, 1.02, WZ(0.92), false);
 
-      // (c) 西南角草坪前緣之低矮觀賞灌木叢（對齊重塑後北緣 z = -7.50 與東折緣內側）
-      hedgeStrip(-21.60, -6.95, -16.20, -6.95, 0.52, 0.44);
-      hedgeStrip(-14.70, -0.65, -13.30, -0.65, 0.54, 0.44);
-      [[-20.80, -4.80, 0.44], [-19.10, -4.25, 0.36], [-17.45, -4.55, 0.38], [-16.10, -3.15, 0.40], [-10.20, 1.85, 0.44]].forEach(([bx, bz, rr], i) => {
+      // (c) 西南角草坪前緣之低矮觀賞灌木叢（對齊重塑後之 8.1m×8.4m 草坪北緣與東折緣內側）
+      hedgeStrip(-21.60, -2.95, -16.20, -2.95, 0.52, 0.44);
+      hedgeStrip(-14.70,  0.65, -13.30,  0.65, 0.54, 0.44);
+      [[-20.80, -1.60, 0.44], [-19.10, -1.25, 0.36], [-17.45, -1.55, 0.38], [-16.10, -0.85, 0.40], [-10.20, 2.05, 0.44]].forEach(([bx, bz, rr], i) => {
         const sh = addMesh(g, lumpyGeometry(new THREE.IcosahedronGeometry(rr, 1), 0.16), i % 2 ? hedgeMat1 : hedgeMat2, bx, 0.17 + rr * 0.78, WZ(bz), false);
         sh.scale.set(1.12, 0.88, 1.06);
       });
@@ -16887,7 +16888,7 @@ function buildNewBuilding() {
       // (d) 白色植物解說名牌（插於北緣灌木前側草皮內）
       const tagMat = new THREE.MeshStandardMaterial({ color: 0xf6f5ee, roughness: 0.6 });
       const stakeMat = new THREE.MeshStandardMaterial({ color: 0x8a8378, roughness: 0.8 });
-      [[-20.90, -7.20], [-18.80, -7.20], [-16.80, -7.20], [-14.20, -0.95]].forEach(([tx, tz], k) => {
+      [[-20.90, -3.18], [-18.80, -3.18], [-16.80, -3.18], [-14.20, 0.42]].forEach(([tx, tz], k) => {
         addBox(g, 0.025, 0.38, 0.025, stakeMat, tx, 0.17 + 0.19, WZ(tz), false);
         const tg = addBox(g, 0.22, 0.16, 0.012, tagMat, tx, 0.17 + 0.38, WZ(tz) - 0.02, false);
         tg.rotation.x = -0.35; tg.rotation.y = (k % 2 ? 0.14 : -0.10);
@@ -16895,7 +16896,7 @@ function buildNewBuilding() {
 
       // (e) 草坪內「三腳斜撐支架小樹」（置於重塑後西南角主草坪內）
       {
-        const sx = -18.20, sz = -4.60;
+        const sx = -18.20, sz = -1.65;
         nLimb(NV(sx, 0.17, WZ(sz)), NV(sx + 0.18, 2.55, WZ(sz - 0.06)), 0.052, 0.026, plumeriaTrunkMat);
         for (let k = 0; k < 3; k++) {
           const a = k * 2.09 + 0.4;
@@ -16912,7 +16913,7 @@ function buildNewBuilding() {
       {
         const bt = makeCourtyardBrickTexture();
         bt.repeat.set(1 / 5.4, 1 / 5.4); bt.offset.set(0, 0);
-        const pv = [[-23.2, -11.5], [-15.0, -11.5], [-15.0, -7.50], [-23.4, -7.50]];
+        const pv = [[-23.2, -9.5], [-15.0, -9.5], [-15.0, -3.42], [-23.4, -3.42]];
         const pg = new THREE.ShapeGeometry(new THREE.Shape(pv.map(([x, z]) => new THREE.Vector2(x, -WZ(z)))));
         pg.rotateX(-Math.PI / 2);
         const uv = pg.attributes.uv, pos = pg.attributes.position;
@@ -16927,11 +16928,11 @@ function buildNewBuilding() {
       {
         const swDrainMat = new THREE.MeshStandardMaterial({ color: 0xaeaba2, roughness: 0.88 });
         const swGrateMat = new THREE.MeshStandardMaterial({ color: 0x454a50, roughness: 0.55, metalness: 0.50 });
-        // 北緣 (8.1m) 與東折緣 (6.3m) 外側連續水泥排水溝蓋板與方形格柵
-        addBox(g, 8.64, 0.04, 0.54, swDrainMat, -19.08, 0.04, WZ(-7.87), false);
-        for (const gx of [-22.10, -19.40, -16.70]) addBox(g, 0.40, 0.048, 0.40, swGrateMat, gx, 0.044, WZ(-7.87), false);
-        addBox(g, 0.54, 0.04, 6.84, swDrainMat, -14.93, 0.04, WZ(-4.35), false);
-        for (const gz of [-6.80, -4.35, -1.90]) addBox(g, 0.40, 0.048, 0.40, swGrateMat, -14.93, 0.044, WZ(gz), false);
+        // 北緣 (8.1m) 與東折緣 (3.6m) 外側連續水泥排水溝蓋板與方形格柵
+        addBox(g, 8.64, 0.04, 0.54, swDrainMat, -19.08, 0.04, WZ(-3.79), false);
+        for (const gx of [-22.10, -19.40, -16.70]) addBox(g, 0.40, 0.048, 0.40, swGrateMat, gx, 0.044, WZ(-3.79), false);
+        addBox(g, 0.54, 0.04, 4.14, swDrainMat, -14.93, 0.04, WZ(-1.62), false);
+        for (const gz of [-2.80, -0.40]) addBox(g, 0.40, 0.048, 0.40, swGrateMat, -14.93, 0.044, WZ(gz), false);
 
         // 坡道東側小綠塊（對應 FSPS_Middle_004.png 坡道左側獨立小綠區塊，x = -6.60..-4.65, z = 0.40..2.54）
         addBox(g, 1.95, 0.17, 2.14, gardenLawnMat, -5.625, 0.085, WZ(1.47), false);
