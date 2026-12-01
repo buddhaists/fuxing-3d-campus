@@ -1754,7 +1754,7 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
   // ============================================================================
   const nfgRoot = new THREE.Group(); cg.add(nfgRoot);
   const nfg = new THREE.Group();
-  nfg.position.z = 5.0; // 依 Google Earth 空拍與中庭分布圖，北側草地組與橡膠地墊整體南移 +5.0m（中央通道 8.6~9.5m、西側通道 16.15m）
+  nfg.position.z = 0.0; // 依分布圖02與衛星圖，北側草地組與地墊區北緣對齊北棟前緣退縮 4.5m（不額外南推）
   nfgRoot.add(nfg);
   {
     const yBase = 0.16; // 中庭鋪面局部頂面標高（整組 cg 下沉 −COURTYARD_SINK.D）
@@ -2118,7 +2118,7 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     const endD = nfg.children.length;
     shiftRange(markD, endD, 3.35, 0.90);
     shiftRange(markB, markD, -0.68, 0.0);
-    shiftRange(markA, markB, 3.00, 0.0);
+    shiftRange(markA, markB, -0.50, 0.0);
   }
   NORTH_XF.apply(nfgRoot);
 
@@ -2280,8 +2280,8 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
 {
   const pg = new THREE.Group();
   pg.userData = { landmarkId: 'playground-zone' };
-  // 位置：依「中庭草地區域分布圖02.png」與 Google Earth 衛星圖：東緣 (x = 48.95) 緊貼東棟樓梯西緣、西緣 (x = 40.55) 與南緣 (z = -7.60) 無縫貼齊 5.7m×6.9m 地墊區，向北多凸出 2.4m（深 9.3m）
-  const px = 44.75, pz = -12.25;
+  // 位置：依「中庭草地區域分布圖02.png」與 Google Earth 衛星圖：東緣 (x = 48.95) 緊貼東棟樓梯西緣、西緣 (x = 40.55) 與南緣 (z = -12.60) 無縫貼齊 5.7m×6.9m 地墊區，北緣 (z = -21.90) 距北棟前緣 2.1m（向北多凸 2.4m）
+  const px = 44.75, pz = -17.25;
   pg.position.y = 0.16 - COURTYARD_SINK.D;   // 中庭鋪面（已下沉）之上
 
   const postGreen = new THREE.MeshStandardMaterial({ color: 0x3aa346, roughness: 0.38, metalness: 0.1 });
@@ -16825,8 +16825,11 @@ function buildNewBuilding() {
         [-12.60, -4.80],   // 4: 向東轉折 2.40m
         [-12.60, -5.85],   // 5: 向北再折 1.05m
         [-11.80, -6.60],   // 6: 45° 斜角收邊（與前段合計約 1.8m）
-        [-8.68,  -6.60],   // 7: 最北緣東行至縱向坡道排水溝西緣（寬 3.12m）
-        [-8.68,   4.98]    // 8: 東緣南行貼齊縱向坡道排水溝西緣
+        [-4.65,  -6.60],   // 7: 最北緣東行涵蓋紅框 3 區域至南棟西側通道西緣（x = -4.65）
+        [-4.65,   0.15],   // 8: 紅框 3 東緣南行至混凝土曲徑步道北緣
+        [-6.85,   0.80],   // 9: 紅框 3 東南斜緣緊貼曲徑步道北緣
+        [-8.68,   1.85],   // 10: 銜接縱向無障礙坡道外側排水溝西緣（x = -8.68）
+        [-8.68,   4.98]    // 11: 沿縱向坡道排水溝西緣南行至南緣
       ];
       const lawnExtrude = pts => {
         const sh = new THREE.Shape();
@@ -16843,14 +16846,13 @@ function buildNewBuilding() {
         sk.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
       };
       addMesh(g, lawnExtrude(poly), gardenLawnMat, 0, 0.0, 0, false, true);
-      // 外緣緣石（西緣 0→1、北側階梯折邊 1→7，以及東緣坡道入口以北 7→[−8.68, 2.54]）與下沉中庭擋土裙邊
-      for (let k = 0; k < 7; k++) {
+      // 外緣緣石（涵蓋西緣 0→1、北側階梯折邊 1→7、紅框 3 東緣與曲徑斜緣 7→10）與下沉中庭擋土裙邊
+      for (let k = 0; k < 10; k++) {
         const [x1, z1] = poly[k], [x2, z2] = poly[k + 1];
         const L = Math.hypot(x2 - x1, z2 - z1);
         const cb = addBox(g, L + 0.18, 0.24, 0.20, juncCurbMat, (x1 + x2) / 2, 0.12, WZ((z1 + z2) / 2), false);
         cb.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
       }
-      addBox(g, 0.20, 0.24, 2.54 - (-6.60) + 0.18, juncCurbMat, -8.68, 0.12, WZ((-6.60 + 2.54) / 2), false);
       for (let k = 0; k < poly.length; k++) {
         const [x1, z1] = poly[k], [x2, z2] = poly[(k + 1) % poly.length];
         skirt(x1, z1, x2, z2);
