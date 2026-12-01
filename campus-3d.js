@@ -9639,21 +9639,24 @@ function buildEastBuilding() {
     const yTop = yBreezeFloor, yGround = yCourtGround;          // 穿堂／後走廊地坪 → 中庭地面
     const ySouthFloor = 1.15;                                    // 南棟（興學樓）1F 前走廊標高
     const zN = stairZ_Max + 0.10;                                // 北端（緊鄰穿堂大台階南側）
-    const zS = cz(AXIS_CM[4]) + 0.75;                            // 後走廊延伸南端
-    const laneW = 1.80;                                          // 三道坡道淨寬（讓出南棟東端柱位）
-    const plantW = 0.62, walkW = 1.80, plantGap = 1.16;
-    const xPl1 = xW0 - plantGap - plantW, xWalk1 = xPl1 - walkW; // 花台與南棟東端柱同線
-    const xC1 = xWalk1 - laneW, xC2 = xWalk1;                    // 中道 Run R
-    const xB1 = xC1 - laneW, xB2 = xC1;                          // 西道 Run Y
-    const topN = 1.50;                                           // 北端「出口(一)／入口(一)」通道寬度
-    const zT = 5.0, zE = 6.6;                                    // 轉彎平臺南緣 / 通往南棟平台南緣
-    const zLand = zT - 1.60;                                     // 南端轉彎平臺北緣
+    // 動態對齊南棟 1F 北走廊外緣（隨 SOUTH_SHIFT 同步，完全不穿模南棟大樓）
+    const zSouthFaceLocal = EAST_XF.toLocal(48.5, Z(318) + SOUTH_SHIFT - 11.50)[1];
+    const zE = zSouthFaceLocal - 0.05;                           // 通往南棟平台南緣（緊貼南棟 1F 北走廊）
+    const zT = zE - 1.50;                                        // 轉彎平臺南緣 / 通往南棟平台北緣（平台深 1.50m）
+    const zLand = zT - 1.35;                                     // 南端轉彎平臺北緣（轉彎平臺深 1.35m）
+    const zS = zE;                                               // 後走廊延伸南端
+    // 依 20261201_102738 俯拍與 20261104_132816 / 133041 實景緊湊比例（總寬約 4.90m）：
+    const plantGap = 0.20, plantW = 0.45, walkW = 1.45, laneW = 1.45, laneYW = 1.35;
+    const xPl1 = xW0 - plantGap - plantW, xWalk1 = xPl1 - walkW; // 貼牆窄花槽＋Run S（通往南棟 1F）
+    const xC1 = xWalk1 - laneW, xC2 = xWalk1;                    // 中道 Run R（紅框）
+    const xB1 = xC1 - laneYW, xB2 = xC1;                         // 西道 Run Y（黃框）
+    const topN = 1.40;                                           // 北端「出口(一)／入口(一)」通道寬度
     const zTopS = zN + topN;                                     // 北端「出口(一)」南緣（分隔欄杆位置）
-    const plantZ1 = zTopS + 1.45;                                // 「出入口(二)」南緣／花台北端
-    const plantZ2 = zE - 0.75;                                   // 花台南端（留出建築柱位）
+    const plantZ1 = zTopS + 1.15;                                // 「出入口(二)」南緣／花台北端
+    const plantZ2 = zE - 0.30;                                   // 花台南端（留出建築柱位）
     const zSin = plantZ1, zSup = zT;                             // Run S 坡段起訖
-    const zY0 = zN + 0.36 * (zE - zN);                           // Run Y 地面起點（出入口三）
-    const lenR = zLand - zTopS, lenY = zLand - zY0;
+    const zY0 = zN + 0.42 * (zT - zN);                           // Run Y 地面起點（出入口三，對應 132816 黃框起點）
+    const lenR = Math.max(0.5, zLand - zTopS), lenY = Math.max(0.5, zLand - zY0);
     const yMid = yGround + (yTop - yGround) * lenY / (lenR + lenY);
     const y1 = yMid, y2 = yGround;
     const yOnR = z => z <= zTopS ? yTop : z >= zLand ? yMid : yMid + (yTop - yMid) * (zLand - z) / lenR;
@@ -9683,7 +9686,7 @@ function buildEastBuilding() {
     };
 
     // 1) 架高 1F 後走廊
-    addBox(g, xB - xW0 - 0.04, yTop - y0, zS + 0.9 - (zN - 0.1), passageFloorMat, (xW0 + xB) / 2, y0 + (yTop - y0) / 2, (zS + 0.9 + zN - 0.1) / 2, false);
+    addBox(g, xB - xW0 - 0.04, yTop - y0, zS + 0.4 - (zN - 0.1), passageFloorMat, (xW0 + xB) / 2, y0 + (yTop - y0) / 2, (zS + 0.4 + zN - 0.1) / 2, false);
 
     // 2) 三道坡道主體量體與鋪面
     // 2a) Run R 北端頂部平臺（zN～zTopS）與坡段（zTopS～zLand）
@@ -9711,16 +9714,18 @@ function buildEastBuilding() {
     fillBlock(xPl1 + plantW, xW0 + 0.02, zN, yTop, plantZ2, yTop);
     addBox(g, xW0 - xPl1 - plantW + 0.02, 0.04, plantZ2 - zN, passageFloorMat, (xPl1 + plantW + xW0) / 2, yTop + 0.02, (zN + plantZ2) / 2, false);
 
-    // 3) 連續抿石子擋土牆與緣石（實景：Run R 西側為一體連續斜牆無突兀台階，頂緣高出坡面約 15 cm）
-    const wallT = 0.22, curbH = 0.15;
-    // 3a) Run R 西側連續擋土牆：北端平臺段（zN+wallT～zTopS）＋斜坡段（zTopS～zLand），一氣呵成無落差
-    fillBlock(xC1 - wallT, xC1, zN + wallT, yTop + curbH, zTopS, yTop + curbH);
+    // 3) 連續抿石子擋土牆與緣石（實景 20261104_132853 / 132902：西北端大圓弧轉角＋Run R 西側一體連續斜牆）
+    const wallT = 0.22, curbH = 0.15, cornerR = 0.34;
+    // 3a) Run R 西側連續擋土牆：北端平臺段（zN+cornerR～zTopS）＋斜坡段（zTopS～zLand），一氣呵成無落差
+    fillBlock(xC1 - wallT, xC1, zN + cornerR, yTop + curbH, zTopS, yTop + curbH);
     fillBlock(xC1 - wallT, xC1, zTopS, yTop + curbH, zLand, yMid + curbH);
-    // 西北圓弧轉角與北側擋土牆（緊鄰穿堂台階，延伸至 xPl1）
+    // 西北圓弧轉角與北側擋土牆（緊鄰穿堂台階，附實景 132853 小圓排水孔）
     {
       const hN = yTop + curbH - yGround;
-      addMesh(g, new THREE.CylinderGeometry(wallT, wallT, hN, 18, 1, false, Math.PI, Math.PI / 2), graniteMat, xC1, yGround + hN / 2, zN + wallT);
-      addBox(g, xPl1 - xC1, hN, wallT, graniteMat, (xC1 + xPl1) / 2, yGround + hN / 2, zN + wallT / 2);
+      addMesh(g, new THREE.CylinderGeometry(cornerR, cornerR, hN, 20, 1, false, Math.PI, Math.PI / 2), graniteMat, xC1 - wallT + cornerR, yGround + hN / 2, zN + cornerR);
+      addBox(g, xPl1 - (xC1 - wallT + cornerR), hN, wallT, graniteMat, (xC1 - wallT + cornerR + xPl1) / 2, yGround + hN / 2, zN + wallT / 2);
+      const drainHole = addMesh(g, new THREE.CylinderGeometry(0.045, 0.045, 0.04, 10), new THREE.MeshStandardMaterial({ color: 0x1a1c1e, roughness: 0.9 }), (xC1 + xPl1) / 2, yTop - 0.18, zN - 0.01, false);
+      drainHole.rotation.x = Math.PI / 2;
     }
     // 3b) Run Y 外側（西緣）矮緣牆：斜坡段（zY0～zLand）＋轉彎平臺西緣（zLand～zT）
     const yCurbW = 0.18;
@@ -9744,14 +9749,14 @@ function buildEastBuilding() {
         const m = addBox(g, w, 0.04, L, capMat, x, (ya + yb) / 2 + 0.02, (za + zb) / 2, false);
         m.rotation.x = -Math.atan2(yb - ya, zb - za);
       };
-      capR(xC1 - wallT / 2, zN + wallT, yTop + curbH, zTopS, yTop + curbH, wallT + 0.02);     // Run R 西側平臺段壓頂
+      capR(xC1 - wallT / 2, zN + cornerR, yTop + curbH, zTopS, yTop + curbH, wallT + 0.02);   // Run R 西側平臺段壓頂
       capR(xC1 - wallT / 2, zTopS, yTop + curbH, zLand, yMid + curbH, wallT + 0.02);          // Run R 西側連續斜牆壓頂
       capR(xB1 - yCurbW / 2, zY0, yGround + curbH, zLand, yMid + curbH, yCurbW + 0.02);       // Run Y 外緣斜壓頂
       capR(xB1 - yCurbW / 2, zLand, yMid + curbH, zT + yCurbW, yMid + curbH, yCurbW + 0.02);  // Run Y 轉彎平臺西緣壓頂
       capR(xC2, zTopS, yTop + curbH, zSin, yTop + curbH, divT + 0.02);                        // Run R ↔ Run S 平臺分隔壓頂
       capR(xC2, zSin, yTop + curbH, zT, ySouthFloor + curbH, divT + 0.02);                    // Run R ↔ Run S 斜坡分隔壓頂
       capR(xPl1 - 0.07, zSin, yTop + 0.08, zSup, ySouthFloor + 0.08, 0.14);                   // Run S ↔ 花台緣石
-      addBox(g, xPl1 - xC1, 0.04, wallT + 0.02, capMat, (xC1 + xPl1) / 2, yTop + curbH + 0.02, zN + wallT / 2, false); // 北緣壓頂
+      addBox(g, xPl1 - (xC1 - wallT + cornerR), 0.04, wallT + 0.02, capMat, (xC1 - wallT + cornerR + xPl1) / 2, yTop + curbH + 0.02, zN + wallT / 2, false); // 北緣壓頂
       addBox(g, xC2 - xC1 + wallT, 0.04, 0.22, capMat, (xC1 - wallT + xC2) / 2, ySouthFloor + platCurb + 0.02, zT + 0.10, false); // 南棟平台北壓頂
       addBox(g, 0.22, 0.04, zE - zT, capMat, xC1 - 0.10, ySouthFloor + platCurb + 0.02, (zT + zE) / 2, false); // 南棟平台西壓頂
     }
@@ -9818,7 +9823,7 @@ function buildEastBuilding() {
 
     // 4a) 北端「出口(一)／入口(一)」北緣欄杆（緊鄰穿堂台階，自西北角橫跨至花台西緣 xPl1）
     railingX(zN + wallT / 2, xC1 - wallT / 2, xPl1, yTop + curbH, { h: 0.92, handrail: true, sideZ: 0.09, hr1Y: 0.72, hr2Y: 0.54 });
-    // 4b) 北端「出口(一)」與「出入口(二)」之間隔欄杆（zTopS，自 Run R/S 分隔牆向東至 xPl1，東端設彎管迴圈）
+    // 4b) 北端「出口(一)」與「出入口(二)」之間隔欄杆（zTopS，自 Run R/S 分隔牆向東至 xPl1）
     railingX(zTopS, xC2, xPl1, yTop + 0.06, { h: 0.92, handrail: true, sideZ: -0.09 });
     // 4c) Run R 西側連續欄杆（無落差一氣呵成：平臺段 zN→zTopS ＋ 斜坡段 zTopS→zLand，內側雙層扶手）
     railing(xC1 - wallT / 2, zN + wallT / 2, yTop + curbH, zTopS, yTop + curbH, { h: 0.92, side: 0.10, hr1Y: 0.72, hr2Y: 0.54 });
@@ -9839,33 +9844,38 @@ function buildEastBuilding() {
     railing(xC2, zSin, yTop + curbH, zT + 0.10, ySouthFloor + curbH, { h: 0.92, side: 0.10, hr1Y: 0.72, hr2Y: 0.54 });
     // 4j) Run S 東側（花台側）欄杆＋雙層扶手（自花台北端 zSin 沿坡面至南棟平台）
     railing(xPl1 - 0.05, zSin, yTop + 0.08, zSup, ySouthFloor + 0.08, { h: 0.92, side: -0.09, hr1Y: 0.76, hr2Y: 0.58 });
-    // 4k) 通往南棟平台（ySouthFloor）北緣與西緣安全護欄（實景：俯瞰 Run R 轉彎平臺與綠籬）
+    // 4k) 通往南棟平台（ySouthFloor）北緣與西緣安全護欄（實景 20261104_133041：俯瞰 Run R 與遊戲場）
     railingX(zT + 0.10, xC1 - 0.10, xC2, ySouthFloor + platCurb, { h: 0.92 });
     railing(xC1 - 0.10, zT + 0.10, ySouthFloor + platCurb, zE, ySouthFloor + platCurb, { h: 0.92, handrail: false });
-    // 南棟平台西北角觀葉盆栽（實景照片 082056 / 081942 細節）
+    // 南棟平台西側整排 4 盆觀葉盆栽（實景照片 20261104_133041 左前景：馬拉巴栗＋虎尾蘭）
     {
-      const potMat = new THREE.MeshStandardMaterial({ color: 0xebe9e4, roughness: 0.75 });
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x3a7a34, roughness: 0.78 });
-      const px = xC1 + 0.28, pz = zT + 0.42;
-      addMesh(eastDetailGroup, new THREE.CylinderGeometry(0.16, 0.12, 0.36, 10), potMat, px, ySouthFloor + 0.20, pz, false);
-      addMesh(eastDetailGroup, new THREE.IcosahedronGeometry(0.32, 1), leafMat, px, ySouthFloor + 0.68, pz, false);
+      const potColors = [0xebe9e4, 0x3b3835, 0x8a3b2c, 0x2c2b29];
+      const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x3a7a34, roughness: 0.78 });
+      const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x56963e, roughness: 0.76 });
+      for (let i = 0; i < 4; i++) {
+        const px = xC1 + 0.24, pz = zT + 0.32 + i * 0.34;
+        const potMat = new THREE.MeshStandardMaterial({ color: potColors[i], roughness: 0.75 });
+        const potH = 0.28 + (i % 2) * 0.10;
+        addMesh(eastDetailGroup, new THREE.CylinderGeometry(0.13, 0.10, potH, 10), potMat, px, ySouthFloor + potH / 2 + 0.02, pz, false);
+        addMesh(eastDetailGroup, new THREE.IcosahedronGeometry(0.24 + (i % 2) * 0.06, 1), i % 2 ? leafMat2 : leafMat1, px, ySouthFloor + potH + 0.28 + (i === 0 ? 0.18 : 0), pz, false);
+      }
     }
 
-    // 5) 東側狹長洗石子花台（自出入口二南側 plantZ1 沿 Run S 延伸至建築柱前 plantZ2）
+    // 5) 東側貼牆狹長洗石子花槽（自出入口二南側 plantZ1 沿 Run S 延伸至建築柱前 plantZ2）
     {
       const pz1 = plantZ1, pz2 = plantZ2, pw = plantW, px = xPl1 + pw / 2;
-      const pTop = z => Math.max(yTop + 0.42, yOnS(z) + 0.14);
+      const pTop = z => Math.max(yTop + 0.38, yOnS(z) + 0.12);
       fillBlock(xPl1, xPl1 + pw, pz1, pTop(pz1), pz2, pTop(pz2));
       const soilMat = new THREE.MeshStandardMaterial({ color: 0x5b4a3a, roughness: 0.95 });
       const L = Math.hypot(pz2 - pz1, pTop(pz2) - pTop(pz1));
-      const so = addBox(g, pw - 0.14, 0.02, L - 0.14, soilMat, px, (pTop(pz1) + pTop(pz2)) / 2 + 0.01, (pz1 + pz2) / 2, false);
+      const so = addBox(g, pw - 0.12, 0.02, L - 0.12, soilMat, px, (pTop(pz1) + pTop(pz2)) / 2 + 0.01, (pz1 + pz2) / 2, false);
       so.rotation.x = -Math.atan2(pTop(pz2) - pTop(pz1), pz2 - pz1);
       // 緊湊型常綠灌木與蘭草／觀葉植栽（貼合實景低矮整齊比例，不外溢穿模欄杆）
       const pm = [0x2f6a2c, 0x3f7f35, 0x568f3e, 0x2a5a28].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.82 }));
       let sd = 31; const rr = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-      for (let z = pz1 + 0.28; z < pz2 - 0.22; z += 0.42) {
-        const h = 0.16 + rr() * 0.20;
-        const b = addMesh(g, new THREE.IcosahedronGeometry(0.17 + rr() * 0.05, 1), pm[Math.floor(rr() * 4)], px + (rr() - 0.5) * 0.10, pTop(z) + h * 0.75, z);
+      for (let z = pz1 + 0.24; z < pz2 - 0.20; z += 0.38) {
+        const h = 0.14 + rr() * 0.18;
+        const b = addMesh(g, new THREE.IcosahedronGeometry(0.15 + rr() * 0.04, 1), pm[Math.floor(rr() * 4)], px + (rr() - 0.5) * 0.08, pTop(z) + h * 0.72, z);
         b.scale.set(1.0, 0.85 + h, 1.05);
       }
     }
