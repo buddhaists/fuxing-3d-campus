@@ -13,7 +13,7 @@ const Z = (typeof window !== "undefined" && window.Z) || (py => (py - OY) * S);
 const LANDMARKS = (typeof window !== "undefined" && window.LANDMARKS) ? window.LANDMARKS : [];
 // v2.12.40 北棟／東棟／西棟定位轉換（定義於 campus-ui.js；局部座標 ⇄ 世界座標）
 const IDENT_XF = { th: 0, rotY: 0, toWorld: (x, z) => [x, z], toLocal: (x, z) => [x, z], apply: o => o };
-const NORTH_XF = window.NORTH_XF || IDENT_XF, EAST_XF = window.EAST_XF || IDENT_XF, WEST_XF = window.WEST_XF || IDENT_XF, NEW_XF = window.NEW_XF || IDENT_XF;
+const NORTH_XF = window.NORTH_XF || IDENT_XF, EAST_XF = window.EAST_XF || IDENT_XF, SOUTH_XF = window.SOUTH_XF || IDENT_XF, WEST_XF = window.WEST_XF || IDENT_XF, NEW_XF = window.NEW_XF || IDENT_XF;
 const walkWorld = new WalkWorld();
 window.__walkWorld = walkWorld;
 const lmToWorld = window.lmToWorld || ((id, x, z) => [x, z]);
@@ -1166,9 +1166,10 @@ function addBox(parent, w, h, d, mat, x, y, z, cast = true) {
 // v2.12.40 下沉中庭改為四邊形：北緣沿北棟南側採光井外緣（北棟局部 z = −24.0），東緣沿東棟後走廊（東棟局部 x = 52.6），
 //   西緣 x = −17.2、南緣 z = 2.7 不變；x1..x2 / z1..z2 為外接矩形
 const COURTYARD_SINK = (() => {
-  const XW = -17.2, ZS = 0.2, ZN_LOCAL = -24.0, XE_LOCAL = 52.6;
+  const XW = -17.2, ZS_LOCAL = 0.2, ZN_LOCAL = -24.0, XE_LOCAL = 52.6;
   const nA = NORTH_XF.toWorld(-60, ZN_LOCAL), nB = NORTH_XF.toWorld(80, ZN_LOCAL);
   const eA = EAST_XF.toWorld(XE_LOCAL, -60), eB = EAST_XF.toWorld(XE_LOCAL, 40);
+  const sA = SOUTH_XF.toWorld(-60, ZS_LOCAL), sB = SOUTH_XF.toWorld(80, ZS_LOCAL);
   const zOn = (a, b, x) => a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
   const xOn = (a, b, z) => a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]);
   const cross = (p1, p2, p3, p4) => {
@@ -1176,9 +1177,9 @@ const COURTYARD_SINK = (() => {
     const a = p1[0] * p2[1] - p1[1] * p2[0], b = p3[0] * p4[1] - p3[1] * p4[0];
     return [(a * (p3[0] - p4[0]) - (p1[0] - p2[0]) * b) / d, (a * (p3[1] - p4[1]) - (p1[1] - p2[1]) * b) / d];
   };
-  const NW = [XW, zOn(nA, nB, XW)], NE = cross(nA, nB, eA, eB), SE = [xOn(eA, eB, ZS), ZS], SW = [XW, ZS];
+  const NW = [XW, zOn(nA, nB, XW)], NE = cross(nA, nB, eA, eB), SE = cross(sA, sB, eA, eB), SW = [XW, zOn(sA, sB, XW)];
   const poly = [NW, NE, SE, SW];   // 順時針（俯視，z 向南）
-  return { poly, x1: XW, x2: Math.max(NE[0], SE[0]), z1: Math.min(NW[1], NE[1]), z2: ZS, D: 0.75 };
+  return { poly, x1: XW, x2: Math.max(NE[0], SE[0]), z1: Math.min(NW[1], NE[1]), z2: Math.max(SE[1], SW[1]), D: 0.75 };
 })();
 window.COURTYARD_SINK = COURTYARD_SINK;
 // 凸四邊形內判斷；m > 0 外擴、m < 0 內縮
@@ -1656,8 +1657,9 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     const tileTex = makeSquareTileSidewalkTexture(); tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping;
     const swMat = new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.86 });
     const edge = x => L42.at(x) - 3.0 - 0.15;
-    const bnd = [[L42.x1, Z(294.9)], [X(715), Z(294.9)], [X(772), Z(320)], [X(955), Z(326)]];
-    const poly = bnd.concat([[X(955), edge(X(955))], [X(772), edge(X(772))], [X(715), edge(X(715))], [L42.x1, edge(L42.x1)]]);
+    const sSw = SOUTH_XF.toWorld(-4.22, Z(318) + SOUTH_SHIFT), sSe = SOUTH_XF.toWorld(X(715), Z(318) + SOUTH_SHIFT);
+    const bnd = [[L42.x1, sSw[1]], [sSe[0], sSe[1]], [X(772), Z(320)], [X(955), Z(326)]];
+    const poly = bnd.concat([[X(955), edge(X(955))], [X(772), edge(X(772))], [sSe[0], edge(sSe[0])], [L42.x1, edge(L42.x1)]]);
     const sh = new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z)));
     const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.14, bevelEnabled: false }); geo.rotateX(-Math.PI / 2);
     const uv = geo.attributes.uv, pos = geo.attributes.position;
@@ -2164,15 +2166,17 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
       if (cur < a2) segs.push([cur, a2]);
       return segs;
     };
-    // v2.12.40 北側擋土牆與台階改以北棟局部座標建置（局部 z = −24.0），整組隨北棟定位轉換
+    // v2.12.40 北側擋土牆與台階改以北棟局部座標建置（局部 z = −24.0），整組隨北棟定位轉換；南側同步以南棟局部座標建置（局部 z = 0.2）
     const ngrp = new THREE.Group(); grp.add(ngrp);
-    const ZN = -24.0;
+    const sgrp = new THREE.Group(); grp.add(sgrp);
+    const ZN = -24.0, ZS = 0.2;
     const nwL = NORTH_XF.toLocal(C.poly[0][0], C.poly[0][1]), neL = NORTH_XF.toLocal(C.poly[1][0], C.poly[1][1]);
+    const swL = SOUTH_XF.toLocal(C.poly[3][0], C.poly[3][1]), seL = SOUTH_XF.toLocal(C.poly[2][0], C.poly[2][1]);
     const wall = (side, b1, b2) => {
       const L = b2 - b1, m = (b1 + b2) / 2;
       if (side === 'N' || side === 'S') {
-        const z = side === 'N' ? ZN - t / 2 : C.z2 + t / 2;
-        const tg = side === 'N' ? ngrp : grp;
+        const z = side === 'N' ? ZN - t / 2 : ZS + t / 2;
+        const tg = side === 'N' ? ngrp : sgrp;
         addBox(tg, L, H, t, wallMat, m, yC + H / 2, z);
         addBox(tg, L, 0.06, t + 0.08, capMat, m, yT + 0.03, z);
       } else {
@@ -2182,15 +2186,15 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
       }
     };
     run('N', nwL[0] - t, neL[0]).forEach(([a, b]) => wall('N', a, b));
-    run('S', C.x1 - t, C.poly[2][0]).forEach(([a, b]) => wall('S', a, b));
-    run('W', C.poly[0][1], C.z2).forEach(([a, b]) => wall('W', a, b));
+    run('S', swL[0] - t, seL[0]).forEach(([a, b]) => wall('S', a, b));
+    run('W', C.poly[0][1], C.poly[3][1]).forEach(([a, b]) => wall('W', a, b));
     // 台階：自中庭邊緣向內下行（西側育樂樓前改採平順連鎖磚斜坡前庭，不設階梯）
     const flight = (side, c, w) => {
       if (side === 'W') return;
       for (let k = 0; k < n; k++) {
         const top = yT - k * r, d = (k + 0.5) * tr;
-        const z = side === 'N' ? ZN + d : C.z2 - d;
-        const tg = side === 'N' ? ngrp : grp;
+        const z = side === 'N' ? ZN + d : ZS - d;
+        const tg = side === 'N' ? ngrp : sgrp;
         addBox(tg, w, top - yC, tr, stepMat, c, yC + (top - yC) / 2, z);
         addBox(tg, w, 0.012, 0.04, noseMat, c, top + 0.006, z + (side === 'N' ? tr / 2 - 0.02 : -(tr / 2 - 0.02)), false);
       }
@@ -2280,6 +2284,7 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     }
 
     NORTH_XF.apply(ngrp);
+    SOUTH_XF.apply(sgrp);
     grp.traverse(o => { o.userData.keepLevel = true; });
     layerGroups.roads.add(grp);
   }
@@ -2872,7 +2877,9 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
 
   function buildOldSouthGate(gx, gz) {
     const osg = new THREE.Group();
-    osg.position.set(gx, 0, gz);
+    const [wx, wz] = SOUTH_XF.toWorld(gx, gz);
+    osg.position.set(wx, 0, wz);
+    osg.rotation.y = SOUTH_XF.rotY;
     osg.userData = { landmarkId: 'old-south-gate' };
 
     const washStoneMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#cfcac2', '#9c9890'), roughness: 0.88 });
@@ -9653,8 +9660,9 @@ function buildEastBuilding() {
     const yTop = yBreezeFloor, yGround = yCourtGround;          // 穿堂／後走廊地坪 → 中庭地面
     const ySouthFloor = 1.15;                                    // 南棟（興學樓）1F 前走廊標高
     const zN = stairZ_Max + 0.10;                                // 北端（緊鄰穿堂大台階南側）
-    // 動態對齊南棟 1F 北走廊外緣（隨 SOUTH_SHIFT 同步，完全不穿模南棟大樓）
-    const zSouthFaceLocal = EAST_XF.toLocal(48.5, Z(318) + SOUTH_SHIFT - 11.50)[1];
+    // 動態對齊南棟 1F 北走廊外緣（隨 SOUTH_SHIFT 與 SOUTH_XF 同步，完全不穿模南棟大樓）
+    const [sfWx, sfWz] = SOUTH_XF.toWorld(48.5, Z(318) + SOUTH_SHIFT - 11.50);
+    const zSouthFaceLocal = EAST_XF.toLocal(sfWx, sfWz)[1];
     const zE = zSouthFaceLocal - 0.05;                           // 通往南棟平台南緣（緊貼南棟 1F 北走廊）
     const zT = zE - 1.50;                                        // 轉彎平臺南緣 / 通往南棟平台北緣（平台深 1.50m）
     const zLand = zT - 1.35;                                     // 南端轉彎平臺北緣（轉彎平臺深 1.35m）
@@ -12199,7 +12207,7 @@ function buildSouthBuilding() {
 
         // 門扇 (厚度 0.08，從地坪 fy 延伸至 2.15m；靠近自動向西滑開)
         const doorN = addBox(g, doorW, doorH, 0.08, (fl === 0 && b === 1) ? southWindowFrameMat : southDoorWoodMat, doorX, fy + doorH / 2, zWallN);
-        walkWorld.addDoor(doorN, { type: 'slide', slideAxis: 'x', slideDist: -0.90, xf: null, localX: doorX, localY: fy + 1.05, localZ: zWallN });
+        walkWorld.addDoor(doorN, { type: 'slide', slideAxis: 'x', slideDist: -0.90, xf: SOUTH_XF, localX: doorX, localY: fy + 1.05, localZ: zWallN });
 
         // 窗玻璃與框 (厚度與位置微調：窗框厚度 0.12，窗玻璃厚度 0.03 內縮 0.015，castShadow=false，徹底消除 Z-fighting)
         addBox(g, wLen, winH, 0.03, southGlassMat, wCx, winY, zWallN + 0.015, false);
@@ -12244,7 +12252,7 @@ function buildSouthBuilding() {
         }
 
         const doorS = addBox(g, doorW, doorH, 0.08, southDoorWoodMat, doorX, fy + doorH / 2, zCoreSouth);
-        walkWorld.addDoor(doorS, { type: 'slide', slideAxis: 'x', slideDist: -0.90, xf: null, localX: doorX, localY: fy + 1.05, localZ: zCoreSouth });
+        walkWorld.addDoor(doorS, { type: 'slide', slideAxis: 'x', slideDist: -0.90, xf: SOUTH_XF, localX: doorX, localY: fy + 1.05, localZ: zCoreSouth });
         addBox(g, wLen, winH, 0.03, southGlassMat, wCx, winY, zCoreSouth + 0.015, false);
         addBox(g, wLen, 0.045, 0.12, southWindowFrameMat, wCx, winY, zCoreSouth);
         addBox(g, 0.045, winH, 0.12, southWindowFrameMat, wCx, winY, zCoreSouth);
@@ -12556,7 +12564,8 @@ function buildSouthBuilding() {
   const hedgeCx = (hedgeRowXL + hedgeRowXR) / 2;
   window.__SOUTH_FRONT = { zNorth, y0, PY, hedgeRowXL, hedgeRowXR, ax1: ax(1), ax4: ax(4) };
   const _rr = window.EAST_REAR_RAMP;
-  const hedgeXL2 = _rr ? Math.min(hedgeRowXL, EAST_XF.toWorld(_rr.xC1 - 0.25, 5.5)[0]) : hedgeRowXL;
+  const e2s = (lx, lz) => SOUTH_XF.toLocal(...EAST_XF.toWorld(lx, lz));
+  const hedgeXL2 = _rr ? Math.min(hedgeRowXL, e2s(_rr.xC1 - 0.25, 5.5)[0]) : hedgeRowXL;
   const hedgeSpan2 = Math.abs(hedgeXL2 - hedgeRowXR), hedgeCx2 = (hedgeXL2 + hedgeRowXR) / 2;
   {
     const wallGrey = new THREE.MeshStandardMaterial({ color: 0xb9b8b2, roughness: 0.9 });
@@ -12646,11 +12655,11 @@ function buildSouthBuilding() {
     const xWest = ax(4) - 0.20;             // 緊密內縮至南棟主樓梯東側護牆下緣，不露縫隙
     const zWallFront = zNorth - 0.38;       // 南棟灰色擋土牆北面
     const zGrassN = zNorth - 3.45;          // 寬幅草地帶北緣（距牆約 3.1 m，綠籬前留出約 2.3 m 開闊草皮）
-    const pRN = _rr ? EAST_XF.toWorld(_rr.xC1 - 0.22, _rr.zN + 0.90) : [ax(1) - 3.0, zNorth - 7.6];
-    const pRY = _rr ? EAST_XF.toWorld(_rr.xC1 - 0.22, _rr.zAexit) : [ax(1) - 3.0, zNorth - 5.6];
-    const pY0 = _rr ? EAST_XF.toWorld(_rr.xA1, _rr.zAexit) : [ax(1) - 5.0, zNorth - 5.6];
-    const pYT = _rr ? EAST_XF.toWorld(_rr.xA1, _rr.zT) : [ax(1) - 5.2, zNorth - 1.7];
-    const pRT = _rr ? EAST_XF.toWorld(_rr.xC1 - 0.22, _rr.zT) : [ax(1) - 3.3, zNorth - 1.5];
+    const pRN = _rr ? e2s(_rr.xC1 - 0.22, _rr.zN + 0.90) : [ax(1) - 3.0, zNorth - 7.6];
+    const pRY = _rr ? e2s(_rr.xC1 - 0.22, _rr.zAexit) : [ax(1) - 3.0, zNorth - 5.6];
+    const pY0 = _rr ? e2s(_rr.xA1, _rr.zAexit) : [ax(1) - 5.0, zNorth - 5.6];
+    const pYT = _rr ? e2s(_rr.xA1, _rr.zT) : [ax(1) - 5.2, zNorth - 1.7];
+    const pRT = _rr ? e2s(_rr.xC1 - 0.22, _rr.zT) : [ax(1) - 3.3, zNorth - 1.5];
     const zPaverN = pRN[1];                 // 連鎖磚廣場北緣（對齊坡道西北角南側）
     // 線性內插 Run Y 外緣在 z = zGrassN 處的世界 X
     const tG = (zGrassN - pY0[1]) / ((pYT[1] - pY0[1]) || 1);
@@ -12810,7 +12819,7 @@ function buildSouthBuilding() {
     berms.forEach(bm => { const q = 1 - ((x - bm.cx) / bm.rx) ** 2 - ((z - moundCz) / moundRz) ** 2; if (q > 0) h = Math.max(h, 0.02 + bm.H * Math.sqrt(q)); });
     return PY + h;
   };
-  window.__southHillAt = (x, z) => (x >= curbX1 && x <= curbX2 && z >= curbZ && z <= zNorth) ? hAt(x, z) : null;
+  window.__southHillAt = (x, z) => { const [lx, lz] = SOUTH_XF.toLocal(x, z); return (lx >= curbX1 && lx <= curbX2 && lz >= curbZ && lz <= zNorth) ? hAt(lx, lz) : null; };
   const leftMoundGroup = new THREE.Group();
   const lMoundCx = ax(7) - 2.2, lMoundCz = zNorth - 3.95;
   leftMoundGroup.position.set(lMoundCx, 0, lMoundCz);
@@ -13492,45 +13501,45 @@ function buildSouthBuilding() {
     for (let fl = 0; fl < 3; fl++) {
       const fy = yF[fl];
       const flLabel = `${fl + 1}F`;
-      walkWorld.addFloor(xWest, xEast, zNorth - 0.1, zCoreNorth + 0.1, fy, null, { label: `南棟（興學樓）· ${flLabel} 北走廊` });
-      walkWorld.addFloor(xWest, xEast, zCoreSouth - 0.1, zSouth + 0.1, fy, null, { label: `南棟（興學樓）· ${flLabel} 南走廊` });
-      walkWorld.addZone(xWest, xEast, fy, fy + FH - 0.2, zNorth, zCoreNorth, null, `南棟（興學樓）· ${flLabel} 北走廊`, 12);
-      walkWorld.addZone(xWest, xEast, fy, fy + FH - 0.2, zCoreSouth, zSouth, null, `南棟（興學樓）· ${flLabel} 南走廊`, 12);
+      walkWorld.addFloor(xWest, xEast, zNorth - 0.1, zCoreNorth + 0.1, fy, SOUTH_XF, { label: `南棟（興學樓）· ${flLabel} 北走廊` });
+      walkWorld.addFloor(xWest, xEast, zCoreSouth - 0.1, zSouth + 0.1, fy, SOUTH_XF, { label: `南棟（興學樓）· ${flLabel} 南走廊` });
+      walkWorld.addZone(xWest, xEast, fy, fy + FH - 0.2, zNorth, zCoreNorth, SOUTH_XF, `南棟（興學樓）· ${flLabel} 北走廊`, 12);
+      walkWorld.addZone(xWest, xEast, fy, fy + FH - 0.2, zCoreSouth, zSouth, SOUTH_XF, `南棟（興學樓）· ${flLabel} 南走廊`, 12);
 
       // 南走廊外緣護欄（1F～3F 全線防護）
-      walkWorld.addSolid(xWest, xEast, fy, fy + 1.20, zSouth - 0.18, zSouth + 0.18, null, 'south-s-rail');
+      walkWorld.addSolid(xWest, xEast, fy, fy + 1.20, zSouth - 0.18, zSouth + 0.18, SOUTH_XF, 'south-s-rail');
       // 北走廊外緣護欄（1F 留出 ④–⑤ 左側迎賓梯口與 ⑬–⑭ 右側梯口；2F/3F 全線防護）
       if (fl === 0) {
-        walkWorld.addSolid(ax(4) + 0.05, ax(1), fy, fy + 1.20, zNorth - 0.18, zNorth + 0.18, null, 'south-n-rail-1f-e');
-        walkWorld.addSolid(ax(13) + 0.05, ax(5) - 0.05, fy, fy + 1.20, zNorth - 0.18, zNorth + 0.18, null, 'south-n-rail-1f-m');
+        walkWorld.addSolid(ax(4) + 0.05, ax(1), fy, fy + 1.20, zNorth - 0.18, zNorth + 0.18, SOUTH_XF, 'south-n-rail-1f-e');
+        walkWorld.addSolid(ax(13) + 0.05, ax(5) - 0.05, fy, fy + 1.20, zNorth - 0.18, zNorth + 0.18, SOUTH_XF, 'south-n-rail-1f-m');
       } else {
-        walkWorld.addSolid(xWest, xEast, fy, fy + 1.20, zNorth - 0.18, zNorth + 0.18, null, 'south-n-rail');
+        walkWorld.addSolid(xWest, xEast, fy, fy + 1.20, zNorth - 0.18, zNorth + 0.18, SOUTH_XF, 'south-n-rail');
       }
       // 東西端護欄
-      walkWorld.addSolid(xEast - 0.15, xEast + 0.15, fy, fy + 1.20, zNorth, zSouth, null, 'south-e-end-rail');
+      walkWorld.addSolid(xEast - 0.15, xEast + 0.15, fy, fy + 1.20, zNorth, zSouth, SOUTH_XF, 'south-e-end-rail');
 
       // 5 組教室（每間跨 9.0m，南北牆各有自動感應門洞 doorX = xA - 0.72）
       roomStartAxes.forEach(startAx => {
         const xA = ax(startAx), xB = ax(startAx + 2); // xA > xB
         const doorX = xA - 0.72;
         const rName = southRoomNames[startAx]?.[fl] || `${flLabel} 教室`;
-        walkWorld.addFloor(xB, xA, zCoreNorth, zCoreSouth, fy, null, { label: `南棟（興學樓）· ${rName}` });
-        walkWorld.addZone(xB + 0.15, xA - 0.15, fy, fy + FH - 0.2, zCoreNorth + 0.15, zCoreSouth - 0.15, null, `南棟（興學樓）· ${rName}`, 22);
+        walkWorld.addFloor(xB, xA, zCoreNorth, zCoreSouth, fy, SOUTH_XF, { label: `南棟（興學樓）· ${rName}` });
+        walkWorld.addZone(xB + 0.15, xA - 0.15, fy, fy + FH - 0.2, zCoreNorth + 0.15, zCoreSouth - 0.15, SOUTH_XF, `南棟（興學樓）· ${rName}`, 22);
         // 東西隔間牆
-        walkWorld.addSolid(xA - 0.14, xA + 0.14, fy, fy + FH, zCoreNorth, zCoreSouth, null, 'south-part-wall');
-        walkWorld.addSolid(xB - 0.14, xB + 0.14, fy, fy + FH, zCoreNorth, zCoreSouth, null, 'south-part-wall');
+        walkWorld.addSolid(xA - 0.14, xA + 0.14, fy, fy + FH, zCoreNorth, zCoreSouth, SOUTH_XF, 'south-part-wall');
+        walkWorld.addSolid(xB - 0.14, xB + 0.14, fy, fy + FH, zCoreNorth, zCoreSouth, SOUTH_XF, 'south-part-wall');
         // 北牆（含門洞）與南牆（含門洞）
         const zWallN = (fl === 0 && startAx === 1) ? (zNorth + 0.25) : zCoreNorth;
-        walkWorld.addWallWithDoors('x', zWallN, xB, xA, fy, fy + FH, 0.24, [{ pos: doorX, width: 1.04, height: 2.16 }], null, 'south-room-n-wall');
-        walkWorld.addWallWithDoors('x', zCoreSouth, xB, xA, fy, fy + FH, 0.24, [{ pos: doorX, width: 1.04, height: 2.16 }], null, 'south-room-s-wall');
+        walkWorld.addWallWithDoors('x', zWallN, xB, xA, fy, fy + FH, 0.24, [{ pos: doorX, width: 1.04, height: 2.16 }], SOUTH_XF, 'south-room-n-wall');
+        walkWorld.addWallWithDoors('x', zCoreSouth, xB, xA, fy, fy + FH, 0.24, [{ pos: doorX, width: 1.04, height: 2.16 }], SOUTH_XF, 'south-room-s-wall');
       });
     }
 
     // 廁所核心 (軸線 ③–④) 實體碰撞
-    walkWorld.addSolid(ax(4), ax(3), 0, yR, zCoreNorth, zCoreSouth, null, 'south-toilet-core');
+    walkWorld.addSolid(ax(4), ax(3), 0, yR, zCoreNorth, zCoreSouth, SOUTH_XF, 'south-toilet-core');
     // 半地下室基座 (0..y0) 阻擋（留出左右中庭階梯口）
-    walkWorld.addSolid(ax(4) + 0.1, ax(1), 0, y0, zNorth, zSouth, null, 'south-base-e');
-    walkWorld.addSolid(ax(13) + 0.1, ax(5) - 0.1, 0, y0, zNorth, zSouth, null, 'south-base-m');
+    walkWorld.addSolid(ax(4) + 0.1, ax(1), 0, y0, zNorth, zSouth, SOUTH_XF, 'south-base-e');
+    walkWorld.addSolid(ax(13) + 0.1, ax(5) - 0.1, 0, y0, zNorth, zSouth, SOUTH_XF, 'south-base-m');
 
     // 左側樓梯 (軸線 ④–⑤) & 右側樓梯 (軸線 ⑬–⑭)：戶外迎賓中庭階梯 + 室內 1F→2F→3F 雙跑折返樓梯
     const stairPairs = [
@@ -13542,20 +13551,20 @@ function buildSouthBuilding() {
       const xMid = (xMin + xMax) / 2;
       const zLandS = zCoreSouth - 1.35;
       // 戶外中庭階梯（自下沉中庭 -COURTYARD_SINK.D 升至 1FL y0=1.15）
-      walkWorld.addRamp(xMin + 0.15, xMax - 0.15, zNorth - 3.6, zNorth + 0.15, 'z', -COURTYARD_SINK.D, y0, null, { label: `南棟 · ${sp.name}（中庭入口）` });
+      walkWorld.addRamp(xMin + 0.15, xMax - 0.15, zNorth - 3.6, zNorth + 0.15, 'z', -COURTYARD_SINK.D, y0, SOUTH_XF, { label: `南棟 · ${sp.name}（中庭入口）` });
       // 1F 穿堂走道貫通南北走廊
-      walkWorld.addFloor(xMin, xMax, zCoreNorth, zCoreSouth, y0, null, { label: `南棟 · 1F ${sp.name}` });
+      walkWorld.addFloor(xMin, xMax, zCoreNorth, zCoreSouth, y0, SOUTH_XF, { label: `南棟 · 1F ${sp.name}` });
       // 室內 1F→2F、2F→3F 雙跑折返樓梯
       for (let fl = 0; fl < 2; fl++) {
         const yB = yF[fl], yT = yF[fl + 1], yM = (yB + yT) / 2;
         // 東半跑 (xMid..xMax)：北(zCoreNorth)→南(zLandS) 上升
-        walkWorld.addRamp(xMid + 0.06, xMax - 0.12, zCoreNorth - 0.1, zLandS + 0.1, 'z', yB, yM, null, { label: `南棟 · ${sp.name} ${fl + 1}F→${fl + 2}F` });
+        walkWorld.addRamp(xMid + 0.06, xMax - 0.12, zCoreNorth - 0.1, zLandS + 0.1, 'z', yB, yM, SOUTH_XF, { label: `南棟 · ${sp.name} ${fl + 1}F→${fl + 2}F` });
         // 南側半層平台
-        walkWorld.addFloor(xMin + 0.1, xMax - 0.1, zLandS - 0.1, zCoreSouth + 0.1, yM, null, { label: `南棟 · ${sp.name} ${fl + 1}.5F 平台` });
+        walkWorld.addFloor(xMin + 0.1, xMax - 0.1, zLandS - 0.1, zCoreSouth + 0.1, yM, SOUTH_XF, { label: `南棟 · ${sp.name} ${fl + 1}.5F 平台` });
         // 西半跑 (xMin..xMid)：南(zLandS)→北(zCoreNorth) 上升
-        walkWorld.addRamp(xMin + 0.12, xMid - 0.06, zCoreNorth - 0.1, zLandS + 0.1, 'z', yT, yM, null, { label: `南棟 · ${sp.name} ${fl + 1}F→${fl + 2}F` });
+        walkWorld.addRamp(xMin + 0.12, xMid - 0.06, zCoreNorth - 0.1, zLandS + 0.1, 'z', yT, yM, SOUTH_XF, { label: `南棟 · ${sp.name} ${fl + 1}F→${fl + 2}F` });
         // 中央扶手隔牆
-        walkWorld.addSolid(xMid - 0.07, xMid + 0.07, yB, yT, zCoreNorth + 0.2, zLandS - 0.1, null, 'south-stair-mid');
+        walkWorld.addSolid(xMid - 0.07, xMid + 0.07, yB, yT, zCoreNorth + 0.2, zLandS - 0.1, SOUTH_XF, 'south-stair-mid');
       }
     }
   }
@@ -13564,6 +13573,7 @@ function buildSouthBuilding() {
   // 17. 登錄圖層、選取與互動地標 (LANDMARK REGISTRATION)
   // ============================================================================
   g.traverse(o => { if (o.isMesh) o.userData.landmarkId = 'south-building'; });
+  SOUTH_XF.apply(g);    // 依建築平面圖與衛星圖：整棟順時針轉 5.967° 與東棟呈標準 90° 正交，東南角貼齊東棟軸線 ①
   layerGroups.buildings.add(g);
   clickableGroups.push(g);
   landmarkGroupMap.set('south-building', g);
@@ -27025,19 +27035,10 @@ function placeCameraOnRoute(t) {
 // ============================================================================
 // Solid building obstacle footprints (excluding open plazas/tracks and East Breezeway passage)
 // v2.12.40 北棟由局部座標專屬判斷；西棟、東棟改以局部座標障礙盒（見下方 LOCAL_BUILDING_OBSTACLES）
-const SOLID_BUILDING_OBSTACLES = LANDMARKS
-  .filter(lm => ['south-building'].includes(lm.id) && lm.pxBounds)
-  .map(lm => {
-    const [x1, y1, x2, y2] = lm.pxBounds;
-    return {
-      minX: X(x1) - 0.65,
-      maxX: X(x2) + 0.65,
-      minZ: Z(y1) - 0.65,
-      maxZ: Z(y2) + 0.65
-    };
-  });
-// 局部座標障礙盒：東棟南北兩翼（保留 1F 中央穿堂 Z(199)..Z(233) 可通行）、西棟主體與北側廚房增建（含 v2.12.40 擴建段）
+const SOLID_BUILDING_OBSTACLES = [];
+// 局部座標障礙盒：南棟、新棟、東棟南北兩翼（保留 1F 中央穿堂 Z(199)..Z(233) 可通行）、西棟主體與北側廚房增建（含 v2.12.40 擴建段）
 const LOCAL_BUILDING_OBSTACLES = [
+  { xf: SOUTH_XF, minX: X(715) - 57.0 - 0.65, maxX: X(715) + 0.65, minZ: Z(318) + SOUTH_SHIFT - 11.50 - 0.65, maxZ: Z(318) + SOUTH_SHIFT + 0.65 },
   ...LANDMARKS.filter(lm => lm.id === 'new-building' && lm.pxBounds).map(lm => { const [x1, y1, x2, y2] = lm.pxBounds; return { xf: NEW_XF, minX: X(x1) - 0.65, maxX: X(x2) + 0.65, minZ: Z(y1) - 0.65, maxZ: Z(y2) + 0.65 }; }),
   { xf: EAST_XF, minX: X(715) - 0.5, maxX: X(762) + 0.5, minZ: Z(88) - 0.5,  maxZ: Z(199) },
   { xf: EAST_XF, minX: X(715) - 0.5, maxX: X(762) + 0.5, minZ: Z(233),       maxZ: Z(315) + 0.5 },
