@@ -16565,16 +16565,17 @@ function buildNewBuilding() {
     //      - 細化圓錐柏樹＋基部三塊景觀石、方形綠籬圍塑之雙蓋化糞池水泥平台與通氣管、三腳支架小苗、
     //        黃色「請勿停車」拒馬、傘形雞蛋花與踏石步道。
     // ------------------------------------------------------------------------
-    const GRP_Z = SOUTH_SHIFT + NEW_XF.toWorld(0, 0)[1];     // 新棟群組 z 位移（−9 m）
+    const GRP_Z = SOUTH_SHIFT + NEW_XF.toWorld(0, 0)[1];     // 新棟群組 z 位移（−11.5 m）
     const LZ = zw => zw - GRP_Z;                              // 世界 z → 群組局部 z
     const yardMark = g.children.length;                       // 本節起點：結尾統一標記 keepLevel
-    const { RX1, RX2, RXW, RZ0 } = NEW_RAMP;                  // RX1=-8.12, RX2=-6.72, RXW=-19.81, RZ0=2.54
-    const rzF = NEW_RAMP.zF, rzE = NEW_RAMP.zE;               // rzF=5.518, rzE=6.918
-    const RYS = 0.14, RYC = 0.36, RYE = 0.88;
+    const { RX1, RX2, RXW, RZ0 } = NEW_RAMP;                  // RX1=-8.12, RX2=-6.72, RXW=-19.81, RZ0=0.04
+    const rzF = NEW_RAMP.zF, rzE = NEW_RAMP.zE;               // rzF=3.018, rzE=4.418
+    // 依 20261118_152954 / 20261123_073244 / 20261118_132822：坡道西端完整緩升至與新棟 1F 北走廊齊平（RYE = 1.15m）
+    const RYS = 0.14, RYC = 0.42, RYE = 1.15;
     const yV = zw => RYS + (RYC - RYS) * Math.max(0, Math.min(1, (zw - RZ0) / (rzF - RZ0)));
     const yH = xw => RYC + (RYE - RYC) * Math.max(0, Math.min(1, (RX1 - xw) / (RX1 - RXW)));
     const rampTex = makeRampTileTexture();
-    const washedStoneSide = new THREE.MeshStandardMaterial({ color: 0x8e8d87, roughness: 0.88 });
+    const washedStoneSide = new THREE.MeshStandardMaterial({ color: 0x7e7d78, roughness: 0.88 });
     const drainMat = new THREE.MeshStandardMaterial({ color: 0xa6a39a, roughness: 0.86 });
     const drainHoleMat = new THREE.MeshStandardMaterial({ color: 0x222528, roughness: 0.9 });
     const grateMat = new THREE.MeshStandardMaterial({ color: 0x2d3136, roughness: 0.55, metalness: 0.45 });
@@ -16599,12 +16600,12 @@ function buildNewBuilding() {
       return m;
     };
     const tileMatFor = (w, d) => {
-      const t = rampTex.clone(); t.needsUpdate = true; t.repeat.set(w / 1.15, d / 1.15);
+      const t = rampTex.clone(); t.needsUpdate = true; t.repeat.set(w / 1.45, d / 1.45);
       return new THREE.MeshStandardMaterial({ map: t, roughness: 0.72 });
     };
     const rampFaces = (w, d) => [washedStoneSide, washedStoneSide, tileMatFor(w, d), washedStoneSide, washedStoneSide, washedStoneSide];
 
-    // (0) L 型無障礙坡道三段主體（粉紅褐方格磚面＋洗石子擋土側面）
+    // (0) L 型無障礙坡道三段主體（淡粉褐防滑方格磚面＋暖灰洗石子擋土側面，西端無縫匯入 1F 走廊平台）
     slopedBox(RX1, RX2, RZ0, rzF, -0.25, yV, rampFaces(RX2 - RX1, rzF - RZ0), 'z');
     slopedBox(RX1, RX2, rzF, rzE, -0.25, RYC, rampFaces(RX2 - RX1, rzE - rzF), 'z');
     slopedBox(RXW, RX1, rzF, rzE, -0.25, yH, rampFaces(RX1 - RXW, rzE - rzF), 'x');
@@ -16622,25 +16623,24 @@ function buildNewBuilding() {
     };
     const postAt = (x, y0, y1, z) => addMesh(g, new THREE.CylinderGeometry(0.022, 0.022, y1 - y0, 8), handrailMat, x, (y0 + y1) / 2, LZ(z), false);
 
-    // (1) 外側連續開放式「雙層不鏽鋼圓管欄杆」（沿第一段西緣 → 90° 轉角 → 第二段北緣，依 20261118_081632 / 081654 / 081808）
+    // (1) 外側連續開放式「雙層不鏽鋼圓管欄杆」（沿第一段西緣 → 90° 轉角 → 第二段北緣，西端開敞通達 1F 走廊，依 20261118_152954）
     {
       const rx = RX1 + 0.05;
       const rz = rzF + 0.05;
       [0.68, 0.90].forEach(h => {
         railSeg(rx, yV(RZ0) + h, RZ0 + 0.04, rx, RYC + h, rz);
-        railSeg(rx, RYC + h, rz, RXW + 0.08, RYE + h, rz);
+        railSeg(rx, RYC + h, rz, RXW + 0.06, RYE + h, rz);
+        addMesh(g, new THREE.SphereGeometry(0.024, 8, 6), handrailMat, rx, RYC + h, LZ(rz), false);
       });
-      // 第一段立柱
-      for (let zz = RZ0 + 0.08; zz < rz - 0.15; zz += 0.95) postAt(rx, yV(zz), yV(zz) + 0.90, zz);
+      // 第一段立柱與入口端收邊立柱
+      for (let zz = RZ0 + 0.06; zz < rz - 0.15; zz += 0.95) postAt(rx, yV(zz), yV(zz) + 0.90, zz);
       postAt(rx, RYC, RYC + 0.90, rz);
-      // 第二段立柱（每約 1.15m 一支）
+      // 第二段立柱（每約 1.15m 一支，至西端 ⑥ 軸樓梯側牆收邊；移除原本阻擋坡道出口之白色實牆塊）
       const nHPosts = Math.round((RX1 - RXW) / 1.15);
       for (let k = 1; k <= nHPosts; k++) {
-        const xx = rx - (rx - (RXW + 0.08)) * (k / nHPosts);
+        const xx = rx - (rx - (RXW + 0.06)) * (k / nHPosts);
         postAt(xx, yH(xx), yH(xx) + 0.90, rz);
       }
-      // 坡道西端接 1F 走廊之白色金屬柵門收邊（對應 20261118_081654 遠端白柵門）
-      addBox(g, 0.08, 0.95, rzE - rzF, whiteTileMat, RXW + 0.06, RYE + 0.48, LZ((rzF + rzE) / 2), false);
     }
 
     // (2) 內側牆掛雙層不鏽鋼扶手（第一段貼共用走廊西牆；第二段貼新棟 1F 陶磚／白磚矮牆）
@@ -16651,7 +16651,7 @@ function buildNewBuilding() {
         railSeg(ex, yV(RZ0) + h, RZ0 + 0.08, ex, RYC + h, sz);
         railSeg(ex, RYC + h, sz, RXW + 0.12, RYE + h, sz);
       });
-      // 共用走廊西北角：不鏽鋼落水立管＋身障輪椅標誌＋黃色小警語貼紙（對應 20261118_081632 左側）
+      // 共用走廊西北角：不鏽鋼落水立管＋身障輪椅標誌＋黃色小警語貼紙（對應 20261124_071840 / 20261201_102204）
       addMesh(g, new THREE.CylinderGeometry(0.032, 0.032, 1.45, 8), handrailMat, RX2 - 0.04, 0.88, LZ(RZ0 + 0.04), false);
       const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.36), new THREE.MeshBasicMaterial({ map: makeWheelchairSignTexture() }));
       sign.rotation.y = -Math.PI / 2;
@@ -16662,11 +16662,11 @@ function buildNewBuilding() {
       addBox(g, 0.012, 0.22, 0.16, warnMat, RX2 - 0.015, 0.32, LZ(RZ0 + 0.24), false);
     }
 
-    // (3) 連續 L 型混凝土圓孔排水溝＋方形金屬格柵＋草坪收邊緣石（依 20261118_081808 / 081632 / 081654）
+    // (3) 連續 L 型混凝土圓孔排水溝＋方形金屬格柵＋草坪收邊緣石（依 20261118_152954 俯拍含轉角大格柵）
     {
       const dW = 0.46;
       const curbT = 0.12;
-      // 入口門檻橫向圓孔排水溝（z = 2.08..2.54）
+      // 入口門檻橫向圓孔排水溝
       addBox(g, RX2 - RX1 + dW, 0.24, 0.46, drainMat, (RX1 - dW + RX2) / 2, 0.02, LZ(RZ0 - 0.23), false);
       for (let k = 0; k < 3; k++) {
         addMesh(g, new THREE.CylinderGeometry(0.032, 0.032, 0.02, 8), drainHoleMat, RX1 + 0.28 + k * 0.40, 0.142, LZ(RZ0 - 0.23), false);
@@ -16675,19 +16675,21 @@ function buildNewBuilding() {
       // 第一段外側排水溝（x = RX1 - dW .. RX1, z = RZ0 .. rzF）
       const d1x = RX1 - dW / 2;
       addBox(g, dW, 0.24, rzF - RZ0, drainMat, d1x, 0.02, LZ((RZ0 + rzF) / 2), false);
-      for (let zz = RZ0 + 0.22; zz < rzF - 0.08; zz += 0.34) {
+      for (let zz = RZ0 + 0.22; zz < rzF - 0.32; zz += 0.34) {
         if (Math.abs((zz - RZ0) % 1.36 - 0.68) < 0.17) {
           addBox(g, 0.32, 0.02, 0.34, grateMat, d1x, 0.144, LZ(zz), false);
         } else {
           addMesh(g, new THREE.CylinderGeometry(0.032, 0.032, 0.02, 8), drainHoleMat, d1x, 0.142, LZ(zz), false);
         }
       }
+      // 90° 轉角處方形金屬排水格柵（20261118_152954 右下轉角實景細節）
+      addBox(g, 0.36, 0.022, 0.36, grateMat, d1x, 0.145, LZ(rzF - dW / 2), false);
       // 第一段排水溝西側水泥收邊緣石
       addBox(g, curbT, 0.28, rzF - RZ0 + 0.46, drainMat, RX1 - dW - curbT / 2, 0.08, LZ((RZ0 - 0.46 + rzF) / 2), false);
       // 第二段北側排水溝（x = RXW .. RX1, z = rzF - dW .. rzF）
       const d2z = rzF - dW / 2;
       addBox(g, RX1 - RXW + dW, 0.24, dW, drainMat, (RXW + RX1 - dW) / 2, 0.02, LZ(d2z), false);
-      for (let xx = RX1 - 0.30; xx > RXW + 0.30; xx -= 0.42) {
+      for (let xx = RX1 - 0.56; xx > RXW + 0.30; xx -= 0.42) {
         if (Math.abs((RX1 - xx) % 2.94 - 1.47) < 0.22) {
           addBox(g, 0.34, 0.02, 0.32, grateMat, xx, 0.144, LZ(d2z), false);
         } else {
