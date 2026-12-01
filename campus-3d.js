@@ -12709,11 +12709,11 @@ function buildSouthBuilding() {
   buildCircularWindowTowerBay(6, southSkyBlueTowerMat, true);
   buildCircularWindowTowerBay(10, southFreshGreenTowerMat, false);
 
-  // 14.1 洗石子收邊緣石（嚴格依 FSPS_Middle_004.png 1:1 尺寸：寬 28.5m × 深 8.1m，東端緊貼東側樓梯、西端留出寬敞中庭步道）
+  // 14.1 洗石子收邊緣石（方案 B：深 8.1m，東端緊貼東側樓梯 ax(5)、西端延展貼齊西側樓梯 ax(13)，總寬約 35.3m，消除西側 7m 空地）
   const southCurbMat = new THREE.MeshStandardMaterial({ color: 0xbbb6aa, roughness: 0.78 });
   const curbZ = zNorth - 8.10;
   const curbX2 = ax(5) - 0.35;       // 約 +35.43m（東側樓梯西緣外側）
-  const curbX1 = curbX2 - 28.50;     // 嚴格 28.5m 寬（約 +6.93m）
+  const curbX1 = ax(13) + 0.35;      // 約 +0.13m（西側樓梯東緣外側，總寬約 35.30m）
   const curbW = curbX2 - curbX1;
   const curbCx = (curbX1 + curbX2) / 2;
   const hillDepth = zNorth - curbZ;
@@ -12725,8 +12725,8 @@ function buildSouthBuilding() {
     const sDrainMat = new THREE.MeshStandardMaterial({ color: 0xaeaba2, roughness: 0.88 });
     const sGrateMat = new THREE.MeshStandardMaterial({ color: 0x454a50, roughness: 0.55, metalness: 0.50 });
     addBox(frontLand, curbW + 0.90, 0.04, 0.54, sDrainMat, curbCx - 0.15, PY + 0.02, curbZ - 0.36, false);
-    for (let gi = 0; gi < 10; gi++) {
-      addBox(frontLand, 0.40, 0.048, 0.40, sGrateMat, curbX1 + 1.45 + gi * 2.84, PY + 0.024, curbZ - 0.36, false);
+    for (let gi = 0; gi < 12; gi++) {
+      addBox(frontLand, 0.40, 0.048, 0.40, sGrateMat, curbX1 + 1.45 + gi * 2.94, PY + 0.024, curbZ - 0.36, false);
     }
     addBox(frontLand, 0.54, 0.04, hillDepth + 0.64, sDrainMat, curbX1 - 0.36, PY + 0.02, (zNorth + curbZ) / 2 - 0.32, false);
     for (let gi = 0; gi < 3; gi++) {
@@ -12736,7 +12736,7 @@ function buildSouthBuilding() {
   // 全區連續草皮底板：避免山丘橢球體之間與緣石轉角露出下方花磚
   addBox(frontLand, curbW - 0.16, 0.06, hillDepth - 0.16, grassMoundMat, curbCx, PY + 0.03, (zNorth + curbZ) / 2, false);
 
-  // 14.2 微地形草坡與沙質土丘（完整收束於 28.5m × 8.1m 草坪範圍內，保留恐龍沙土丘與綠草坡起伏）
+  // 14.2 微地形草坡與沙質土丘（完整鋪展於 ax(5)～ax(13) 約 35.3m × 8.1m 草坪範圍內，保留恐龍沙土丘與綠草坡起伏）
   const sandyKnollMat = (() => {
     const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const cx = cv.getContext('2d');
     cx.fillStyle = '#5f9a45'; cx.fillRect(0, 0, 512, 256);
@@ -12754,10 +12754,10 @@ function buildSouthBuilding() {
   })();
   const moundCz = zNorth - 3.90, moundRz = 4.00;
   const berms = [
-    { cx: curbX2 - 3.6, rx: 3.2, H: 1.05, mat: grassMoundMat },
-    { cx: ax(7) - 1.4,  rx: 6.8, H: 1.65, mat: sandyKnollMat },
-    { cx: curbX1 + 10.0, rx: 7.4, H: 1.85, mat: grassMoundMat },
-    { cx: curbX1 + 3.4,  rx: 3.1, H: 1.35, mat: grassMoundMat }
+    { cx: curbX2 - 3.6,  rx: 3.2, H: 1.05, mat: grassMoundMat },
+    { cx: ax(7) - 1.4,   rx: 6.8, H: 1.65, mat: sandyKnollMat },
+    { cx: curbX1 + 12.8, rx: 8.4, H: 1.85, mat: grassMoundMat },
+    { cx: curbX1 + 4.0,  rx: 3.8, H: 1.35, mat: grassMoundMat }
   ];
   berms.forEach((bm, i) => {
     const m = addMesh(frontLand, new THREE.SphereGeometry(1, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), bm.mat, bm.cx, PY + 0.02, moundCz, false, true);
