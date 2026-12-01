@@ -2075,13 +2075,27 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     // （原 Section C 東側微丘草地已依 FSPS_Middle_004.png 移除，改為開闊連鎖磚步道）
 
     // ------------------------------------------------------------------------
-    // D. 東北角 5.7m × 6.9m 安全橡膠地墊區（後段東移 +3.35m、南移 +0.90m：x = 34.85 ～ 40.55，
-    //    北緣與北棟 L 形草地齊平，東緣與緊貼東棟樓梯之共融遊戲場無縫相接）
+    // D. 東北角 5.7m × 6.9m 複合區（依 rect1191.png 一分為二，後段東移 +3.35m、南移 +0.90m）：
+    //    ・東半部 (x = 34.35 ～ 37.20，2.85m × 6.9m)：黑紅格紋安全橡膠地墊區（東緣無縫緊貼遊戲器材區）
+    //    ・西半部 (x = 31.50 ～ 34.35，2.85m × 6.9m)：平緣灰水泥緣石草地區（附綠蔭喬木與低矮自然灌木）
     // ------------------------------------------------------------------------
     const markD = nfg.children.length;
     const rubberMat = new THREE.MeshStandardMaterial({ map: makeRubberMatTex(), roughness: 0.90 });
-    addBox(nfg, 5.70, 0.07, 6.90, rubberMat, 34.35, yBase + 0.035, -16.95, false);
-    // 地墊北緣與西緣灰水泥收邊與排水溝帶（附不鏽鋼方形排水格柵）
+    // 東半部：安全橡膠地墊（2.85m × 6.90m）
+    addBox(nfg, 2.85, 0.07, 6.90, rubberMat, 35.775, yBase + 0.035, -16.95, false);
+    // 西半部：草地區（2.85m × 6.90m，平緣灰水泥緣石＋陽光草皮＋喬木灌木）
+    {
+      const curbW = 0.13, curbH = 0.075, lawnH = 0.055;
+      addBox(nfg, 2.85 - curbW * 2, lawnH, 6.90 - curbW * 2, makeLawnMat(2.85 / 2.4, 6.9 / 2.4), 32.925, yBase + lawnH / 2, -16.95, false);
+      addBox(nfg, 2.85, curbH, curbW, curbGreyMat, 32.925, yBase + curbH / 2, -13.50 - curbW / 2, false); // 南緣
+      addBox(nfg, 2.85, curbH, curbW, curbGreyMat, 32.925, yBase + curbH / 2, -20.40 + curbW / 2, false); // 北緣
+      addBox(nfg, curbW, curbH, 6.90, curbGreyMat, 31.50 + curbW / 2, yBase + curbH / 2, -16.95, false);  // 西緣
+      addBox(nfg, curbW, curbH, 6.90, curbGreyMat, 34.35 - curbW / 2, yBase + curbH / 2, -16.95, false);  // 東緣（與地墊分隔）
+    }
+    addCourtyardTree(32.90, -16.80, 2.40, 2.65, { trunkR: 0.22, branches: 5, tallLush: true });
+    addNaturalShrub(32.85, -14.70, 0.50, 0.82, false);
+    addNaturalShrub(32.95, -19.10, 0.54, 0.90, false);
+    // 北緣與西緣灰水泥收邊與排水溝帶（附不鏽鋼方形排水格柵）
     addBox(nfg, 6.10, 0.038, 0.62, concreteStripMat, 34.35, yBase + 0.019, -20.76, false);
     for (let gIdx = 0; gIdx < 3; gIdx++) {
       addBox(nfg, 0.40, 0.046, 0.40, grateMat, 32.15 + gIdx * 2.20, yBase + 0.023, -20.76, false);
