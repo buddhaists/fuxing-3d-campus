@@ -1752,7 +1752,10 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
   //   ・愛悅樓中央階梯東側微丘草地植物區（自然多簇綠灌木＋紅彩木灌木＋高挑疏冠喬木）
   //   ・東側黑紅格紋安全橡膠地墊、白色公園長椅與北側不鏽鋼格柵排水溝
   // ============================================================================
-  const nfg = new THREE.Group(); cg.add(nfg);
+  const nfgRoot = new THREE.Group(); cg.add(nfgRoot);
+  const nfg = new THREE.Group();
+  nfg.position.z = 5.0; // 依 Google Earth 空拍與中庭分布圖，北側草地組與橡膠地墊整體南移 +5.0m（中央通道 8.6~9.5m、西側通道 16.15m）
+  nfgRoot.add(nfg);
   {
     const yBase = 0.16; // 中庭鋪面局部頂面標高（整組 cg 下沉 −COURTYARD_SINK.D）
     const curbGreyMat = new THREE.MeshStandardMaterial({ color: 0xb5b8ba, roughness: 0.84 });
@@ -2102,7 +2105,7 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
       nfg.add(wb);
     }
   }
-  NORTH_XF.apply(nfg);
+  NORTH_XF.apply(nfgRoot);
 
   // （已移除主走道 6 張多餘木長椅，僅保留東北角橡膠地墊旁白色公園長椅）
 
@@ -2262,8 +2265,8 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
 {
   const pg = new THREE.Group();
   pg.userData = { landmarkId: 'playground-zone' };
-  // 位置：嚴格依 FSPS_Middle_004.png 與 5.7m×6.9m 黑紅橡膠地墊東緣 (x = 37.20) 及南緣 (z = -13.50) 無縫貼齊，寬 8.4m、向北棟多凸出 2.4m（深 9.3m）
-  const px = 41.40, pz = -18.15;
+  // 位置：嚴格依 FSPS_Middle_004.png 與南移 +5.0m 後之 5.7m×6.9m 黑紅橡膠地墊東緣 (x = 37.20) 及南緣 (z = -8.50) 無縫貼齊，寬 8.4m、向北棟多凸出 2.4m（深 9.3m）
+  const px = 41.40, pz = -13.15;
   pg.position.y = 0.16 - COURTYARD_SINK.D;   // 中庭鋪面（已下沉）之上
 
   const postGreen = new THREE.MeshStandardMaterial({ color: 0x3aa346, roughness: 0.38, metalness: 0.1 });

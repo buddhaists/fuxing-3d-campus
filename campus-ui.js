@@ -27,8 +27,8 @@ function makeBuildingXf(thDeg, pc, tc) {
     apply(obj) { obj.rotation.y = -th; obj.position.x = origin[0]; obj.position.z = origin[1]; return obj; }
   };
 }
-// 北棟：③～⑱ 教室主體對齊航照外框（殘差 < 0.8 m），⑳ 銜接東棟
-const NORTH_XF = makeBuildingXf(5.074, [8.2846, -32.44], [14.525, -43.975]);
+// 北棟：③～⑱ 教室主體依 Google Earth (60.0m 外框) 與手繪中庭平面圖校準，南移 +6.0m 對齊東棟北端與內庭實距
+const NORTH_XF = makeBuildingXf(5.074, [8.2846, -32.44], [14.525, -37.975]);
 // 東棟：依航照外框旋轉約 6°，北端東移約 6 m
 const EAST_XF = makeBuildingXf(5.967, [58.89, -10.0], [62.0, -12.45]);
 // 西棟（含北側廚房增建）：恢復原始 9 跨長度（30.11 m）後北移 6.02 m，南端仍接新棟北面 (z 9.9)；
