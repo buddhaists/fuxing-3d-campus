@@ -1199,18 +1199,17 @@ const SOUTH_SHIFT = -8.5;   // 南棟＋新棟依分布圖 02 雙向收斂再北
 // 新棟「⑩–⑪ 黃框轉折棟（共用走廊）」北端（新棟群組局部 z）：北面牆須與南棟北牆（柱面）整面切齊。
 // 南棟北牆柱面世界 z = Z(318) + SOUTH_SHIFT − 11.50（南棟進深）− 0.24（柱半厚）；新棟群組 z 位移 = SOUTH_SHIFT + NEW_XF 位移，
 // 兩者相減後 SOUTH_SHIFT 抵銷。舊值 8.78 是新棟尚未北移時寫的，北移後走廊會比南棟北牆多突出約 3 m。
-const SHARED_CORRIDOR_ZG = Z(318) - 11.50 - 0.24 - NEW_XF.toWorld(0, 0)[1];
-// 新棟無障礙坡道（世界座標，隨 SOUTH_SHIFT 同步北移 -2.5m）：
-//   縱向坡段貼齊共用走廊西牆（x = −8.12..−6.72，寬 1.40 m），入口起於共用走廊北牆面（RZ0 = 0.04）；
-//   轉角後橫向坡段貼齊新棟 1F 北立面往西（z = 3.018..4.418，寬 1.40 m）直抵 ⑥ 軸（x = −19.81）。
-const NEW_RAMP = (() => {
-  const gz = SOUTH_SHIFT + NEW_XF.toWorld(0, 0)[1];     // 新棟群組 z 位移（−11.5 m）
-  const zE = 15.918 + gz;                                // 新棟北走廊外牆面（世界 z = 4.418）
-  const zF = zE - 1.40;                                  // 橫向坡段北緣（寬 1.40 m → 世界 z = 3.018）
-  return { RX1: -8.12, RX2: -6.72, RXW: -19.81, zF, zE, RZ0: 0.04, gz };
-})();
+const SHARED_CORRIDOR_ZG = Z(318) - 11.50 - 0.24;
+// 新棟無障礙坡道（新棟局部座標，透過 NEW_XF 轉換至世界座標）：
+//   縱向坡段貼齊共用走廊西牆（x = −8.12..−6.72，寬 1.40 m），入口起於共用走廊北牆面（RZ0 = SHARED_CORRIDOR_ZG）；
+//   轉角後橫向坡段貼齊新棟 1F 北立面往西（z = 14.518..15.918，寬 1.40 m）直抵 ⑥ 軸（x = −19.81）。
+const NEW_RAMP = { RX1: -8.12, RX2: -6.72, RXW: -19.81, zF: 15.918 - 1.40, zE: 15.918, RZ0: SHARED_CORRIDOR_ZG };
 // 新棟無障礙坡道所在區域的「地面開孔」多邊形（世界座標，x, z）
-const NEW_RAMP_HOLE = [[NEW_RAMP.RX1, NEW_RAMP.RZ0], [NEW_RAMP.RX2, NEW_RAMP.RZ0], [NEW_RAMP.RX2, NEW_RAMP.zE], [NEW_RAMP.RXW, NEW_RAMP.zE], [NEW_RAMP.RXW, NEW_RAMP.zF], [NEW_RAMP.RX1, NEW_RAMP.zF]];
+const NEW_RAMP_HOLE = [
+  [NEW_RAMP.RX1, NEW_RAMP.RZ0], [NEW_RAMP.RX2, NEW_RAMP.RZ0],
+  [NEW_RAMP.RX2, NEW_RAMP.zE],  [NEW_RAMP.RXW, NEW_RAMP.zE],
+  [NEW_RAMP.RXW, NEW_RAMP.zF],  [NEW_RAMP.RX1, NEW_RAMP.zF]
+].map(([x, z]) => NEW_XF.toWorld(x, z));
 // 北棟大樓東側地下室下沉採光天井（軸線 ⑫–⑱，北棟局部 x = 16.05..43.00, z = −26.175..−23.00）
 // 將採光井北段併入中庭挖空北緣、南段自中庭鋪面與地基北緣內凹，確保零縫隙且無重疊孔洞
 const COURTYARD_BASE_HOLE = (() => {
@@ -15933,11 +15932,7 @@ function buildNewBuilding() {
   const coreCz = (zD + zB) / 2;
 
   // Hollow Enterable Classroom Core (`①–⑧`) + Enclosed Restroom/Kitchen Core (`⑧–⑩`)
-  const gzNew = SOUTH_SHIFT + NEW_XF.toWorld(0, 0)[1];
-  const NEW_LOCAL_XF = {
-    toLocal: (wx, wz) => [wx, wz - gzNew],
-    toWorld: (lx, lz) => [lx, lz + gzNew]
-  };
+  const NEW_LOCAL_XF = NEW_XF;
   const newRoomDefs = [
     [1, 3, '1F 幼兒班 101', '2F 幼兒班 201', '3F 幼兒活動室 301'],
     [3, 6, '1F 幼兒班 102', '2F 幼兒班 202', '3F 幼兒活動室 302'],
@@ -16589,8 +16584,7 @@ function buildNewBuilding() {
     //      - 細化圓錐柏樹＋基部三塊景觀石、方形綠籬圍塑之雙蓋化糞池水泥平台與通氣管、三腳支架小苗、
     //        黃色「請勿停車」拒馬、傘形雞蛋花與踏石步道。
     // ------------------------------------------------------------------------
-    const GRP_Z = SOUTH_SHIFT + NEW_XF.toWorld(0, 0)[1];     // 新棟群組 z 位移（−11.5 m）
-    const LZ = zw => zw - GRP_Z;                              // 世界 z → 群組局部 z
+    const LZ = zw => zw;                                      // NEW_RAMP 已為新棟局部座標
     const yardMark = g.children.length;                       // 本節起點：結尾統一標記 keepLevel
     const { RX1, RX2, RXW, RZ0 } = NEW_RAMP;                  // RX1=-8.12, RX2=-6.72, RXW=-19.81, RZ0=0.04
     const rzF = NEW_RAMP.zF, rzE = NEW_RAMP.zE;               // rzF=3.018, rzE=4.418
@@ -16850,9 +16844,8 @@ function buildNewBuilding() {
       const gardenLawnMat = new THREE.MeshStandardMaterial({ color: 0x4f8a36, roughness: 0.9 });
       // 西緣依 WEST_XF 東立面柱線（局部 x = -24.25）往東退縮 0.15 m，完全平行西棟、零穿模；
       // 西段北緣於 z = -1.20 與育樂樓前庭花磚無縫接齊，東段（靠無障礙坡道側）依手繪圖向北凸出 3.6m → 東折 2.4m → 北折＋1.8m 斜角 → 沿坡道排水溝西緣 (-8.68)
-      const wFaceA = WEST_XF.toWorld(-24.25, -15), wFaceB = WEST_XF.toWorld(-24.25, 15);
-      const zDelta = GRP_Z + 9.0;      // 隨 SOUTH_SHIFT 同步之額外世界 z 位移（-2.5m）
-      const xWestAtZ = zw => wFaceA[0] + (wFaceB[0] - wFaceA[0]) * (((zw + zDelta) - wFaceA[1]) / (wFaceB[1] - wFaceA[1])) + 0.15;
+      const wFaceA = NEW_XF.toLocal(...WEST_XF.toWorld(-24.25, -15)), wFaceB = NEW_XF.toLocal(...WEST_XF.toWorld(-24.25, 15));
+      const xWestAtZ = zw => wFaceA[0] + (wFaceB[0] - wFaceA[0]) * ((WZ(zw) - wFaceA[1]) / (wFaceB[1] - wFaceA[1])) + 0.15;
       const xW_S = xWestAtZ(4.98);     // 南西角（世界 z = 2.48m）
       const xW_N = xWestAtZ(-1.20);    // 北西角（世界 z = -3.70m，接西棟前庭 zS_w = -3.7）
       const poly = [
@@ -16878,7 +16871,8 @@ function buildNewBuilding() {
       };
       const skirt = (x1, z1, x2, z2) => {
         const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
-        if (Math.min(z1, z2) > 2.50 || !inCourtyardSink(mx, mz + zDelta, 0.05)) return;
+        const [wmx, wmz] = NEW_XF.toWorld(mx, WZ(mz));
+        if (Math.min(z1, z2) > 2.50 || !inCourtyardSink(wmx, wmz, 0.05)) return;
         const L = Math.hypot(x2 - x1, z2 - z1);
         const sk = addBox(g, L + 0.2, 0.80, 0.2, juncCurbMat, mx, -0.38, WZ(mz), false);
         sk.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
@@ -17738,13 +17732,12 @@ function buildNewBuilding() {
   //    (1:1 with `新棟正面立圖_南向.jpg` & `新棟南向正面_右手邊45度側面001.jpg`)
   // ==========================================================================
   {
-    const zWall = 34.80 - SOUTH_SHIFT - NEW_XF.toWorld(0, 0)[1]; // v2.12.64 新棟再北移 3 m，圍牆仍在街道線；南側圍牆（v2.12.35 新棟群組北移後仍落在 z=34.8 之街道圍牆線）
-    const zMeet = 20.28; // 南棟南牆面標高（局部座標；群組北移後與南棟同為 14.28）
+    const [b1x, b1z] = NEW_XF.toLocal(X(367), Z(374)), [b2x, b2z] = NEW_XF.toLocal(X(496), Z(294.9));
+    const bk = (b2z - b1z) / (b2x - b1x);                                    // 校界斜率 dz/dx（新棟局部座標）
+    const Lz = x => b1z + (x - b1x) * bk;                                    // 校界線（新棟局部 z）
+    const zWall = Lz(ax(1));
+    const zMeet = 20.28; // 南棟南牆面標高（新棟局部座標）
     const gateX1 = -24.20, gateX2 = -19.20; // 5.0m wide Kindergarten Main Gate opening
-    // v2.12.74 依衛星圖：幼兒園南側圍牆沿建興南路42巷成一直線斜向（校界 V5→V4），原「水平段＋斜段」改為單一斜線
-    const gZ = SOUTH_SHIFT + NEW_XF.toWorld(0, 0)[1];                       // 新棟群組 z 位移
-    const bk = (Z(294.9) - Z(374)) / (X(496) - X(367));                      // 校界斜率 dz/dx
-    const Lz = x => Z(374) + (x - X(367)) * bk - gZ;                          // 校界線（新棟局部 z）
     const bCos = 1 / Math.hypot(1, bk), bSin = bk / Math.hypot(1, bk);
     const Pw = sAlong => [ax(1) + sAlong * bCos, Lz(ax(1)) + sAlong * bSin];   // 沿校界自西端起算
     const wallYellowMat  = new THREE.MeshStandardMaterial({ color: 0xf4df8e, roughness: 0.72 });
@@ -18042,7 +18035,7 @@ function buildNewBuilding() {
   }
 
   g.traverse(o => { if (o.isMesh) o.userData.landmarkId = 'new-building'; });
-  g.position.z = SOUTH_SHIFT + NEW_XF.toWorld(0, 0)[1];   // v2.12.35 北移 6 m；v2.12.64 依航照與照片再北移 3 m
+  NEW_XF.apply(g);   // 與南棟同步順時針轉 5.967°，東端 ⑩–⑪ 共用走廊無縫銜接南棟西南角
   layerGroups.buildings.add(g);
   clickableGroups.push(g);
   landmarkGroupMap.set('new-building', g);
@@ -26071,8 +26064,8 @@ function getClassroomCorridorView(lm, floorKey, rm, worldPos) {
     t = [58.5, eyeY - 0.20, wz];
   } else if (lmId === 'new-building') {
     // 新棟・幼兒園：前走廊位於北側（面向中庭與草皮區，走廊軸線 Z ≈ 16.0~19.0m），視線朝南 (+Z) 正對幼兒園活動室教室
-    p = [wx, eyeY + 0.25, 13.8 + SOUTH_SHIFT];
-    t = [wx, eyeY - 0.20, 21.6 + SOUTH_SHIFT];
+    p = [wx, eyeY + 0.25, 13.8];
+    t = [wx, eyeY - 0.20, 21.6];
   } else {
     // 通用開放場域或其它空間備用視角
     p = [wx, eyeY + 1.2, wz + 6.5];
@@ -27039,7 +27032,7 @@ const SOLID_BUILDING_OBSTACLES = [];
 // 局部座標障礙盒：南棟、新棟、東棟南北兩翼（保留 1F 中央穿堂 Z(199)..Z(233) 可通行）、西棟主體與北側廚房增建（含 v2.12.40 擴建段）
 const LOCAL_BUILDING_OBSTACLES = [
   { xf: SOUTH_XF, minX: X(715) - 57.0 - 0.65, maxX: X(715) + 0.65, minZ: Z(318) + SOUTH_SHIFT - 11.50 - 0.65, maxZ: Z(318) + SOUTH_SHIFT + 0.65 },
-  ...LANDMARKS.filter(lm => lm.id === 'new-building' && lm.pxBounds).map(lm => { const [x1, y1, x2, y2] = lm.pxBounds; return { xf: NEW_XF, minX: X(x1) - 0.65, maxX: X(x2) + 0.65, minZ: Z(y1) - 0.65, maxZ: Z(y2) + 0.65 }; }),
+  { xf: NEW_XF, minX: -37.83 - 0.65, maxX: -4.22 + 0.65, minZ: 15.918 - 0.65, maxZ: 26.703 + 0.65 },
   { xf: EAST_XF, minX: X(715) - 0.5, maxX: X(762) + 0.5, minZ: Z(88) - 0.5,  maxZ: Z(199) },
   { xf: EAST_XF, minX: X(715) - 0.5, maxX: X(762) + 0.5, minZ: Z(233),       maxZ: Z(315) + 0.5 },
   { xf: WEST_XF, minX: -38.25, maxX: -24.0, minZ: -23.35 - 0.65, maxZ: 15.918 + 0.65 },   // v2.12.68 東緣止於東走廊外緣（柱廊開放），避免走廊旁出現不可通行窄帶
@@ -27088,11 +27081,11 @@ function isWalkPointAllowed(wx, wz) {
   }
   [wx, wz] = [wx0, wz0];
   // v2.12.68 新棟北側：1F 入口階梯、入口平台與西側 1F 走廊平台、北走廊、西棟↔新棟連通樓梯可通行（新棟建置局部座標）
-  { const [nx, nz0] = NEW_XF.toLocal(wx0, wz0), nz = nz0 - SOUTH_SHIFT;
+  { const [nx, nz] = NEW_XF.toLocal(wx0, wz0);
     if (nx >= -27.1 && nx <= -6.7 && nz >= 13.398 - 2.4 && nz <= 15.918) return true; }
 
-  // New Building <-> South Building `⑩–⑪` Shared Corridor (`wx = -6.72..-4.22`, `wz = 8.78..24.15`): allow walking through the south picket gate and shared corridor!
-  { const [nx, nz] = NEW_XF.toLocal(wx, wz); if (nx >= -6.85 && nx <= -4.10 && nz >= SHARED_CORRIDOR_ZG - 0.58 + SOUTH_SHIFT && nz <= 24.50 + SOUTH_SHIFT) return true; }
+  // New Building <-> South Building `⑩–⑪` Shared Corridor (`wx = -6.72..-4.22`, `wz = 8.54..24.15`): allow walking through the south picket gate and shared corridor!
+  { const [nx, nz] = NEW_XF.toLocal(wx, wz); if (nx >= -6.85 && nx <= -4.10 && nz >= SHARED_CORRIDOR_ZG - 0.58 && nz <= 24.50) return true; }
 
   // Remaining solid building obstacles (north-building box is handled above)
   if (LOCAL_BUILDING_OBSTACLES.some(b => { const [lx, lz] = b.xf.toLocal(wx, wz); return lx > b.minX && lx < b.maxX && lz > b.minZ && lz < b.maxZ; })) return false;
