@@ -15394,52 +15394,47 @@ function makeKindergartenMonumentTexture() {
 }
 
 function makeKindergartenBlackSignTexture() {
-  // 依實景照片高清還原：長橢圓圓角深黑招牌，上小字「財團法人彭婉如文教基金會承辦」、中大字「屏東復興非營利幼兒園」，左側帶專屬識別徽章
+  // 依實景照片（20261203_071532 / 071559 / 071622.jpg）高清還原：
+  // 深褐黑底白字長橢圓（膠囊形）招牌，無左側圓徽，上排「財團法人彭婉如文教基金會附設屏東縣私立」、
+  // 中排大字「屏東復興非營利幼兒園」、下排左「立案文號：屏府社婦字第1000265017號」與右「屏東縣政府委託辦理」
   const c = document.createElement('canvas');
-  c.width = 1600; c.height = 540;
+  c.width = 1600; c.height = 500;
   const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, 1600, 540);
-  const r = 260;
+  ctx.clearRect(0, 0, 1600, 500);
+  const r = 242;
   ctx.beginPath();
   ctx.moveTo(r + 8, 8);
   ctx.lineTo(1600 - r - 8, 8);
-  ctx.arc(1600 - r - 8, 270, r - 8, -Math.PI / 2, Math.PI / 2);
-  ctx.lineTo(r + 8, 532);
-  ctx.arc(r + 8, 270, r - 8, Math.PI / 2, Math.PI * 1.5);
+  ctx.arc(1600 - r - 8, 250, r - 8, -Math.PI / 2, Math.PI / 2);
+  ctx.lineTo(r + 8, 492);
+  ctx.arc(r + 8, 250, r - 8, Math.PI / 2, Math.PI * 1.5);
   ctx.closePath();
-  ctx.fillStyle = '#16181d';
+  ctx.fillStyle = '#221213';
   ctx.fill();
-  ctx.lineWidth = 10;
-  ctx.strokeStyle = '#a6adb5';
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = '#6f6563';
   ctx.stroke();
 
-  // 左側幼兒園圓形標誌
-  ctx.save();
-  ctx.fillStyle = '#e86a2c';
-  ctx.beginPath(); ctx.arc(190, 270, 75, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath(); ctx.arc(190, 270, 52, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#2c8a45';
-  ctx.beginPath(); ctx.arc(190, 270, 28, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-
-  // 頂部委辦單位（實景照片：財團法人彭婉如文教基金會承辦）
+  // 頂部委辦單位
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#e2dfd5';
-  ctx.font = 'bold 44px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-  ctx.fillText('財團法人彭婉如文教基金會承辦', 900, 130);
+  ctx.fillStyle = '#ebe6df';
+  ctx.font = 'bold 46px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+  ctx.fillText('財團法人彭婉如文教基金會附設屏東縣私立', 800, 108);
 
-  // 中間核心大字 (高對比亮白立體字)
+  // 中間核心大字（高對比亮白寬體字，居中橫跨膠囊主體）
   ctx.fillStyle = '#ffffff';
   ctx.font = '900 132px "Noto Serif TC", "Noto Sans TC", "Microsoft JhengHei", "PMingLiU", serif';
   const txt = '屏東復興非營利幼兒園';
-  const n = txt.length, span = 1120, step = span / (n - 1);
-  for (let i = 0; i < n; i++) ctx.fillText(txt[i], 900 - span / 2 + i * step, 285);
+  const n = txt.length, span = 1220, step = span / (n - 1);
+  for (let i = 0; i < n; i++) ctx.fillText(txt[i], 800 - span / 2 + i * step, 298);
 
-  // 底部細緻英文
-  ctx.fillStyle = '#9ea8b3';
-  ctx.font = '600 28px "Inter", "Noto Sans TC", sans-serif';
-  ctx.fillText('PINGTUNG FUSING NON-PROFIT KINDERGARTEN', 900, 410);
+  // 底部立案文號與委託辦理字樣
+  ctx.fillStyle = '#ded8d0';
+  ctx.font = '600 34px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('立案文號：屏府社婦字第1000265017號', 240, 412);
+  ctx.textAlign = 'right';
+  ctx.fillText('屏東縣政府委託辦理', 1360, 412);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -16503,9 +16498,11 @@ function buildNewBuilding() {
     addBox(g, 0.44, y2F - 0.52, 0.44, whiteTileMat, stX1 + 0.22, (y2F - 0.52) / 2, zF + 0.14);
     addBox(g, 0.44, y2F - 0.52, 0.44, whiteTileMat, stX2 - 0.22, (y2F - 0.52) / 2, zF + 0.14);
 
-    // 【幼兒園招牌】照片實景：黑底白字長橢圓(膠囊形)壓克力招牌「屏東復興非營利幼兒園」，
-    // 單行字、緊貼 1F 玻璃門窗上方牆面、位於深梁下緣
-    const signW = 2.38, signH = 0.78, signR = signH * 0.46, signY = landingY + 2.82;
+    // 【幼兒園招牌】依 20261203_071532 / 071559 / 071622.jpg 實景修正：
+    // 深褐黑底白字長橢圓（膠囊形）招牌「屏東復興非營利幼兒園」並非位於最外側 zF 柱列，
+    // 而是平貼安裝於 1F 北走廊內側教室北牆（zD）鋁窗上方牆面、居中對齊兩組窗間牆柱 ax(6)，面朝北 (-z)
+    const signCx = ax(6); // -19.81m（正對 1F 教室兩組鋁窗中央牆柱，完全避開 ⑦ 軸前柱遮擋）
+    const signW = 2.86, signH = 0.86, signR = signH * 0.46, signY = landingY + 3.18, signZ = zD - 0.22;
     const signShape = new THREE.Shape();
     signShape.moveTo(-signW / 2 + signR, -signH / 2);
     signShape.lineTo(signW / 2 - signR, -signH / 2);
@@ -16513,46 +16510,48 @@ function buildNewBuilding() {
     signShape.lineTo(-signW / 2 + signR, signH / 2);
     signShape.absarc(-signW / 2 + signR, 0, signR, Math.PI / 2, Math.PI * 1.5, false);
     const plaqueRimMat = new THREE.MeshStandardMaterial({ color: 0xdcb868, roughness: 0.25, metalness: 0.75 });
-    const signBodyMat = new THREE.MeshStandardMaterial({ color: 0x15171b, roughness: 0.35, metalness: 0.2 });
+    const signBodyMat = new THREE.MeshStandardMaterial({ color: 0x221213, roughness: 0.35, metalness: 0.15 });
     const signBody = new THREE.Mesh(
-      new THREE.ExtrudeGeometry(signShape, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 1 }),
+      new THREE.ExtrudeGeometry(signShape, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 1 }),
       signBodyMat);
-    signBody.position.set(entCx, signY, zF - 0.01);
+    signBody.position.set(signCx, signY, signZ);
     signBody.rotation.y = Math.PI; // 正面朝北 (-z)
     g.add(signBody);
     const signTex = makeKindergartenBlackSignTexture();
-    const signFace = addMesh(g, new THREE.PlaneGeometry(signW, signH), new THREE.MeshBasicMaterial({ map: signTex, transparent: true }), entCx, signY, zF - 0.092, false);
+    const signFace = addMesh(g, new THREE.PlaneGeometry(signW, signH), new THREE.MeshBasicMaterial({ map: signTex, transparent: true }), signCx, signY, signZ - 0.068, false);
     signFace.rotation.y = Math.PI;
 
-    // 1F 入口平台基座與鋁窗玻璃帷面（僅設於連通梯東側之入口平台區 x=-21.45..ax(7)-0.22，避免穿切西棟連通樓梯）
-    const glassX1 = -21.45, glassX2 = stX2 - 0.22, glassW = glassX2 - glassX1, glassCx = (glassX1 + glassX2) / 2;
-    addBox(g, glassW, landingY, 0.55, mats.concrete, glassCx, landingY / 2, zF + 0.275);
-    const glassTopY = landingY + 2.30;
-    const glassBandH = glassTopY - landingY - 0.08;
-    const glassBandY = landingY + 0.08 + glassBandH / 2;
-    addBox(g, glassW - 0.08, glassBandH, 0.06, gateGlassMat, glassCx, glassBandY, zF + 0.32, false);
-    addBox(g, glassW, 0.07, 0.10, alumFrameMat, glassCx, glassTopY, zF + 0.32);           // 上框
-    addBox(g, glassW, 0.07, 0.10, alumFrameMat, glassCx, landingY + 0.08, zF + 0.32);    // 下框
-    addBox(g, glassW, 0.05, 0.10, alumFrameMat, glassCx, landingY + 1.65, zF + 0.32);    // 橫向氣窗分割
-    for (let m = 0; m <= 6; m++) {
-      addBox(g, 0.06, glassBandH, 0.10, alumFrameMat, glassX1 + m * (glassW / 6), glassBandY, zF + 0.32, false);
-    }
-    // 入口雙開玻璃門 (中央門框較粗)
-    addBox(g, 0.08, glassBandH, 0.12, alumFrameMat, entCx, glassBandY, zF + 0.33, false);
-    // 入口旁藍色公告小標示牌 (照片玻璃窗上之藍色貼牌)
-    addBox(g, 0.22, 0.30, 0.02, new THREE.MeshStandardMaterial({ color: 0x2f6fb5, roughness: 0.5 }), entCx + 0.62, landingY + 1.15, zF + 0.255, false);
+    // 招牌下方教室牆柱（zD, ax(6) 窗間柱）：藍色直式「專業發展合作學校」標示牌與白色壁掛電扇（20261203_071532 / 071559 / 071622.jpg）
+    addBox(g, 0.24, 0.56, 0.02, new THREE.MeshStandardMaterial({ color: 0x236eb8, roughness: 0.45 }), signCx, landingY + 1.82, zD - 0.22, false);
+    addBox(g, 0.18, 0.14, 0.024, new THREE.MeshStandardMaterial({ color: 0xf4df74, roughness: 0.5 }), signCx, landingY + 2.02, zD - 0.225, false);
+    addMesh(g, new THREE.CylinderGeometry(0.22, 0.22, 0.07, 14), whiteMetalMat, signCx, landingY + 2.38, zD - 0.30, false).rotation.x = Math.PI / 2;
+    addBox(g, 0.06, 0.06, 0.14, darkCopingMat, signCx, landingY + 2.38, zD - 0.22, false);
 
-    // 白色烤漆垂直方管安全柵欄門 (位於 ⑥–⑦ 入口平台前緣，寬 2.08m)
-    const gateW = 2.08;
-    const gateBot = landingY + 0.10, gateTop = landingY + 1.18;
-    addBox(g, gateW, 0.07, 0.07, whiteMetalMat, entCx, gateTop, zF + 0.14);
-    addBox(g, gateW, 0.07, 0.07, whiteMetalMat, entCx, gateBot, zF + 0.14);
-    const nPick = 14;
-    for (let p = 0; p <= nPick; p++) {
-      const px = entCx - gateW / 2 + (p / nPick) * gateW;
-      addBox(g, 0.03, gateTop - gateBot, 0.03, whiteMetalMat, px, (gateTop + gateBot) / 2, zF + 0.14, false);
+    // 1F 入口開放式平台基座（zF..zE, x = -21.51..ax(7)）：移除原錯誤設置於 zF+0.32 之假玻璃帷幕牆，
+    // 還原開放式入口門廳（東接無障礙坡道、北接 8 階迎賓階梯、西通往西棟 1F 向下階梯、南以白色安全柵門隔出 1F 幼兒園走廊）
+    {
+      const landX1 = -21.51, landX2 = stX2, landW = landX2 - landX1, landCx = (landX1 + landX2) / 2;
+      addBox(g, landW, landingY, zE - zF, mats.concrete, landCx, landingY / 2, (zF + zE) / 2);
     }
-    addBox(g, 0.10, 0.14, 0.06, plaqueRimMat, entCx + 0.05, landingY + 0.60, zF + 0.11, false);
+
+    // 白色烤漆垂直方管安全柵欄門（依 20261203_071532 / 071548 / 071559.jpg：沿 1F 北走廊外緣 zE 設置，
+    // 東端緊接 ⑦ 軸白色二丁掛矮牆，西端延伸至西棟連通梯起步線 x=-21.51，中央對開門扇附黃色歡迎公告牌）
+    {
+      const fenceX1 = -21.51, fenceX2 = stX2, fenceW = fenceX2 - fenceX1, fenceCx = (fenceX1 + fenceX2) / 2;
+      const fenceZ = zE + 0.13;
+      const gateBot = landingY + 0.10, gateTop = landingY + 1.14;
+      addBox(g, fenceW, 0.06, 0.06, whiteMetalMat, fenceCx, gateTop, fenceZ);
+      addBox(g, fenceW, 0.06, 0.06, whiteMetalMat, fenceCx, gateBot, fenceZ);
+      const nPick = 26;
+      for (let p = 0; p <= nPick; p++) {
+        const px = fenceX1 + (p / nPick) * fenceW;
+        const isPost = (p === 0 || p === nPick || Math.abs(px - (entCx - 1.0)) < 0.10 || Math.abs(px - (entCx + 1.0)) < 0.10);
+        const pw = isPost ? 0.055 : 0.028;
+        addBox(g, pw, gateTop - gateBot + (isPost ? 0.10 : 0), pw, whiteMetalMat, px, (gateTop + gateBot) / 2, fenceZ, false);
+      }
+      // 中央對開門扇上之黃色歡迎公告牌（面朝北 -z，20261203_071532 / 071548 / 071559.jpg）
+      addBox(g, 0.42, 0.30, 0.016, new THREE.MeshBasicMaterial({ color: 0xf6e266 }), entCx, landingY + 0.84, fenceZ - 0.036, false);
+    }
 
     // 【1F 迎賓階梯】8 階洗石子階梯，對齊 ⑥–⑦ 軸（寬 2.13m，下階漸寬）
     for (let s = 0; s < nSteps; s++) {
@@ -16714,12 +16713,18 @@ function buildNewBuilding() {
       addBox(g, 0.18, 2.70, 0.24, stainlessMat, xStairWest, yWest + 1.35, stairZ - stairClearDepth / 2 - 0.12);
       addBox(g, 0.18, 2.70, 0.24, stainlessMat, xStairWest, yWest + 1.35, stairZ + stairClearDepth / 2 + 0.12);
 
-      // B.2 11 階東西向磨石子直通階梯 (踏面平整，止滑條清晰，踏面朝向西棟)
+      // B.2 11 階東西向磨石子直通階梯（踏面平整、止滑條清晰，底部改為斜向結構底板 Soffit，還原 1F/2F 抬頭所見之斜切白底板）
+      const flightL = Math.hypot(stairBayW, drop);
+      const flightPitch = Math.atan2(drop, stairBayW);
+      const underSoffit = new THREE.Mesh(new THREE.BoxGeometry(flightL + 0.24, 0.24, stairClearDepth + 0.10), creamWallMat);
+      underSoffit.position.set(xStairWest + stairBayW / 2, (yWest + yNew) / 2 - 0.18, stairZ);
+      underSoffit.rotation.z = flightPitch;
+      g.add(underSoffit);
       for (let st = 0; st < nStepsWest; st++) {
         const sx = xStairWest + (st + 0.5) * stepW;
-        const sh = (st + 1) * stepH;
-        const sy = yWest + sh;
-        addBox(g, stepW + 0.012, sh, stairClearDepth, terrazzoStepMat, sx, yWest + sh / 2, stairZ);
+        const sy = yWest + (st + 1) * stepH;
+        const treadH = stepH + 0.04;
+        addBox(g, stepW + 0.015, treadH, stairClearDepth, terrazzoStepMat, sx, sy - treadH / 2, stairZ);
         // 深色防滑條 (嵌入踏面靠近西緣邊角)
         addBox(g, 0.035, 0.015, stairClearDepth - 0.06, stairNosingMat, sx - stepW / 2 + 0.025, sy + 0.008, stairZ, false);
       }
@@ -16728,9 +16733,6 @@ function buildNewBuilding() {
       addBox(g, topLandW + 0.10, 0.32, stairClearDepth + 0.44, terrazzoStepMat, xStairEast + topLandW / 2, yNew - 0.16, stairZ);
 
       // B.4 階梯雙側斜向扶手 (原木頂軌 + 不銹鋼垂直立柱)
-      const flightL = Math.hypot(stairBayW, drop);
-      const flightPitch = Math.atan2(drop, stairBayW);
-
       // 南側扶手 (靠內壁)
       const sRailZ = stairZ + stairClearDepth / 2 - 0.06;
       for (let st = 0; st <= nStepsWest; st++) {
@@ -16755,30 +16757,33 @@ function buildNewBuilding() {
       nHandrail.rotation.z = flightPitch;
       g.add(nHandrail);
 
-      // B.5 頂部斜向結構底梁板 (Soffit) — 還原新棟2F俯瞰視角中醒目的 3F 階梯斜底板！
-      if (soffitAbove) {
-        const drop3 = y3F - y3F_west;
-        const soffitAngle = Math.atan2(drop3, stairBayW);
-        const soffitL = Math.hypot(stairBayW, drop3);
-        const soffitMesh = new THREE.Mesh(new THREE.BoxGeometry(soffitL + 0.3, 0.22, stairClearDepth + 0.1), creamWallMat);
-        soffitMesh.position.set(xStairWest + stairBayW / 2, y3F_west + drop3 / 2 - 0.11, stairZ);
-        soffitMesh.rotation.z = soffitAngle;
-        g.add(soffitMesh);
-      }
-
       // 天花板吸頂投光燈
       addMesh(g, new THREE.CylinderGeometry(0.12, 0.12, 0.08, 12), whiteMetalMat, xStairWest + stairBayW / 2, yNew + 2.45, stairZ, false);
     });
 
-    // 依實拍照片（新棟3F通往西棟新棟3F樓梯01.jpg / 新棟3F走廊_通往西棟3F_002.jpg）：
-    // 連通樓梯南側（僅限梯段 xStairWest..xStairEast）為高度齊平護欄（yNew + 1.12m）之白色粉刷矮牆與斜向暗紅踢腳帶，不超出護欄高度
+    // 依實拍照片（新棟3F通往西棟新棟3F樓梯01.jpg / 20261203_071532.jpg）：
+    // 連通樓梯南側（僅限梯段 xStairWest..xStairEast）為高度齊平護欄（yNew + 1.12m）之白色粉刷矮牆與斜向暗紅踢腳帶，
+    // 2F/3F 底緣順斜梯底板收束，避免方塊下垂突入下層門廳空間
     {
       const redSkirt = new THREE.MeshStandardMaterial({ color: 0x7a2630, roughness: 0.7 });
       const wallZ = zE - 0.13;
-      [[y1F_west, y1F_new], [y2F_west, y2F], [y3F_west, y3F]].forEach(([y0, y1]) => {
+      [[y1F_west, y1F_new, false], [y2F_west, y2F, true], [y3F_west, y3F, true]].forEach(([y0, y1, slopedBottom]) => {
         const L = Math.hypot(stairBayW, y1 - y0), ang = Math.atan2(y1 - y0, stairBayW);
-        const cheekH = (y1 + 1.12) - y0;
-        addBox(g, stairBayW, cheekH, 0.18, creamWallMat, xStairWest + stairBayW / 2, y0 + cheekH / 2, wallZ);
+        if (slopedBottom) {
+          const sh = new THREE.Shape();
+          sh.moveTo(xStairWest, y0 - 0.18);
+          sh.lineTo(xStairEast, y1 - 0.18);
+          sh.lineTo(xStairEast, y1 + 1.12);
+          sh.lineTo(xStairWest, y1 + 1.12);
+          sh.closePath();
+          const wm = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.18, bevelEnabled: false }), creamWallMat);
+          wm.position.set(0, 0, wallZ - 0.09);
+          wm.castShadow = true; wm.receiveShadow = true;
+          g.add(wm);
+        } else {
+          const cheekH = (y1 + 1.12) - y0;
+          addBox(g, stairBayW, cheekH, 0.18, creamWallMat, xStairWest + stairBayW / 2, y0 + cheekH / 2, wallZ);
+        }
         const band = new THREE.Mesh(new THREE.BoxGeometry(L, 0.20, 0.02), redSkirt);
         band.position.set(xStairWest + stairBayW / 2, (y0 + y1) / 2 + 0.12, wallZ - 0.10); band.rotation.z = ang; g.add(band);
       });
@@ -16899,6 +16904,81 @@ function buildNewBuilding() {
     addMesh(g, new THREE.CylinderGeometry(0.06, 0.06, yRF + 0.70, 12), pvcPipeMat, ax(8) + 0.20, (yRF + 0.70) / 2, zE - 0.05, false);
     for (let f = 0; f <= 3; f++) {
       addBox(g, 0.16, 0.04, 0.16, darkCopingMat, ax(8) + 0.20, f * FH + 1.2, zE - 0.05, false);
+    }
+
+    // 【1F 北側走廊實景細節】（依 20261203_071548 / 071559 / 071610 / 071622.jpg）：
+    // 1. 走廊中央深灰磨石子導引條與牆腳暗紅褐踢腳板
+    {
+      const corLen1F = ax(10) - ax(4), corCx1F = (ax(4) + ax(10)) / 2;
+      addBox(g, corLen1F, 0.012, 0.62, new THREE.MeshStandardMaterial({ color: 0x6c7276, roughness: 0.45 }), corCx1F, y1F + 0.006, nCorCz, false);
+      addBox(g, corLen1F, 0.14, 0.03, dadoBrickMat, corCx1F, y1F + 0.07, zD - 0.02, false);
+    }
+    // 2. 1F 白色二丁掛矮牆壓頂（zE, ⑦–⑧ 軸段）整排多肉與觀葉盆栽（20261203_071548 / 071559 / 071610 / 071622.jpg）
+    {
+      const potColors = [0xf2f0ea, 0xb85e40, 0x9b68a8, 0x3a3e42, 0xe8e4dc, 0xc46b48, 0xf2f0ea];
+      const potLeafMat1 = new THREE.MeshStandardMaterial({ color: 0x3b7a38, roughness: 0.78 });
+      const potLeafMat2 = new THREE.MeshStandardMaterial({ color: 0x628c5c, roughness: 0.80 });
+      for (let k = 0; k < 10; k++) {
+        const px = ax(7) + 0.28 + k * 0.34;
+        if (Math.abs(px - ax(8)) < 0.28) continue; // 避開 ⑧ 軸結構方柱
+        const pMat = new THREE.MeshStandardMaterial({ color: potColors[k % potColors.length], roughness: 0.72 });
+        const py = y1F + parapetH + 0.08;
+        addMesh(g, new THREE.CylinderGeometry(0.11, 0.085, 0.16, 10), pMat, px, py + 0.08, zE + 0.13, false);
+        const fol = addMesh(g, new THREE.DodecahedronGeometry(0.14 + (k % 3) * 0.025, 0), k % 2 ? potLeafMat1 : potLeafMat2, px, py + 0.22, zE + 0.13, false);
+        fol.scale.set(1.15, 0.82, 1.05);
+      }
+    }
+    // 3. 1F 走廊東段（⑧–⑩, zD 廁所／公用牆面）：消防栓箱、無障礙廁所門（青藍門楣）、藍色馬賽克兒童洗手台、小捲門（20261203_071548 / 071610.jpg）
+    {
+      const tealHeaderMat = new THREE.MeshStandardMaterial({ color: 0x1e6478, roughness: 0.55 });
+      const hydrantMat = new THREE.MeshStandardMaterial({ color: 0xe6e2da, roughness: 0.55 });
+      const alarmRedMat = new THREE.MeshStandardMaterial({ color: 0xb82420, roughness: 0.4 });
+      const pipeGrayMat = new THREE.MeshStandardMaterial({ color: 0x565c62, roughness: 0.55, metalness: 0.35 });
+      const mosaicDarkMat = new THREE.MeshStandardMaterial({ color: 0x26356b, roughness: 0.42 });
+      const mosaicLightMat = new THREE.MeshStandardMaterial({ color: 0x4b63a8, roughness: 0.42 });
+      const mirrorMat = new THREE.MeshStandardMaterial({ color: 0xcfdce6, roughness: 0.12, metalness: 0.85 });
+      // 消防栓箱、火警警鈴、廣播喇叭與監視器（ax(8) 東側）
+      const fx = ax(8) + 0.45;
+      addBox(g, 0.58, 0.92, 0.06, hydrantMat, fx, y1F + 0.82, zD - 0.03, false);
+      addMesh(g, new THREE.CylinderGeometry(0.06, 0.06, 0.05, 10), alarmRedMat, fx + 0.42, y1F + 1.48, zD - 0.05, false).rotation.x = Math.PI / 2;
+      addBox(g, 0.26, 0.22, 0.14, hydrantMat, fx - 0.12, y1F + 2.48, zD - 0.07, false); // 壁掛喇叭
+      // 無障礙廁所入口（青藍門楣、菱形鐵網門、身障標誌與入口小斜坡）
+      const wcX = ax(8) + 1.55;
+      addBox(g, 1.06, 0.36, 0.06, tealHeaderMat, wcX, y1F + 2.30, zD - 0.03, false);
+      const wcDoor = addMesh(g, new THREE.PlaneGeometry(0.96, 2.08), meshWindowMat, wcX, y1F + 1.04, zD - 0.03, false);
+      wcDoor.rotation.y = Math.PI;
+      addBox(g, 0.16, 0.20, 0.02, new THREE.MeshStandardMaterial({ color: 0x2262b0 }), wcX - 0.62, y1F + 1.88, zD - 0.03, false);
+      addBox(g, 1.02, 0.10, 0.38, terrazzoStepMat, wcX, y1F + 0.05, zD - 0.19, false);
+      // 門上方灰管線框
+      addBox(g, 1.90, 0.05, 0.05, pipeGrayMat, wcX - 0.25, y1F + 2.66, zD - 0.06, false);
+      addBox(g, 0.05, 1.45, 0.05, pipeGrayMat, wcX - 1.18, y1F + 1.94, zD - 0.06, false);
+      // 藍色馬賽克磁磚兒童洗手台（突出於走廊南側 zD，附鏡面、水龍頭與深綠止滑墊）
+      const sinkX = ax(8) + 3.25, sinkW = 1.65, sinkD = 0.72, sinkH = 0.62;
+      addBox(g, sinkW, sinkH, sinkD, mosaicDarkMat, sinkX, y1F + sinkH / 2, zD - sinkD / 2);
+      addBox(g, sinkW - 0.12, 0.16, sinkD + 0.02, mosaicLightMat, sinkX, y1F + sinkH - 0.10, zD - sinkD / 2, false);
+      addBox(g, sinkW - 0.08, 0.68, 0.08, mosaicDarkMat, sinkX, y1F + sinkH + 0.34, zD - 0.06, false);
+      addBox(g, sinkW - 0.24, 0.54, 0.03, mirrorMat, sinkX, y1F + sinkH + 0.34, zD - 0.11, false);
+      for (const ox of [-0.45, 0, 0.45]) {
+        addMesh(g, new THREE.CylinderGeometry(0.015, 0.015, 0.14, 6), stainlessMat, sinkX + ox, y1F + sinkH + 0.12, zD - 0.22, false).rotation.x = Math.PI / 2;
+      }
+      addBox(g, sinkW - 0.15, 0.02, 0.42, new THREE.MeshStandardMaterial({ color: 0x1e5c3a, roughness: 0.85 }), sinkX, y1F + 0.01, zD - sinkD - 0.22, false);
+      // 洗手台東側小藍捲門與白鋁窗
+      const shX = ax(8) + 4.45;
+      const smallSh = addMesh(g, new THREE.PlaneGeometry(0.66, 1.25), blueShutterMat, shX, y1F + 1.52, zD - 0.03, false);
+      smallSh.rotation.y = Math.PI;
+    }
+    // 4. 1F 走廊西段（④–⑥，白柵門內側）：懸掛大紅燈籠與木質兒童鞋櫃（20261203_071559 / 071622.jpg）
+    {
+      const lx = -21.25, ly = y2F - 1.05, lz = nCorCz;
+      const corLanternRed = new THREE.MeshStandardMaterial({ color: 0xd91e18, emissive: 0x550804, emissiveIntensity: 0.30, roughness: 0.45 });
+      const corLanternGold = new THREE.MeshStandardMaterial({ color: 0xf2c029, metalness: 0.65, roughness: 0.3 });
+      addMesh(g, new THREE.CylinderGeometry(0.01, 0.01, 0.72, 6), corLanternGold, lx, ly + 0.52, lz, false);
+      const lb = addMesh(g, new THREE.SphereGeometry(0.20, 12, 10), corLanternRed, lx, ly, lz, false);
+      lb.scale.set(1.0, 0.88, 1.0);
+      addMesh(g, new THREE.CylinderGeometry(0.02, 0.035, 0.22, 8), corLanternRed, lx, ly - 0.28, lz, false);
+      // 走廊木質鞋櫃／置物櫃
+      const cubbyMat = new THREE.MeshStandardMaterial({ color: 0x8f5634, roughness: 0.65 });
+      addBox(g, 1.55, 0.82, 0.38, cubbyMat, -22.25, y1F + 0.41, zE + 0.42, false);
     }
 
     // ------------------------------------------------------------------------
@@ -18374,8 +18454,7 @@ function buildNewBuilding() {
       // 梯廳東緣女兒牆（沿 ax(7), zF..zE）
       walkWorld.addSolid(ax(7) - 0.26, ax(7) + 0.04, yN, yN + 1.25, zF, zE, xf, `new-stair-e-rail-${flNum}f`);
     }
-    // 1F 北門樓玻璃帷面（僅覆蓋 -21.45..ax(7)，留出入口大門開口 entCx ± 1.05m），2F/3F 為完整北護牆
-    walkWorld.addWallWithDoors('x', zF, -21.45, ax(7), y1F, y2F, 0.28, [{ pos: entCx, width: 2.10, height: 2.30 }], xf, 'new-1f-ent-wall');
+    // 1F 入口門廳（zF..zE）依 20261203 實景為完全開放式平台，僅 2F/3F 設北側實體護牆
     walkWorld.addSolid(ax(4), ax(7), y2F, yRF, zF - 0.14, zF + 0.14, xf, 'new-stair-n-wall');
 
     // 西側主樓梯間 (①–②, x = ax(1)..ax(2), z = zD..zA)：1F→2F (4.40m) → 3F (3.60m) 雙跑折返主樓梯
