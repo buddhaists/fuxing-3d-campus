@@ -16887,10 +16887,9 @@ function buildNewBuilding() {
       addBox(g, 0.48, 0.18, 0.48, darkCopingMat, ax(idx), 0.09, zE + 0.22, false);
     });
 
-    // 【北立面視覺焦點：橘紅陶磚立體陽台盒】(Terracotta Brick Balcony Box on 1F, 2F & 3F — 依 20261118_081632 / 081654 補建 1F 橘紅陶磚矮牆與中央綠色十字菱形花磚)
+    // 【北立面視覺焦點：橘紅陶磚立體陽台盒】(依 20261202_134046.jpg 與 new_north_facade.jpg：僅 2F、3F 設橘紅陶磚陽台盒，1F 為白色二丁掛磁磚矮牆)
     const nBoxCx = (ax(8) + ax(9)) / 2;
     const nBoxW = (ax(9) - ax(8)) - 0.24; // 約 4.33m
-    addTerracottaBalconyBox(nBoxCx, y1F + parapetH / 2 + 0.24, zE + 0.04, nBoxW, parapetH + 0.44, 0.26, -1);
     addTerracottaBalconyBox(nBoxCx, y2F + parapetH / 2 + 0.08, zE - 0.18, nBoxW, parapetH + 0.18, 0.48, -1);
     addTerracottaBalconyBox(nBoxCx, y3F + parapetH / 2 + 0.08, zE - 0.18, nBoxW, parapetH + 0.18, 0.48, -1);
 
@@ -17385,9 +17384,11 @@ function buildNewBuilding() {
       addBox(g, shW, 0.54, 0.32, exposedConcreteBeamMat, shCx, fy + fh - 0.27, zG + 0.16);
       addBox(g, shW, 0.56, 0.34, exposedConcreteBeamMat, shCx, fy + fh - 0.28, zC - 0.17);
 
-      // 西向走廊欄杆頂部不銹鋼安全加高扶手 (面向中庭部分)
+      // 西向走廊欄杆頂部不銹鋼安全加高扶手 (2F/3F 含北向；1F 北向矮牆頂部放置盆栽，不設橫桿)
       addBox(g, 0.04, 0.04, northExtD, handrailMat, shX1 + 0.14, fy + parapetH + 0.14, northExtCz, false);
-      addBox(g, shW - 0.1, 0.04, 0.04, handrailMat, shCx, fy + parapetH + 0.14, zG + 0.14, false);
+      if (f > 0) {
+        addBox(g, shW - 0.1, 0.04, 0.04, handrailMat, shCx, fy + parapetH + 0.14, zG + 0.14, false);
+      }
 
       // 走廊天花板長條日光燈具 (Ceiling Fluorescent Light Fixtures, 20261106_142631.jpg & 142638.jpg)
       for (const lz of [11.2, 14.8, 18.2]) {
@@ -17414,7 +17415,7 @@ function buildNewBuilding() {
       addMesh(g, new THREE.CylinderGeometry(0.025, 0.04, 0.26, 8), lanternRedMat, lx, ly - 0.36, lz, false);   // 紅流蘇
     }
 
-    // 1F 西向欄杆矮牆上的紅陶盆栽與垂墜綠植 (Potted Terracotta Plants on Parapet)
+    // 1F 西向與北向（zG）欄杆矮牆上的紅陶盆栽與垂墜綠植 (Potted Terracotta Plants on Parapet, 20261202_134046.jpg)
     const potMat = new THREE.MeshStandardMaterial({ color: 0xba5838, roughness: 0.76 });
     const potCount = Math.max(2, Math.min(6, Math.round((northExtD - 1.2) / 1.15) + 1));
     for (let p = 0; p < potCount; p++) {
@@ -17423,6 +17424,35 @@ function buildNewBuilding() {
       const potFoliage = addMesh(g, new THREE.SphereGeometry(0.24, 8, 8), hedgeMat1, shX1 + 0.14, y1F + parapetH + 0.38, pz, false);
       potFoliage.scale.set(1.1, 0.9, 1.1);
       addMesh(g, new THREE.SphereGeometry(0.06, 6, 6), flowerWhiteMat, shX1 + 0.08, y1F + parapetH + 0.48, pz, false);
+    }
+    for (let p = 0; p < 4; p++) {
+      const px = shX1 + 0.58 + p * 0.44;
+      addMesh(g, new THREE.CylinderGeometry(0.13, 0.10, 0.20, 10), potMat, px, y1F + parapetH + 0.14, zG + 0.14, false);
+      const pf = addMesh(g, new THREE.SphereGeometry(0.18, 8, 8), p % 2 ? hedgeMat1 : hedgeMat2, px, y1F + parapetH + 0.30, zG + 0.14, false);
+      pf.scale.set(1.0, 0.85, 1.0);
+    }
+
+    // 依 20261202_134046.jpg：共用走廊 1F 北端（zG）西側北面之黃色警語標示＋身障標誌、與南棟樓梯間白色垂直安全柵門
+    {
+      const warnMatN = new THREE.MeshBasicMaterial({ color: 0xf4df74 });
+      const blueSignMatN = new THREE.MeshBasicMaterial({ color: 0x2665b5 });
+      addBox(g, 0.28, 0.22, 0.015, warnMatN, shX1 + 0.42, y1F + 0.42, zG - 0.01, false);
+      addBox(g, 0.28, 0.20, 0.015, warnMatN, shX1 + 0.42, y1F + 0.18, zG - 0.01, false);
+      addBox(g, 0.16, 0.20, 0.015, blueSignMatN, shX1 + 0.22, y1F + 0.72, zG - 0.01, false);
+      // 共用走廊東緣（shX2）銜接南棟 1F 西側樓梯平台之白色垂直柵欄安全門
+      const gZ1 = zG + 0.55, gZ2 = zG + 2.15, gLen = gZ2 - gZ1, gCz = (gZ1 + gZ2) / 2;
+      addBox(g, 0.05, 0.05, gLen, whiteMetalMat, shX2 - 0.10, y1F + 1.02, gCz, false);
+      addBox(g, 0.05, 0.05, gLen, whiteMetalMat, shX2 - 0.10, y1F + 0.14, gCz, false);
+      for (let k = 0; k <= 10; k++) {
+        addBox(g, 0.025, 0.88, 0.025, whiteMetalMat, shX2 - 0.10, y1F + 0.58, gZ1 + (k / 10) * gLen, false);
+      }
+      // ⑪ 軸東北轉角柱上方雙板太陽能投射燈（20261202_134046.jpg）
+      const solarMat = new THREE.MeshStandardMaterial({ color: 0x1d2b3a, roughness: 0.25, metalness: 0.65 });
+      for (const ox of [-0.22, 0.18]) {
+        const sp = addBox(g, 0.34, 0.03, 0.24, solarMat, shX2 - 0.22 + ox, y2F - 0.72, zG - 0.18, false);
+        sp.rotation.x = 0.42;
+      }
+      addBox(g, 0.26, 0.18, 0.08, darkCopingMat, shX2 - 0.22, y2F - 1.02, zG - 0.06, false);
     }
 
     // （原「走廊西側 4 階踏步」已由上方 3.3 的 L 形無障礙坡道取代）
@@ -17441,6 +17471,7 @@ function buildNewBuilding() {
     addBox(g, 0.44, yRF + 0.88, 0.44, whiteTileMat, shX1 + 0.22, (yRF + 0.88) / 2, (zG + zE) / 2);
     addBox(g, 0.44, yRF + 0.88, 0.44, whiteTileMat, shX1 + 0.22, (yRF + 0.88) / 2, zE);
     addBox(g, 0.44, yRF + 0.88, 0.44, whiteTileMat, shX1 + 0.22, (yRF + 0.88) / 2, zC - 0.22);
+    addBox(g, 0.46, yRF + 0.88, 0.46, whiteTileMat, shX2 - 0.23, (yRF + 0.88) / 2, zG + 0.23);
     addBox(g, 0.46, yRF + 0.88, 0.46, whiteTileMat, shX2 - 0.23, (yRF + 0.88) / 2, zC - 0.23);
     // 走廊西側 (ax(10) zD 至 zC) 全高三層二丁掛白色磁磚實體側牆 (僅封閉廁所／廚房側牆，保持 zE..zD 北走廊於 1F～3F 完全貫通共用走廊)
     addBox(g, 0.28, yRF + 0.88, zC - zD, whiteTileMat, shX1 + 0.14, (yRF + 0.88) / 2, (zD + zC) / 2);
