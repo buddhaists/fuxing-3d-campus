@@ -21030,12 +21030,19 @@ function buildMainGateLayer() {
   // 6) 前庭中央連鎖磚大廣場、北側路邊縱向停車位、南側 4 格垂直停車位、機車、藍色「訪客停車位」鐵牌架與磚造九重葛花台
   //    (依據 20261031 東棟 2F 俯拍 3 張實景照片 1:1 精確重建)
   // ================================================================
-  // 前庭車道採南北平行矩形輪廓：東西 x = 70.2 ~ 114.6 (長 44.4 m)，南北 z = -7.80 ~ +4.80 (寬 12.6 m)
-  // 車道中軸線 z = -1.50，北界筆直對齊大門伸縮門北端止擋 (-7.80) 並與東棟前紅磚步道成 90° 交角
-  const plazaMinX = 70.2, plazaMaxX = 114.6, plazaMinZ = -7.80, plazaMaxZ = 4.80;
-  const plazaLenX = plazaMaxX - plazaMinX; // 44.4 m
+  // 前庭車道採順應 EAST_XF 之傾斜平行四邊形輪廓：
+  // 西端 (x = 68.5，東棟前) 中軸精準對齊東棟穿堂中心 z = -8.12（北緣 -14.42 ～ 南緣 -1.82，切齊門樓橘柱與藍柱）；
+  // 東端 (x = 114.6，校門口) 中軸對齊大門伸縮門開口中心 z = -1.50（北緣 -7.80 ～ 南緣 +4.80，切齊 FU-SHING 與主碑）
+  const plazaMinX = 68.5, plazaMaxX = 114.6, plazaMinZ = -7.80, plazaMaxZ = 4.80;
+  const plazaLenX = plazaMaxX - plazaMinX; // 46.1 m
   const plazaWidZ = plazaMaxZ - plazaMinZ; // 12.6 m
-  const plazaMidZ = (plazaMinZ + plazaMaxZ) / 2; // -1.50 m
+  const plazaMidZ = (plazaMinZ + plazaMaxZ) / 2; // 畫布局部中軸 -1.50 m
+  const plazaMidZWest = -8.12;                   // 西端（東棟穿堂中心世界 Z）
+  const plazaMidZEast = -1.50;                   // 東端（校門開口中軸世界 Z）
+  const plazaMidZAt = wx => plazaMidZWest + ((wx - plazaMinX) / plazaLenX) * (plazaMidZEast - plazaMidZWest);
+  const plazaMinZAt = wx => plazaMidZAt(wx) - plazaWidZ / 2;
+  const plazaMaxZAt = wx => plazaMidZAt(wx) + plazaWidZ / 2;
+  const plazaAngle  = Math.atan2(plazaMidZEast - plazaMidZWest, plazaLenX); // ≈ +0.1426 rad (+8.17°)
 
   function makeForecourtCentralPlazaTexture() {
     const c = document.createElement('canvas');
@@ -21132,13 +21139,13 @@ function buildMainGateLayer() {
       }
     }
 
-    // 輕微車道風化與花台周圍陰影髒汙（同步偏南花台中心 z = +0.45，讓穿堂正中軸視線通透）
-    const planterCenterZ = 0.45;
+    // 輕微車道風化與花台周圍陰影髒汙（同步置於車道偏正中間之九重葛花台，局部座標 plazaMidZ + 0.15）
+    const planterCenterZ = plazaMidZ + 0.15;
     const grdPlanter = ctx.createRadialGradient(wxToCx(84.8), wzToCy(planterCenterZ), 20, wxToCx(84.8), wzToCy(planterCenterZ), 155);
     grdPlanter.addColorStop(0, 'rgba(42,40,36,0.26)');
     grdPlanter.addColorStop(1, 'rgba(42,40,36,0)');
     ctx.fillStyle = grdPlanter;
-    ctx.fillRect(wxToCx(80), wzToCy(-2.5), wxToCx(90) - wxToCx(80), wzToCy(3.5) - wzToCy(-2.5));
+    ctx.fillRect(wxToCx(80), wzToCy(planterCenterZ - 3.0), wxToCx(90) - wxToCx(80), wzToCy(planterCenterZ + 3.0) - wzToCy(planterCenterZ - 3.0));
 
     // 1b) 街景實景白色圓形人孔蓋／地坪標記（大門進門後偏北車道中段，約 wx = 100.8, wz = -1.85）
     {
@@ -21284,7 +21291,7 @@ function buildMainGateLayer() {
     return t;
   }
 
-  // 鋪設前庭中央大廣場地坪（南北平行矩形：(70.2, -7.80) ~ (114.6, 4.80)）
+  // 鋪設前庭中央大廣場地坪（傾斜平行四邊形：西端對齊東棟穿堂中心 z=-8.12，東端對齊校門開口 z=-1.50）
   const centralPlazaMat = new THREE.MeshStandardMaterial({
     map: makeForecourtCentralPlazaTexture(),
     roughness: 0.84
@@ -21292,10 +21299,10 @@ function buildMainGateLayer() {
   {
     const topY = 0.11;
     const pos = new Float32Array([
-      plazaMinX, topY, plazaMinZ,   // 0: NW
-      plazaMinX, topY, plazaMaxZ,   // 1: SW
-      plazaMaxX, topY, plazaMaxZ,   // 2: SE
-      plazaMaxX, topY, plazaMinZ    // 3: NE
+      plazaMinX, topY, plazaMinZAt(plazaMinX),   // 0: NW (68.5, -14.42)
+      plazaMinX, topY, plazaMaxZAt(plazaMinX),   // 1: SW (68.5, -1.82)
+      plazaMaxX, topY, plazaMaxZAt(plazaMaxX),   // 2: SE (114.6, +4.80)
+      plazaMaxX, topY, plazaMinZAt(plazaMaxX)    // 3: NE (114.6, -7.80)
     ]);
     const uv = new Float32Array([
       0, 1,
@@ -21312,10 +21319,13 @@ function buildMainGateLayer() {
     plazaMesh.receiveShadow = true;
     mg.add(plazaMesh);
 
-    // 北緣混凝土路緣收邊（沿平行直線 z = -7.80 分隔車道與北草坪）
-    addBox(mg, plazaLenX, 0.13, 0.20,
+    // 北緣混凝土路緣收邊（沿傾斜北界直線分隔車道與北草坪）
+    const curbLen = Math.hypot(plazaLenX, plazaMidZEast - plazaMidZWest);
+    const curbMidZ = (plazaMinZAt(plazaMinX) + plazaMinZAt(plazaMaxX)) / 2;
+    const curbMesh = addBox(mg, curbLen, 0.13, 0.20,
       new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.82 }),
-      (plazaMinX + plazaMaxX) / 2, 0.065, plazaMinZ, false);
+      (plazaMinX + plazaMaxX) / 2, 0.065, curbMidZ, false);
+    curbMesh.rotation.y = -plazaAngle;
   }
 
   // 小工具：建立實景藍色圓管「訪客停車位」鐵牌架 (照片 2、4、5 皆清晰可見)
@@ -21358,13 +21368,13 @@ function buildMainGateLayer() {
     mg.add(sg);
   }
 
-  // 配置南側 4 格白線停車格旁之 2 座藍色「訪客停車位」鐵牌架與停放機車（對齊新 4 格車位）
-  addVisitorParkingStand(103.6, 4.65, 0, false);
-  addVisitorParkingStand(105.9, 4.65, 0, false);
+  // 配置南側 4 格白線停車格旁之 2 座藍色「訪客停車位」鐵牌架與停放機車（對齊傾斜車道南緣）
+  addVisitorParkingStand(103.6, plazaMaxZAt(103.6) - 0.15, -plazaAngle, false);
+  addVisitorParkingStand(105.9, plazaMaxZAt(105.9) - 0.15, -plazaAngle, false);
   {
     // 停放於南側第 1 格車位西緣紅磚帶旁之黑色重機/機車
     const motoGrp = new THREE.Group();
-    motoGrp.position.set(98.4, 0.11, 3.55);
+    motoGrp.position.set(98.4, 0.11, plazaMaxZAt(98.4) - 1.25);
     motoGrp.rotation.y = 1.2;
     const motoBlack = new THREE.MeshStandardMaterial({ color: 0x1e2228, roughness: 0.35, metalness: 0.45 });
     const motoSilver = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.8 });
@@ -21427,26 +21437,29 @@ function buildMainGateLayer() {
     const rubbleTexShort = rubbleTex.clone(); rubbleTexShort.repeat.set(0.56, 1); rubbleTexShort.needsUpdate = true;
     const rubbleMatShort = new THREE.MeshStandardMaterial({ map: rubbleTexShort, roughness: 0.92 });
     const capMat = new THREE.MeshStandardMaterial({ color: 0x8a8478, roughness: 0.9 });
-    const px = 84.8, pz = 0.45, pw = 1.8, pd = 3.2, ph = 0.42, t = 0.24;   // pw：東西寬、pd：南北長；微調偏南（z=+0.45）使穿堂正中軸視線通透
+    const px = 84.8, pz = plazaMidZAt(84.8) + 0.15, pw = 1.8, pd = 3.2, ph = 0.42, t = 0.24; // 置於傾斜車道偏正中間（微偏南 0.15 m）並與車道平行
     const y0 = 0.11;
-    addBox(mg, pw, ph, t, rubbleMatShort, px, y0 + ph / 2, pz - pd / 2 + t / 2);
-    addBox(mg, pw, ph, t, rubbleMatShort, px, y0 + ph / 2, pz + pd / 2 - t / 2);
-    addBox(mg, t, ph, pd - 2 * t, rubbleMatLong, px - pw / 2 + t / 2, y0 + ph / 2, pz);
-    addBox(mg, t, ph, pd - 2 * t, rubbleMatLong, px + pw / 2 - t / 2, y0 + ph / 2, pz);
+    const planterGrp = new THREE.Group();
+    planterGrp.position.set(px, 0, pz);
+    planterGrp.rotation.y = -plazaAngle;
+    addBox(planterGrp, pw, ph, t, rubbleMatShort, 0, y0 + ph / 2, -pd / 2 + t / 2);
+    addBox(planterGrp, pw, ph, t, rubbleMatShort, 0, y0 + ph / 2, pd / 2 - t / 2);
+    addBox(planterGrp, t, ph, pd - 2 * t, rubbleMatLong, -pw / 2 + t / 2, y0 + ph / 2, 0);
+    addBox(planterGrp, t, ph, pd - 2 * t, rubbleMatLong, pw / 2 - t / 2, y0 + ph / 2, 0);
     // 壓頂：略不平整的粗石壓頂
-    addBox(mg, pw + 0.04, 0.05, t + 0.04, capMat, px, y0 + ph + 0.025, pz - pd / 2 + t / 2);
-    addBox(mg, pw + 0.04, 0.05, t + 0.04, capMat, px, y0 + ph + 0.025, pz + pd / 2 - t / 2);
-    addBox(mg, t + 0.04, 0.05, pd - 2 * t, capMat, px - pw / 2 + t / 2, y0 + ph + 0.025, pz);
-    addBox(mg, t + 0.04, 0.05, pd - 2 * t, capMat, px + pw / 2 - t / 2, y0 + ph + 0.025, pz);
+    addBox(planterGrp, pw + 0.04, 0.05, t + 0.04, capMat, 0, y0 + ph + 0.025, -pd / 2 + t / 2);
+    addBox(planterGrp, pw + 0.04, 0.05, t + 0.04, capMat, 0, y0 + ph + 0.025, pd / 2 - t / 2);
+    addBox(planterGrp, t + 0.04, 0.05, pd - 2 * t, capMat, -pw / 2 + t / 2, y0 + ph + 0.025, 0);
+    addBox(planterGrp, t + 0.04, 0.05, pd - 2 * t, capMat, pw / 2 - t / 2, y0 + ph + 0.025, 0);
     // 西牆南北兩端略高起的磚石雙端柱收頭（依 20261031_162247.jpg 實景）
     const pierH = 0.11, pierW = 0.34, pierD = 0.62;
     [-1, 1].forEach(sgn => {
-      const pierZ = pz + sgn * (pd / 2 - pierD / 2);
-      const pierX = px - pw / 2 + pierW / 2 - 0.02;
-      addBox(mg, pierW, pierH, pierD, rubbleMatShort, pierX, y0 + ph + pierH / 2, pierZ);
-      addBox(mg, pierW + 0.04, 0.04, pierD + 0.04, capMat, pierX, y0 + ph + pierH + 0.02, pierZ);
+      const pierZ = sgn * (pd / 2 - pierD / 2);
+      const pierX = -pw / 2 + pierW / 2 - 0.02;
+      addBox(planterGrp, pierW, pierH, pierD, rubbleMatShort, pierX, y0 + ph + pierH / 2, pierZ);
+      addBox(planterGrp, pierW + 0.04, 0.04, pierD + 0.04, capMat, pierX, y0 + ph + pierH + 0.02, pierZ);
     });
-    addBox(mg, pw - 2 * t, ph - 0.06, pd - 2 * t, bedGrassMat, px, y0 + (ph - 0.06) / 2, pz, false);
+    addBox(planterGrp, pw - 2 * t, ph - 0.06, pd - 2 * t, bedGrassMat, 0, y0 + (ph - 0.06) / 2, 0, false);
 
     // 九重葛：西側基部扭曲老幹（深褐瘤狀）→ 斜向東上之數支主枝 → 細枝末端疏散葉團與桃紅苞片
     const bougTrunkMat = new THREE.MeshStandardMaterial({ color: 0x3a3029, roughness: 0.95 });
@@ -21454,7 +21467,7 @@ function buildMainGateLayer() {
     const bougLeafMat2 = new THREE.MeshStandardMaterial({ color: 0x2f5722, roughness: 0.8 });
     const bougFlowerMat = new THREE.MeshStandardMaterial({ color: 0xc9226b, roughness: 0.55 });
     const g = new THREE.Group();
-    g.position.set(px - 0.35, y0 + ph - 0.06, pz + 0.3);
+    g.position.set(-0.35, y0 + ph - 0.06, 0.3);
     const knot = addMesh(g, new THREE.DodecahedronGeometry(0.34, 0), bougTrunkMat, 0, 0.18, 0);
     knot.scale.set(1.3, 0.8, 1.0);
     const base = V3(0.05, 0.3, 0);
@@ -21479,7 +21492,8 @@ function buildMainGateLayer() {
           e.x + (fcRnd() - 0.5) * 0.45, e.y + 0.10 + fcRnd() * 0.18, e.z + (fcRnd() - 0.5) * 0.45, false);
       }
     });
-    mg.add(g);
+    planterGrp.add(g);
+    mg.add(planterGrp);
   }
   // ================================================================
   // 7) 前庭北側大草坪、校門左側通學步道與復興路綠籬景觀
@@ -21507,11 +21521,11 @@ function buildMainGateLayer() {
 
   {
     // A. 前庭北側翠綠大草坪地坪
-    const nLawnMinX = 70.2, nLawnMaxX = 113.8, nLawnMinZ = -39.6, nLawnMaxZ = plazaMinZ;
+    const nLawnMinX = plazaMinX, nLawnMaxX = 113.8, nLawnMinZ = -39.6, nLawnMaxZ = plazaMinZAt(plazaMinX);
     const nLawnW = nLawnMaxX - nLawnMinX, nLawnD = nLawnMaxZ - nLawnMinZ;
     const nLawnCx = (nLawnMinX + nLawnMaxX) / 2, nLawnCz = (nLawnMinZ + nLawnMaxZ) / 2;
     // 依《學校前庭綠籬規劃平面圖》與實景照片：臨復興路一側為向草坪內凹之大圓弧（FU-SHING 矮牆北端 → 老榕樹後方 → 東側門），
-    // 南緣沿 z = -7.80 筆直平行貼齊前庭車道北緣，於東棟前紅磚步道交會成 90° 直角
+    // 南緣沿傾斜車道北界 (68.5, -14.42) → (114.48, -7.80) 無縫貼齊前庭車道北緣
     const northLawnTex = makeForecourtLawnTexture(); northLawnTex.repeat.set(0.6, 0.6);
     const northTurfMat = new THREE.MeshStandardMaterial({ map: northLawnTex, roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     registerLawnMat(northTurfMat);
@@ -21519,8 +21533,8 @@ function buildMainGateLayer() {
     {
       const edge = offsetXZ(northCurvePts, 0.15, -1, 0);
       const poly = [
-        new THREE.Vector3(nLawnMinX, 0, nLawnMaxZ),
-        new THREE.Vector3(114.48, 0, -7.80),
+        new THREE.Vector3(nLawnMinX, 0, plazaMinZAt(nLawnMinX)),
+        new THREE.Vector3(114.48, 0, plazaMinZAt(plazaMaxX)),
         new THREE.Vector3(114.48, 0, -12.65)
       ].concat(edge).concat([new THREE.Vector3(nLawnMinX, 0, nLawnMinZ)]);
       flatXZPoly(poly, northTurfMat, 0.09, mg, 0.25);
@@ -21793,16 +21807,16 @@ function buildMainGateLayer() {
       addPhenoGround(mg, '緬梔', 86.8, 0.1, -22.4, 2.6);
     }
 
-    // 草坪南緣自然景觀巨石、訪客車位立牌與西南 90° 轉角交通錐（對齊平行草坪邊界 z = -7.80）
+    // 草坪南緣自然景觀巨石、訪客車位立牌與西南轉角交通錐（沿傾斜北車道邊界 plazaMinZAt 對齊）
     {
       const naturalBoulderMat = new THREE.MeshStandardMaterial({ color: 0x7a7368, roughness: 0.88, metalness: 0.04 });
-      const boulder = addMesh(mg, new THREE.DodecahedronGeometry(0.68, 1), naturalBoulderMat, 85.6, 0.46, -9.65);
+      const boulder = addMesh(mg, new THREE.DodecahedronGeometry(0.68, 1), naturalBoulderMat, 85.6, 0.46, plazaMinZAt(85.6) - 1.85);
       boulder.scale.set(1.26, 0.86, 1.05);
       boulder.rotation.set(0.12, 0.45, 0.08);
-      addVisitorParkingStand(82.4, -8.35, 0, false);
-      addVisitorParkingStand(100.2, -8.35, 0, false);
-      addVisitorParkingStand(112.4, -8.25, 0, true);
-      addMesh(mg, new THREE.ConeGeometry(0.16, 0.68, 14), new THREE.MeshStandardMaterial({ color: 0x8c583a, roughness: 0.65 }), 70.65, 0.38, -8.25);
+      addVisitorParkingStand(82.4, plazaMinZAt(82.4) - 0.55, -plazaAngle, false);
+      addVisitorParkingStand(100.2, plazaMinZAt(100.2) - 0.55, -plazaAngle, false);
+      addVisitorParkingStand(112.4, plazaMinZAt(112.4) - 0.45, -plazaAngle, true);
+      addMesh(mg, new THREE.ConeGeometry(0.16, 0.68, 14), new THREE.MeshStandardMaterial({ color: 0x8c583a, roughness: 0.65 }), 70.65, 0.38, plazaMinZAt(70.65) - 0.45);
     }
 
     // ----------------------------------------------------------------
@@ -22004,10 +22018,10 @@ function buildMainGateLayer() {
 
   // ================================================================
   {
-    const sLawnMinX = 70.2, sLawnMaxX = 111.5, sLawnMinZ = 4.8, sLawnMaxZ = 19.5;
+    const sLawnMinX = plazaMinX, sLawnMaxX = 111.5, sLawnMinZ = plazaMaxZAt(plazaMinX), sLawnMaxZ = 19.5;
     const sLawnW = sLawnMaxX - sLawnMinX, sLawnD = sLawnMaxZ - sLawnMinZ;
     const sLawnCx = (sLawnMinX + sLawnMaxX) / 2, sLawnCz = (sLawnMinZ + sLawnMaxZ) / 2;
-    // 依《學校前庭綠籬規劃平面圖》：北緣臨中央廣場直線、東緣沿大門南側欄杆與斜向矮牆、南緣為 S 形曲線
+    // 依《學校前庭綠籬規劃平面圖》：北緣臨傾斜中央廣場南界、東緣沿大門南側欄杆與斜向矮牆、南緣為 S 形曲線
     const southLawnTex = makeForecourtLawnTexture(); southLawnTex.repeat.set(0.6, 0.6);
     const southTurfMat = new THREE.MeshStandardMaterial({ map: southLawnTex, roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     registerLawnMat(southTurfMat);
@@ -22018,14 +22032,14 @@ function buildMainGateLayer() {
         const p = wAt(wallLen * (1 - k / 16)), n = wEast(wallLen * (1 - k / 16));
         wallInner.push(new THREE.Vector3(p.x - n.x * 0.35, 0, p.z - n.z * 0.35));
       }
-      const poly = [new THREE.Vector3(sLawnMinX, 0, sLawnMinZ)]
+      const poly = [new THREE.Vector3(sLawnMinX, 0, plazaMaxZAt(sLawnMinX))]
         .concat(southEdge)
         .concat(wallInner)
         .concat([
           new THREE.Vector3(gateP2.x - 0.35, 0, gateP2.z),
           new THREE.Vector3(gateP1.x - 0.35, 0, gateP1.z),
           new THREE.Vector3(gateP0.x - 0.35, 0, gateP0.z),
-          new THREE.Vector3(pylonX - 0.50, 0, sLawnMinZ)
+          new THREE.Vector3(pylonX - 0.50, 0, plazaMaxZAt(plazaMaxX))
         ]);
       flatXZPoly(poly, southTurfMat, 0.09, mg, 0.25);
     }
