@@ -16145,16 +16145,20 @@ function buildNewBuilding() {
   // Depth coordinates (Z in meters, North is smaller Z, South is larger Z):
   // Aligned so `zC = 20.28m` matches South Building's south facade and `zG_south = 8.78m` meets South Building's north corridor!
   const zG  = SHARED_CORRIDOR_ZG;   // v2.12.96 `⑩–⑪ 共用走廊` 北端：與南棟北牆整面切齊（局部 z = 11.54m；原 8.78 在新棟北移後會突出南棟北牆約 3 m）
-  const zF  = 13.398;  // North face of `④–⑥` North Stairwell & `⑥–⑩` 1F Accessible Ramp
+  const zF  = 13.398;  // North face of `④–⑦` North Stairwell & `⑥–⑩` 1F Accessible Ramp
   const zE  = 15.918;  // North Corridor outer line (`④–⑩`) & South wall of `西棟` (`①–④`)
-  const zD  = 19.053;  // North wall of 新棟 classrooms (`①–⑩`)
+  const zD  = 19.053;  // North wall of 新棟 classrooms & restrooms (`①–⑩`)
   const zC  = 20.280;  // South wall of `南棟` (`⑪` east connection)
-  const zB  = 24.153;  // South wall of 新棟 classrooms (`①–⑧`) & South outer wall of Restrooms/Kitchen (`⑧–⑩`)
-  const zA  = 26.703;  // South Corridor / Balcony outer edge (`①–⑧`)
+  const zB  = 24.153;  // South outer wall of Restrooms/Kitchen (`⑧–⑩`, depth 5.10m from zD)
+  const zA  = 26.703;  // South wall of 新棟 classrooms (`②–⑧`, depth 7.65m from zD -> 69㎡/間) & West stairwell (`①–②`)
+  const zSouthCor = zA + 1.50; // 28.203m — South Balcony Corridor outer edge (`②–⑧`, A 軸以南外挑 1.50m)
 
-  // Floor Heights (3 stories)
+  // Floor Heights (3 stories — 依 CAD 1F/2F/3F 平面圖方案 A 1:1 統一高程)
+  // 1F +120cm (1.20m), 2F +560cm (5.60m, 1F層高 4.40m), 3F +920cm (9.20m, 2F層高 3.60m), RF 12.80m
   const FH = 3.60;
-  const y1F = 0.0, y2F = FH, y3F = FH * 2, yRF = FH * 3; // 0.0, 3.6, 7.2, 10.8m
+  const y1F = 1.20, y2F = 5.60, y3F = 9.20, yRF = 12.80;
+  const FL_Y = [y1F, y2F, y3F];
+  const FL_H = [y2F - y1F, y3F - y2F, yRF - y3F]; // [4.40, 3.60, 3.60]
   const parapetH = 1.12;
 
   // Custom Materials
@@ -16206,29 +16210,32 @@ function buildNewBuilding() {
   }
 
   // ==========================================================================
-  // 2. MAIN CLASSROOM & RESTROOM CORE (`①–⑩`, `zD = 19.053m` to `zB = 24.153m`)
+  // 2. MAIN CLASSROOM (`②–⑧`, `zD..zA = 7.65m`) & RESTROOM CORE (`⑧–⑩`, `zD..zB = 5.10m`)
   // ==========================================================================
   const coreW = ax(10) - ax(1); // 31.11m
-  const coreD = zB - zD;        // 5.10m
+  const coreD = zB - zD;        // 5.10m (東側廁所／廚房進深 zD..zB)
   const coreCx = (ax(1) + ax(10)) / 2;
   const coreCz = (zD + zB) / 2;
+  const clsD = zA - zD;         // 7.65m (教室實際進深 zD..zA -> 9.00m × 7.65m ≈ 69㎡/間)
+  const clsCz = (zD + zA) / 2;
 
-  // Hollow Enterable Classroom Core (`①–⑧`) + Enclosed Restroom/Kitchen Core (`⑧–⑩`)
+  // Hollow Enterable Classroom Core (`②–⑧`, zD..zA) + Enclosed Restroom/Kitchen Core (`⑧–⑩`, zD..zB)
+  // 依 1F～3F 建築平面圖：①–② 為西側主樓梯間；每層共 2 間主教室（②–④ 與 ④–⑧，每間面寬 9.00m）
   const NEW_LOCAL_XF = NEW_XF;
   const newRoomDefs = [
-    [1, 3, '1F 幼兒班 101', '2F 幼兒班 201', '3F 幼兒活動室 301'],
-    [3, 6, '1F 幼兒班 102', '2F 幼兒班 202', '3F 幼兒活動室 302'],
-    [6, 8, '1F 幼兒辦公室／教室', '2F 幼兒班 203', '3F 幼兒活動室 303']
+    [2, 4, '1F 多功能辦公室／幼幼班 101', '2F 幼兒園教室 201', '3F 幼兒園教室 301'],
+    [4, 8, '1F 幼幼班 102', '2F 幼兒園教室 202', '3F 幼兒園教室 302']
   ];
   {
-    // 東側廁所／廚房量體 (⑧–⑩) 維持實體封閉
+    // 東側廁所／廚房量體 (⑧–⑩, zD..zB) 維持實體封閉（自地面 y=0 貫通至 yRF）
     const utilW = ax(10) - ax(8);
     addBox(g, utilW, yRF, coreD, creamWallMat, (ax(8) + ax(10)) / 2, yRF / 2, coreCz);
 
-    // 教室區 (①–⑧) 1F～RF 結構樓板
-    const clsTotalW = ax(8) - ax(1), clsTotalCx = (ax(1) + ax(8)) / 2;
-    for (const fy of [y1F + 0.12, y2F, y3F, yRF]) {
-      addBox(g, clsTotalW, 0.24, coreD, mats.slab, clsTotalCx, fy - 0.12, coreCz);
+    // 教室區 (②–⑧, zD..zA) 1F 結構基座（y = 0..y1F）＋ 1F～RF 結構樓板
+    const clsTotalW = ax(8) - ax(2), clsTotalCx = (ax(2) + ax(8)) / 2;
+    addBox(g, clsTotalW, y1F, clsD, mats.concrete, clsTotalCx, y1F / 2, clsCz);
+    for (const fy of [y1F, y2F, y3F, yRF]) {
+      addBox(g, clsTotalW, 0.24, clsD, mats.slab, clsTotalCx, fy - 0.12, clsCz);
     }
 
     const nDoorMat = new THREE.MeshStandardMaterial({ color: 0xa66a3c, roughness: 0.62 });
@@ -16238,38 +16245,60 @@ function buildNewBuilding() {
     const nLightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, emissive: 0xffffff, emissiveIntensity: 0.18 });
     const nTableInst = [], nChairInst = [];
 
+    // 輔助函式：繪製含雙門洞（d1, d2）之南北向教室牆體與自動門扇
+    const buildDualDoorWall = (x1, x2, fy, wallH, wallZ, doorZ, d1, d2, doorW, doorH, slideSign) => {
+      const segs = [
+        [x1, d1 - doorW / 2, false],
+        [d1 + doorW / 2, d2 - doorW / 2, true],
+        [d2 + doorW / 2, x2, false]
+      ];
+      for (const [sa, sb, isWindowBand] of segs) {
+        const sw = sb - sa;
+        if (sw <= 0.05) continue;
+        const scx = (sa + sb) / 2;
+        if (isWindowBand) {
+          addBox(g, sw, 1.00, 0.18, creamWallMat, scx, fy + 0.50, wallZ);
+          addBox(g, sw, Math.max(0.25, wallH - 2.65), 0.18, creamWallMat, scx, fy + 2.65 + Math.max(0.25, wallH - 2.65) / 2, wallZ);
+        } else {
+          addBox(g, sw, wallH, 0.18, creamWallMat, scx, fy + wallH / 2, wallZ);
+        }
+      }
+      for (const [dx, sDir] of [[d1, 1], [d2, -1]]) {
+        addBox(g, doorW, Math.max(0.2, wallH - doorH), 0.18, creamWallMat, dx, fy + doorH + Math.max(0.2, wallH - doorH) / 2, wallZ);
+        const dMesh = addBox(g, doorW - 0.06, doorH - 0.04, 0.06, nDoorMat, dx, fy + (doorH - 0.04) / 2, doorZ, false);
+        walkWorld.addDoor(dMesh, { type: 'slide', slideAxis: 'x', slideDist: 0.92 * sDir * slideSign, xf: NEW_LOCAL_XF, localX: dx, localY: fy + 1.05, localZ: wallZ });
+      }
+    };
+
     for (let fl = 0; fl < 3; fl++) {
-      const fy = fl * FH;
-      const wallH = FH - 0.24;
+      const fy = FL_Y[fl];
+      const wallH = FL_H[fl] - 0.24;
       for (const [a1, a2] of newRoomDefs) {
         const x1 = ax(a1), x2 = ax(a2), rw = x2 - x1, rCx = (x1 + x2) / 2;
-        const doorX = x1 + 1.05, doorW = 1.02, doorH = 2.15;
-        // 東西隔間牆
-        addBox(g, 0.20, wallH, coreD, creamWallMat, x1, fy + wallH / 2, coreCz);
-        addBox(g, 0.20, wallH, coreD, creamWallMat, x2, fy + wallH / 2, coreCz);
-        // 南牆 (zB)：腰牆 + 上過樑
-        addBox(g, rw, 1.00, 0.18, creamWallMat, rCx, fy + 0.50, zB - 0.09);
-        addBox(g, rw, Math.max(0.25, wallH - 2.65), 0.18, creamWallMat, rCx, fy + 2.65 + Math.max(0.25, wallH - 2.65) / 2, zB - 0.09);
-        // 北牆 (zD，面向北走廊)：留出門洞 doorX ± doorW/2
-        const dL = doorX - doorW / 2, dR = doorX + doorW / 2;
-        if (dL - x1 > 0.05) addBox(g, dL - x1, wallH, 0.18, creamWallMat, (x1 + dL) / 2, fy + wallH / 2, zD + 0.09);
-        if (x2 - dR > 0.05) {
-          addBox(g, x2 - dR, 1.00, 0.18, creamWallMat, (dR + x2) / 2, fy + 0.50, zD + 0.09);
-          addBox(g, x2 - dR, Math.max(0.25, wallH - 2.65), 0.18, creamWallMat, (dR + x2) / 2, fy + 2.65 + Math.max(0.25, wallH - 2.65) / 2, zD + 0.09);
+        const doorW = 1.02, doorH = 2.15;
+        const d1 = x1 + 1.05, d2 = x2 - 1.05;
+        // 東西隔間牆（貫通 zD..zA）
+        addBox(g, 0.20, wallH, clsD, creamWallMat, x1, fy + wallH / 2, clsCz);
+        addBox(g, 0.20, wallH, clsD, creamWallMat, x2, fy + wallH / 2, clsCz);
+        // 1F ②–④ 西端約 1.65m 處：多功能辦公室與幼幼班 101 之木作活動拉門隔間（留寬門洞供通行）
+        if (fl === 0 && a1 === 2) {
+          const partX = x1 + 1.65;
+          addBox(g, 0.12, wallH, 2.20, creamWallMat, partX, fy + wallH / 2, zD + 1.10);
+          addBox(g, 0.12, wallH, 2.20, creamWallMat, partX, fy + wallH / 2, zA - 1.10);
+          addBox(g, 0.12, Math.max(0.2, wallH - doorH), clsD - 4.40, creamWallMat, partX, fy + doorH + Math.max(0.2, wallH - doorH) / 2, clsCz);
         }
-        addBox(g, doorW, Math.max(0.2, wallH - doorH), 0.18, creamWallMat, doorX, fy + doorH + Math.max(0.2, wallH - doorH) / 2, zD + 0.09);
-
-        // 自動感應木門扇
-        const dMesh = addBox(g, doorW - 0.06, doorH - 0.04, 0.06, nDoorMat, doorX, fy + (doorH - 0.04) / 2, zD + 0.08, false);
-        walkWorld.addDoor(dMesh, { type: 'slide', slideAxis: 'x', slideDist: 0.92, xf: NEW_LOCAL_XF, localX: doorX, localY: fy + 1.05, localZ: zD });
+        // 北牆 (zD，面向北走廊)：雙門洞 + 中段腰牆與上過樑
+        buildDualDoorWall(x1, x2, fy, wallH, zD + 0.09, zD + 0.08, d1, d2, doorW, doorH, 1);
+        // 南牆 (zA，面向南側走廊)：雙門洞 + 中段腰牆與上過樑
+        buildDualDoorWall(x1, x2, fy, wallH, zA - 0.09, zA - 0.08, d1, d2, doorW, doorH, 1);
 
         // 白板、日光燈與幼兒園活動桌椅
-        addBox(g, 0.05, 1.05, 2.8, nBoardMat, x2 - 0.14, fy + 1.35, coreCz, false);
-        addBox(g, 1.3, 0.05, 0.22, nLightMat, rCx - rw * 0.22, fy + wallH - 0.06, coreCz, false);
-        addBox(g, 1.3, 0.05, 0.22, nLightMat, rCx + rw * 0.22, fy + wallH - 0.06, coreCz, false);
-        for (const tx of [rCx - 1.5, rCx + 1.2]) {
-          nTableInst.push([tx, fy + 0.52, coreCz]);
-          nChairInst.push([tx - 0.55, fy + 0.30, coreCz], [tx + 0.55, fy + 0.30, coreCz]);
+        addBox(g, 0.05, 1.05, 3.2, nBoardMat, x2 - 0.14, fy + 1.35, clsCz, false);
+        addBox(g, 1.3, 0.05, 0.22, nLightMat, rCx - rw * 0.24, fy + wallH - 0.06, clsCz, false);
+        addBox(g, 1.3, 0.05, 0.22, nLightMat, rCx + rw * 0.24, fy + wallH - 0.06, clsCz, false);
+        for (const tx of [rCx - 2.0, rCx + 0.2, rCx + 2.2]) {
+          nTableInst.push([tx, fy + 0.52, clsCz]);
+          nChairInst.push([tx - 0.55, fy + 0.30, clsCz], [tx + 0.55, fy + 0.30, clsCz]);
         }
       }
     }
@@ -16287,78 +16316,69 @@ function buildNewBuilding() {
 
   // ==========================================================================
   // 2.1 【西棟與新棟 100% 緊鄰無縫銜接建築體】(`①–④`, `zE = 15.918m` 至 `zD = 19.053m`)
-  // 徹底消除兩棟交接處之 3.135m 綠地空隙！西棟大樓與新棟大樓完全緊密相連：
-  // - 1F: 設貫通操場跑道至中庭之挑高穿堂（底層淨空通透，上方設深灰結構梁與結構板）
-  // - 2F/3F: 通暢開放之北側走廊（走廊樓板連貫，北側設白色二丁掛磁磚欄杆與深灰壓頂）
-  // - RF: 屋頂層結構板與防水女兒牆無縫銜接西棟女兒牆，平屋頂防水層與收邊
   // ==========================================================================
   const juncW = ax(4) - ax(1); // 13.52m (完美銜接西棟總進深 13.80m)
   const juncD = zD - zE;        // 3.135m (無縫填滿 zE=15.918 至 zD=19.053)
   const juncCx = (ax(1) + ax(4)) / 2; // -31.07m
   const juncCz = (zE + zD) / 2;        // 17.4855m
 
-  // 1F 地面混凝土結構地坪（貫通穿堂走道，徹底覆蓋綠地，無縫銜接西棟與新棟地坪）
-  addBox(g, juncW + 0.10, 0.25, juncD + 0.04, mats.concrete, juncCx, 0.125, juncCz);
+  // 1F 高架基座與地坪（y = 0..y1F = 1.20m，吻合跑道側 1F 走廊抬高實景）
+  addBox(g, juncW + 0.10, y1F, juncD + 0.04, mats.concrete, juncCx, y1F / 2, juncCz);
 
   // 2F 與 3F 開放走廊北側外護欄矮牆（帶深灰壓頂，保持走廊內部完全通透）
   for (let f = 1; f <= 2; f++) {
-    const fy = f * FH;
+    const fy = FL_Y[f];
     addBox(g, juncW, parapetH, 0.26, whiteTileMat, juncCx, fy + parapetH / 2, zE + 0.13);
     addBox(g, juncW + 0.06, 0.08, 0.32, darkCopingMat, juncCx, fy + parapetH + 0.04, zE + 0.13);
   }
 
   // 2F, 3F, RF 結構樓板層（自 zE = 15.918m 貫通至 zD = 19.053m）
   [y2F, y3F, yRF].forEach(fy => {
-    addBox(g, juncW + 0.10, 0.30, juncD + 0.04, mats.slab, juncCx, fy + 0.15, juncCz);
+    addBox(g, juncW + 0.10, 0.30, juncD + 0.04, mats.slab, juncCx, fy - 0.15, juncCz);
   });
 
-  // 1F 頂部結構梁（支撐 2F 樓板，梁下淨高 3.1m 為貫通穿堂與室內過渡階梯）
+  // 1F 頂部結構梁（支撐 2F 樓板）
   addBox(g, juncW, 0.50, 0.40, exposedConcreteBeamMat, juncCx, y2F - 0.25, zE + 0.20);
   addBox(g, juncW, 0.50, 0.40, exposedConcreteBeamMat, juncCx, y2F - 0.25, zD - 0.20);
 
-  // 沿 ①–④ 跨距（②、③、④ 軸）之結構支撐方柱（貫通 1F～3F）
+  // 沿 ①–④ 跨距（①、②、③、④ 軸）之結構支撐方柱（貫通 1F～RF）
   [1, 2, 3, 4].forEach(idx => {
     addBox(g, 0.44, yRF, 0.44, whiteTileMat, ax(idx), yRF / 2, zE + 0.22);
   });
 
-  // 2F & 3F 北向採光窗戶（面向中庭/穿堂上方）
-  for (let f = 1; f <= 2; f++) {
-    const fy = f * FH;
-    for (let bIdx = 2; bIdx <= 3; bIdx++) {
-      const bx1 = ax(bIdx), bx2 = ax(bIdx + 1);
-      const bw = bx2 - bx1, bcx = (bx1 + bx2) / 2;
-      const winMatN = makeWindowMaterial(`new-junc-n-${f}-${bIdx}`);
-      const wp = addMesh(g, new THREE.PlaneGeometry(bw - 0.85, 1.80), winMatN, bcx, fy + 1.85, zE + 0.05, false);
-      wp.rotation.y = Math.PI;
-    }
-  }
+  // （依 2F/3F 平面圖：①–④ 之 zE 緊貼西棟南側實牆，已移除原多餘北向窗片）
 
   // 屋頂女兒牆與防水壓頂（封閉北緣與西棟交界處）
   addBox(g, juncW, parapetH, 0.28, whiteTileMat, juncCx, yRF + parapetH / 2, zE + 0.14);
   addBox(g, juncW + 0.06, 0.08, 0.34, darkCopingMat, juncCx, yRF + parapetH + 0.04, zE + 0.14);
 
-  // Structural columns along Axes ①–⑩ at zD and zB
+  // Structural columns: Axes ①–⑩ at zD, Axes ②–⑧ at zA (classroom south wall), Axes ⑧–⑩ at zB (restroom south wall)
   for (let idx = 1; idx <= 10; idx++) {
     const colX = ax(idx);
     addBox(g, 0.42, yRF, 0.42, whiteTileMat, colX, yRF / 2, zD);
-    addBox(g, 0.42, yRF, 0.42, whiteTileMat, colX, yRF / 2, zB);
+    if (idx >= 2 && idx <= 8) {
+      addBox(g, 0.42, yRF, 0.42, whiteTileMat, colX, yRF / 2, zA);
+    }
+    if (idx >= 8) {
+      addBox(g, 0.42, yRF, 0.42, whiteTileMat, colX, yRF / 2, zB);
+    }
   }
 
-  // Classroom North & South Windows + Doors + Transom AC Units (依 CAD 1F/3F 平面圖：②–③、③–④、④–⑤、⑤–⑥、⑥–⑦、⑦–⑧)
-  const classBays = [2, 3, 4, 5, 6, 7]; // Bays ②-③ (幼兒班101), ③-④ (幼兒班102/301), ④-⑤ (301東側/梯間), ⑤-⑦ (梯間), ⑦-⑧ (302)
+  // Classroom North & South Windows + Doors + Transom AC Units (依 CAD 1F/3F 平面圖：②–⑧)
+  const classBays = [2, 3, 4, 5, 6, 7];
   for (let f = 0; f < 3; f++) {
-    const fy = f * FH;
+    const fy = FL_Y[f];
     classBays.forEach((bIdx, i) => {
       const bx1 = ax(bIdx);
       const bx2 = ax(bIdx + 1);
       const bw = bx2 - bx1;
       const bcx = (bx1 + bx2) / 2;
 
-      // South Classroom Windows (facing South Corridor at `zB`)
+      // South Classroom Windows (facing South Corridor at `zA`)
       const winMatS = makeWindowMaterial(`new-s-${f}-${i}`);
-      addMesh(g, new THREE.PlaneGeometry(bw - 0.85, 1.85), winMatS, bcx, fy + 1.85, zB + 0.03, false);
+      addMesh(g, new THREE.PlaneGeometry(bw - 0.85, 1.85), winMatS, bcx, fy + 1.85, zA + 0.03, false);
       // Window-mounted AC unit in upper transom (`新棟正面立圖_南向.jpg`)
-      addBox(g, 0.68, 0.44, 0.48, acUnitMat, bcx + bw * 0.24, fy + 2.95, zB + 0.22);
+      addBox(g, 0.68, 0.44, 0.48, acUnitMat, bcx + bw * 0.24, fy + 2.95, zA + 0.22);
 
       // North Classroom Windows & Doors (facing North Corridor at `zD`, for bays `⑥–⑧`)
       if (bIdx >= 6) {
@@ -16413,14 +16433,26 @@ function buildNewBuilding() {
     }
 
     // ------------------------------------------------------------------------
-    // 3.1 【紅框右側門樓與樓梯間】⑤–⑦ (ax(5)=-23.78 至 ax(7)=-17.68, zF=13.398 至 zD=19.053)
+    // 3.1 【紅框右側門樓與西棟連通梯塔】④–⑦ (ax(4)=-24.31 至 ax(7)=-17.68, zF=13.398 至 zD=19.053)
     // ------------------------------------------------------------------------
-    const stX1 = ax(5), stX2 = ax(7); // 依 1F/3F 建築平面圖：梯間位於 ⑤–⑦ 軸 (14.05m~20.15m，寬 6.10m)
-    const stW = stX2 - stX1; // 6.10m
+    const stX1 = ax(4), stX2 = ax(7); // 依 1F～3F 建築平面圖：對齊 ④–⑦ 軸（消除 ④–⑤ 0.53m 縫隙，寬 6.63m）
+    const stW = stX2 - stX1; // 6.63m
     const stCx = (stX1 + stX2) / 2;
     const stD = zD - zF;     // 5.655m
     const stCz = (zF + zD) / 2;
     const stTopY = yRF + 2.05; // 梯間塔樓高於 3F 屋頂約 2.05m (照片：3F 深梁上方尚有磁磚牆與鋼板屋頂)
+
+    // 補齊 ④–⑦ 北側走廊 1F 基座與 1F～RF 結構樓板及天花板燈具（對齊方案 A 高程 FL_Y / FL_H）
+    {
+      const midCorD = zD - zE, midCorCz = (zE + zD) / 2;
+      addBox(g, stW + 0.06, y1F, midCorD, mats.concrete, stCx, y1F / 2, midCorCz);
+      for (let f = 0; f < 3; f++) {
+        const fy = FL_Y[f], fh = FL_H[f];
+        addBox(g, stW + 0.06, 0.30, midCorD, mats.slab, stCx, fy - 0.15, midCorCz);
+        addBox(g, 1.20, 0.06, 0.14, whiteMetalMat, stCx, fy + fh - 0.05, midCorCz, false);
+      }
+      addBox(g, stW + 0.06, 0.30, midCorD, mats.roof, stCx, yRF - 0.15, midCorCz);
+    }
 
     // 梯塔主體結構側牆與頂板 (西側山牆、東側隔牆、頂部結構板)
     // 西側在 1F~3F 為通往西棟之連通樓梯通道，徹底移除阻擋 1F/2F/3F 之實體封閉牆！僅在屋頂層 (y >= yRF) 保留梯塔山牆：
@@ -16447,22 +16479,22 @@ function buildNewBuilding() {
       const br = addBox(g, 0.06, 0.05, 0.55, darkCopingMat, bx, stTopY - 0.12, zF - 0.10, false); br.rotation.x = 0.62;
     }
 
-    // 1F 迎賓門楣橫梁：照片中 1F/2F 間為深灰清水混凝土水平深梁 (正面不貼磁磚)
-    addBox(g, stW, 0.52, 0.42, exposedConcreteBeamMat, stCx, 3.36, zF + 0.20);
-    addBox(g, stW + 0.10, 0.06, 0.46, darkCopingMat, stCx, 3.08, zF + 0.20);
+    // 1F 迎賓門楣橫梁：位於 1F/2F 間深灰清水混凝土水平深梁（對齊 y2F 下緣）
+    addBox(g, stW, 0.52, 0.42, exposedConcreteBeamMat, stCx, y2F - 0.26, zF + 0.20);
+    addBox(g, stW + 0.10, 0.06, 0.46, darkCopingMat, stCx, y2F - 0.54, zF + 0.20);
 
-    // 入口偏向東側 (照片畫面左側)：招牌、柵門、階梯皆對齊同一中心線 entCx
+    // 入口偏向東側 (照片畫面左側)：招牌、柵門、階梯皆對齊同一中心線 entCx（8 階 × 0.15m = +1.20m 平接 1F 北走廊）
     const entCx = ax(1) + 18.25; // 1F 平面圖入口階梯中心 (⑥ 軸東側，位於梯塔東段)
-    const nSteps = 6, stepRun = 0.34, stepRise = 0.12;
-    const landingY = nSteps * stepRise; // 0.72m 入口平台高程
+    const nSteps = 8, stepRun = 0.30, stepRise = y1F / 8;
+    const landingY = y1F; // 1.20m 與新棟 1F 北走廊完全平齊
     const stairBaseMat = new THREE.MeshStandardMaterial({ color: 0xc6c3ba, roughness: 0.70 }); // 洗石子階梯
     const nosingMat = new THREE.MeshStandardMaterial({ color: 0x7c786e, roughness: 0.55 });
     const alumFrameMat = new THREE.MeshStandardMaterial({ color: 0x5a636a, roughness: 0.4, metalness: 0.6 });
     const gateGlassMat = new THREE.MeshStandardMaterial({ color: 0x7fa3b4, roughness: 0.15, metalness: 0.25, transparent: true, opacity: 0.55 });
 
     // 【幼兒園招牌】照片實景：黑底白字長橢圓(膠囊形)壓克力招牌「屏東復興非營利幼兒園」，
-    // 單行字、緊貼 1F 玻璃門窗上方牆面、位於深梁下緣，寬約 2.15m × 高約 0.56m
-    const signW = 2.38, signH = 0.78, signR = signH * 0.46, signY = 2.82;
+    // 單行字、緊貼 1F 玻璃門窗上方牆面、位於深梁下緣
+    const signW = 2.38, signH = 0.78, signR = signH * 0.46, signY = landingY + 2.82;
     const signShape = new THREE.Shape();
     signShape.moveTo(-signW / 2 + signR, -signH / 2);
     signShape.lineTo(signW / 2 - signR, -signH / 2);
@@ -16481,21 +16513,22 @@ function buildNewBuilding() {
     const signFace = addMesh(g, new THREE.PlaneGeometry(signW, signH), new THREE.MeshBasicMaterial({ map: signTex, transparent: true }), entCx, signY, zF - 0.092, false);
     signFace.rotation.y = Math.PI;
 
-    // 1F 鋁窗玻璃帷面 (整面門樓寬度，含垂直窗框與橫向氣窗分割，位於入口平台上)
+    // 1F 鋁窗玻璃帷面 (整面門樓寬度，含垂直窗框與橫向氣窗分割，位於 +1.20m 入口平台上)
     addBox(g, stW - 0.40, landingY, 0.55, mats.concrete, stCx, landingY / 2, zF + 0.275);
-    const glassBandH = 2.50 - landingY - 0.08;
+    const glassTopY = landingY + 2.30;
+    const glassBandH = glassTopY - landingY - 0.08;
     const glassBandY = landingY + 0.08 + glassBandH / 2;
     addBox(g, stW - 0.50, glassBandH, 0.06, gateGlassMat, stCx, glassBandY, zF + 0.42, false);
-    addBox(g, stW - 0.46, 0.07, 0.10, alumFrameMat, stCx, 2.50, zF + 0.42);              // 上框
+    addBox(g, stW - 0.46, 0.07, 0.10, alumFrameMat, stCx, glassTopY, zF + 0.42);           // 上框
     addBox(g, stW - 0.46, 0.07, 0.10, alumFrameMat, stCx, landingY + 0.08, zF + 0.42);    // 下框
-    addBox(g, stW - 0.46, 0.05, 0.10, alumFrameMat, stCx, 1.95, zF + 0.42);               // 橫向氣窗分割
+    addBox(g, stW - 0.46, 0.05, 0.10, alumFrameMat, stCx, landingY + 1.65, zF + 0.42);    // 橫向氣窗分割
     for (let m = 0; m <= 8; m++) {
       addBox(g, 0.06, glassBandH, 0.10, alumFrameMat, stCx - (stW - 0.46) / 2 + m * (stW - 0.46) / 8, glassBandY, zF + 0.42, false);
     }
     // 入口雙開玻璃門 (中央門框較粗)
     addBox(g, 0.08, glassBandH, 0.12, alumFrameMat, entCx, glassBandY, zF + 0.43, false);
     // 入口旁藍色公告小標示牌 (照片玻璃窗上之藍色貼牌)
-    addBox(g, 0.22, 0.30, 0.02, new THREE.MeshStandardMaterial({ color: 0x2f6fb5, roughness: 0.5 }), entCx + 0.62, 1.55, zF + 0.355, false);
+    addBox(g, 0.22, 0.30, 0.02, new THREE.MeshStandardMaterial({ color: 0x2f6fb5, roughness: 0.5 }), entCx + 0.62, landingY + 1.15, zF + 0.355, false);
 
     // 白色烤漆垂直方管安全柵欄門 (位於入口平台前緣，寬約 2.0m)
     const gateW = 2.30;
@@ -16662,16 +16695,16 @@ function buildNewBuilding() {
     }
 
     // ========================================================================
-    // B. 2F 與 3F 室內連通向下階梯 (新棟走廊 -> 西棟走廊，直通 11 階踏階)
+    // B. 2F 與 3F 室內連通向下階梯 (新棟走廊 y2F=5.60 / y3F=9.20 -> 西棟走廊 3.95 / 7.70)
     // ========================================================================
     const floorsConfig = [
-      { fl: 2, yWest: 3.95, yNew: 5.85, drop: 1.90, soffitAbove: true },
-      { fl: 3, yWest: 7.70, yNew: 9.40, drop: 1.70, soffitAbove: false }
+      { fl: 2, yWest: 3.95, yNew: y2F, drop: y2F - 3.95, soffitAbove: true },
+      { fl: 3, yWest: 7.70, yNew: y3F, drop: y3F - 7.70, soffitAbove: false }
     ];
 
     floorsConfig.forEach(cfg => {
       const { fl, yWest, yNew, drop, soffitAbove } = cfg;
-      const stepH = drop / nStepsWest; // 2F: ~0.173m, 3F: ~0.155m
+      const stepH = drop / nStepsWest; // 2F: ~0.150m, 3F: ~0.136m
       const stepW = stairBayW / nStepsWest; // 0.28m
 
       // B.1 西棟端頭休息平台地坪 (+365 / +745)
@@ -16742,15 +16775,16 @@ function buildNewBuilding() {
 
       // B.5 頂部斜向結構底梁板 (Soffit) — 還原新棟2F俯瞰視角中醒目的 3F 階梯斜底板！
       if (soffitAbove) {
-        const soffitAngle = Math.atan2(1.70, stairBayW);
-        const soffitL = Math.hypot(stairBayW, 1.70);
+        const drop3 = y3F - 7.70;
+        const soffitAngle = Math.atan2(drop3, stairBayW);
+        const soffitL = Math.hypot(stairBayW, drop3);
         const soffitMesh = new THREE.Mesh(new THREE.BoxGeometry(soffitL + 0.3, 0.22, stairClearDepth + 0.1), creamWallMat);
-        soffitMesh.position.set(xStairWest + stairBayW / 2, 7.70 + 1.70 / 2 - 0.11, stairZ);
+        soffitMesh.position.set(xStairWest + stairBayW / 2, 7.70 + drop3 / 2 - 0.11, stairZ);
         soffitMesh.rotation.z = soffitAngle;
         g.add(soffitMesh);
       }
 
-      // 天花板吸頂吸頂投光燈
+      // 天花板吸頂投光燈
       addMesh(g, new THREE.CylinderGeometry(0.12, 0.12, 0.08, 12), whiteMetalMat, xStairWest + stairBayW / 2, yNew + 2.45, stairZ, false);
     });
 
@@ -16759,7 +16793,7 @@ function buildNewBuilding() {
     {
       const redSkirt = new THREE.MeshStandardMaterial({ color: 0x7a2630, roughness: 0.7 });
       const wallZ = stairZ + stairClearDepth / 2 + 0.03;
-      [[y1F_west, y1F_new], [3.95, 5.85], [7.70, 9.40]].forEach(([y0, y1]) => {
+      [[y1F_west, y1F_new], [3.95, y2F], [7.70, y3F]].forEach(([y0, y1]) => {
         const L = Math.hypot(stairBayW, y1 - y0), ang = Math.atan2(y1 - y0, stairBayW);
         const band = new THREE.Mesh(new THREE.BoxGeometry(L, 0.26, 0.02), redSkirt);
         band.position.set(xStairWest + stairBayW / 2, (y0 + y1) / 2 + 0.16, wallZ); band.rotation.z = ang; g.add(band);
@@ -16768,53 +16802,52 @@ function buildNewBuilding() {
     }
 
     // ========================================================================
-    // C. 外立面 (面向中庭 / 北側 z = zF = 13.398m) 依正面立圖精確還原斜向白色護牆與深灰清水過梁
+    // C. 外立面 (面向中庭 / 北側 z = zF = 13.398m) 依正面立圖對齊 FL_Y / FL_H
     // ========================================================================
     const facadeZ = zF + 0.14;
     for (let f = 1; f <= 2; f++) {
-      const fy = f * FH;
-      const yWestBase = (f === 1 ? 3.95 : 7.70) + 0.45;
-      const yEastBase = (f === 1 ? 5.85 : 9.40) + 0.45;
-
-      // v2.12.66 依使用者照片：梯間正面 2F／3F 為整面水平白磁磚矮牆（下為深灰樓板邊梁、上為深色壓頂），取代原斜向側板
+      const fy = FL_Y[f], fh = FL_H[f];
+      // v2.12.66 依使用者照片：梯間正面 2F／3F 為整面水平白磁磚矮牆（與 ⑦–⑩ 北走廊完全齊平）
       {
-        const yFl = f === 1 ? 5.85 : 9.40, wx1 = xStairWest, wx2 = stX2, ww = wx2 - wx1, wcx = (wx1 + wx2) / 2;
-        addBox(g, ww + 0.2, 0.52, 0.40, exposedConcreteBeamMat, wcx, yFl - 0.26, facadeZ);
-        addBox(g, ww, 1.20, 0.26, whiteTileMat, wcx, yFl + 0.60, facadeZ);
-        addBox(g, ww + 0.08, 0.08, 0.34, darkCopingMat, wcx, yFl + 1.24, facadeZ);
+        const wx1 = xStairWest, wx2 = stX2, ww = wx2 - wx1, wcx = (wx1 + wx2) / 2;
+        addBox(g, ww + 0.2, 0.52, 0.40, exposedConcreteBeamMat, wcx, fy - 0.26, facadeZ);
+        addBox(g, ww, 1.20, 0.26, whiteTileMat, wcx, fy + 0.60, facadeZ);
+        addBox(g, ww + 0.08, 0.08, 0.34, darkCopingMat, wcx, fy + 1.24, facadeZ);
       }
       // C.4 兩端結構支撐方柱 (Axis 4 與 Axis 6)
-      addBox(g, 0.44, FH - 0.52, 0.44, whiteTileMat, xStairWest + 0.22, fy + (FH - 0.52) / 2, facadeZ);
-      addBox(g, 0.44, FH - 0.52, 0.44, whiteTileMat, xTopLandEast - 0.22, fy + (FH - 0.52) / 2, facadeZ);
+      addBox(g, 0.44, fh - 0.52, 0.44, whiteTileMat, xStairWest + 0.22, fy + (fh - 0.52) / 2, facadeZ);
+      addBox(g, 0.44, fh - 0.52, 0.44, whiteTileMat, xTopLandEast - 0.22, fy + (fh - 0.52) / 2, facadeZ);
     }
 
     // ------------------------------------------------------------------------
-    // 3.2 【紅框中段北側走廊】⑥–⑩ (ax(6)=-19.81 至 ax(10)=-6.72, zE=15.918 至 zD=19.053)
+    // 3.2 【紅框中段北側走廊】⑦–⑩ (ax(7)=-17.68 至 ax(10)=-6.72, zE=15.918 至 zD=19.053)
     // ------------------------------------------------------------------------
     const nCorX1 = ax(7), nCorX2 = ax(10);
-    const nCorW = nCorX2 - nCorX1; // 13.09m
+    const nCorW = nCorX2 - nCorX1; // 10.96m
     const nCorCx = (nCorX1 + nCorX2) / 2;
     const nCorD = zD - zE;         // 3.135m
     const nCorCz = (zE + zD) / 2;
 
+    // 1F 北走廊下方結構基座（y = 0..y1F = 1.20m）
+    addBox(g, nCorW, y1F, nCorD, mats.concrete, nCorCx, y1F / 2, nCorCz);
     for (let f = 0; f < 3; f++) {
-      const fy = f * FH;
+      const fy = FL_Y[f], fh = FL_H[f];
       // 走廊樓板結構 (Floor Slab)
-      addBox(g, nCorW, 0.32, nCorD, mats.slab, nCorCx, fy + 0.16, nCorCz);
+      addBox(g, nCorW, 0.30, nCorD, mats.slab, nCorCx, fy - 0.15, nCorCz);
       // 白色磁磚欄杆女兒牆 (Parapet Wall along zE)
       addBox(g, nCorW, parapetH, 0.26, whiteTileMat, nCorCx, fy + parapetH / 2, zE + 0.13);
       addBox(g, nCorW + 0.08, 0.08, 0.34, darkCopingMat, nCorCx, fy + parapetH + 0.04, zE + 0.13);
       // 實景照片核心特徵：各樓層上方之【深灰清水混凝土結構過梁】(Exposed Concrete Beam)
-      addBox(g, nCorW, 0.54, 0.34, exposedConcreteBeamMat, nCorCx, fy + FH - 0.27, zE + 0.16);
+      addBox(g, nCorW, 0.54, 0.34, exposedConcreteBeamMat, nCorCx, fy + fh - 0.27, zE + 0.16);
       // 走廊天花板照明燈管
       for (let k = 1; k <= 3; k++) {
         const lx = nCorX1 + k * (nCorW / 4);
-        addBox(g, 1.20, 0.06, 0.14, whiteMetalMat, lx, fy + FH - 0.05, nCorCz, false);
+        addBox(g, 1.20, 0.06, 0.14, whiteMetalMat, lx, fy + fh - 0.05, nCorCz, false);
       }
     }
 
     // 屋頂女兒牆與防水壓頂 (Roof Parapet along zE)
-    addBox(g, nCorW, 0.30, nCorD, mats.roof, nCorCx, yRF + 0.15, nCorCz);
+    addBox(g, nCorW, 0.30, nCorD, mats.roof, nCorCx, yRF - 0.15, nCorCz);
     addBox(g, nCorW, 0.90, 0.28, whiteTileMat, nCorCx, yRF + 0.45, zE + 0.14);
     addBox(g, nCorW + 0.08, 0.09, 0.36, darkCopingMat, nCorCx, yRF + 0.92, zE + 0.14);
     // 屋頂銀白金屬防雨滴水簷口邊條 (Silver Metal Roof Trim)
@@ -17306,10 +17339,12 @@ function buildNewBuilding() {
     const lanternRedMat = new THREE.MeshStandardMaterial({ color: 0xd91e18, emissive: 0x550804, emissiveIntensity: 0.35, roughness: 0.45 });
     const lanternGoldMat = new THREE.MeshStandardMaterial({ color: 0xf2c029, metalness: 0.65, roughness: 0.3 });
 
+    // 1F 共用走廊下方結構基座（y = 0..y1F = 1.20m，平接新棟 1F 北走廊與南棟 1F）
+    addBox(g, shW, y1F, shD, mats.concrete, shCx, y1F / 2, shCz);
     for (let f = 0; f < 3; f++) {
-      const fy = f * FH;
+      const fy = FL_Y[f], fh = FL_H[f];
       // 走廊全跨度結構樓板
-      addBox(g, shW, 0.32, shD, mats.slab, shCx, fy + 0.16, shCz);
+      addBox(g, shW, 0.30, shD, mats.slab, shCx, fy - 0.15, shCz);
 
       // 西向白色二丁掛磁磚走廊欄杆 (West Parapet, facing courtyard)
       addBox(g, 0.28, parapetH, northExtD, whiteTileMat, shX1 + 0.14, fy + parapetH / 2, northExtCz);
@@ -17321,17 +17356,17 @@ function buildNewBuilding() {
       // 南向端頭女兒牆 (South End Parapet across zC=20.28m: 2F 與 3F 實體清水混凝土深梁 + 白色二丁掛磁磚女兒牆 + 洗石子壓頂，1F 為挑空通道入口，100% 依 20261106_142638.jpg)
       if (f > 0) {
         // 樓板處外露清水混凝土結構深梁
-        addBox(g, shW, 0.54, 0.32, exposedConcreteBeamMat, shCx, fy + 0.16, zC - 0.16);
+        addBox(g, shW, 0.54, 0.32, exposedConcreteBeamMat, shCx, fy - 0.16, zC - 0.16);
         // 上方白色二丁掛磁磚女兒牆 (高度約 0.88m)
-        addBox(g, shW, 0.88, 0.28, whiteTileMat, shCx, fy + 0.44 + 0.44, zC - 0.14);
+        addBox(g, shW, 0.88, 0.28, whiteTileMat, shCx, fy + 0.44 + 0.12, zC - 0.14);
         // 頂部洗石子/深色平整壓頂 (無多餘金屬扶手，完美對齊實景照片)
-        addBox(g, shW + 0.08, 0.08, 0.34, darkCopingMat, shCx, fy + 1.36, zC - 0.14);
+        addBox(g, shW + 0.08, 0.08, 0.34, darkCopingMat, shCx, fy + 1.04, zC - 0.14);
       }
 
       // 上方標誌性清水混凝土結構深梁 (Spandrel Exposed Concrete Beams: 西向、北向 zG、南向 zC 頂部梁)
-      addBox(g, 0.30, 0.54, northExtD, exposedConcreteBeamMat, shX1 + 0.15, fy + FH - 0.27, northExtCz);
-      addBox(g, shW, 0.54, 0.32, exposedConcreteBeamMat, shCx, fy + FH - 0.27, zG + 0.16);
-      addBox(g, shW, 0.56, 0.34, exposedConcreteBeamMat, shCx, fy + FH - 0.28, zC - 0.17);
+      addBox(g, 0.30, 0.54, northExtD, exposedConcreteBeamMat, shX1 + 0.15, fy + fh - 0.27, northExtCz);
+      addBox(g, shW, 0.54, 0.32, exposedConcreteBeamMat, shCx, fy + fh - 0.27, zG + 0.16);
+      addBox(g, shW, 0.56, 0.34, exposedConcreteBeamMat, shCx, fy + fh - 0.28, zC - 0.17);
 
       // 西向走廊欄杆頂部不銹鋼安全加高扶手 (面向中庭部分)
       addBox(g, 0.04, 0.04, northExtD, handrailMat, shX1 + 0.14, fy + parapetH + 0.14, northExtCz, false);
@@ -17339,27 +17374,22 @@ function buildNewBuilding() {
 
       // 走廊天花板長條日光燈具 (Ceiling Fluorescent Light Fixtures, 20261106_142631.jpg & 142638.jpg)
       for (const lz of [11.2, 14.8, 18.2]) {
-        addBox(g, 0.22, 0.05, 1.25, whiteMetalMat, shCx, fy + FH - 0.03, lz, false);
-        addBox(g, 0.14, 0.04, 1.18, lightTubeMat, shCx, fy + FH - 0.06, lz, false);
-      }
-
-      // 走廊內部連通踏步階梯 (Level-change steps per 1F CAD plan)
-      for (let st = 0; st < 3; st++) {
-        addBox(g, shW - 0.30, 0.11 * (st + 1), 0.32, mats.concrete, shCx, fy + 0.055 * (st + 1), zD - 0.8 + st * 0.32);
+        addBox(g, 0.22, 0.05, 1.25, whiteMetalMat, shCx, fy + fh - 0.03, lz, false);
+        addBox(g, 0.14, 0.04, 1.18, lightTubeMat, shCx, fy + fh - 0.06, lz, false);
       }
     }
 
-    // 1F 南端通道口進入共用走廊之 4 階磨石子踏步 (South Entrance Steps at zC=20.28m per 新棟1F建築平面圖002.jpg & 142631.jpg)
-    for (let s = 0; s < 4; s++) {
-      const stepH = 0.08 * (4 - s);
-      const stepZ = zC - 0.18 + s * 0.30;
-      addBox(g, shW - 0.36, stepH, 0.30, mats.concrete, shCx, stepH / 2, stepZ, false);
+    // 1F 南端通道口進入共用走廊之 8 階磨石子踏步（自地面 0.0 緩升至 +1.20m，吻合平面圖南端「上」階梯）
+    for (let s = 0; s < 8; s++) {
+      const stepH = (y1F / 8) * (8 - s);
+      const stepZ = zC + 0.12 + s * 0.26;
+      addBox(g, shW - 0.36, stepH, 0.26, mats.concrete, shCx, stepH / 2, stepZ, false);
     }
 
     // 1F 共用走廊內懸掛之兩盞喜慶大紅燈籠 (Festive Red Chinese Lanterns, 20261106_142631.jpg & 142638.jpg)
     for (const lz of [18.55, 15.65]) {
-      const lx = shX1 + 0.52, ly = 2.82;
-      addMesh(g, new THREE.CylinderGeometry(0.012, 0.012, 0.55, 6), lanternGoldMat, lx, 3.30, lz, false); // 吊線
+      const lx = shX1 + 0.52, ly = y2F - 0.85;
+      addMesh(g, new THREE.CylinderGeometry(0.012, 0.012, 0.55, 6), lanternGoldMat, lx, ly + 0.48, lz, false); // 吊線
       addMesh(g, new THREE.CylinderGeometry(0.10, 0.12, 0.05, 12), lanternGoldMat, lx, ly + 0.21, lz, false); // 上金蓋
       const lBody = addMesh(g, new THREE.SphereGeometry(0.24, 14, 12), lanternRedMat, lx, ly, lz, false);
       lBody.scale.set(1.0, 0.88, 1.0);
@@ -17372,10 +17402,10 @@ function buildNewBuilding() {
     const potCount = Math.max(2, Math.min(6, Math.round((northExtD - 1.2) / 1.15) + 1));
     for (let p = 0; p < potCount; p++) {
       const pz = zG + 0.8 + p * ((northExtD - 1.4) / (potCount - 1));   // 沿西側欄杆（zG 至 zE）均分，不超出北向外牆段
-      addMesh(g, new THREE.CylinderGeometry(0.18, 0.13, 0.24, 10), potMat, shX1 + 0.14, parapetH + 0.16, pz, false);
-      const potFoliage = addMesh(g, new THREE.SphereGeometry(0.24, 8, 8), hedgeMat1, shX1 + 0.14, parapetH + 0.38, pz, false);
+      addMesh(g, new THREE.CylinderGeometry(0.18, 0.13, 0.24, 10), potMat, shX1 + 0.14, y1F + parapetH + 0.16, pz, false);
+      const potFoliage = addMesh(g, new THREE.SphereGeometry(0.24, 8, 8), hedgeMat1, shX1 + 0.14, y1F + parapetH + 0.38, pz, false);
       potFoliage.scale.set(1.1, 0.9, 1.1);
-      addMesh(g, new THREE.SphereGeometry(0.06, 6, 6), flowerWhiteMat, shX1 + 0.08, parapetH + 0.48, pz, false);
+      addMesh(g, new THREE.SphereGeometry(0.06, 6, 6), flowerWhiteMat, shX1 + 0.08, y1F + parapetH + 0.48, pz, false);
     }
 
     // （原「走廊西側 4 階踏步」已由上方 3.3 的 L 形無障礙坡道取代）
@@ -17395,8 +17425,8 @@ function buildNewBuilding() {
     addBox(g, 0.44, yRF + 0.88, 0.44, whiteTileMat, shX1 + 0.22, (yRF + 0.88) / 2, zE);
     addBox(g, 0.44, yRF + 0.88, 0.44, whiteTileMat, shX1 + 0.22, (yRF + 0.88) / 2, zC - 0.22);
     addBox(g, 0.46, yRF + 0.88, 0.46, whiteTileMat, shX2 - 0.23, (yRF + 0.88) / 2, zC - 0.23);
-    // 走廊西側 (ax(10) zE 至 zC) 全高三層二丁掛白色磁磚實體側牆 (封閉衛生間/廚房側牆，使通道內部視野乾淨整潔)
-    addBox(g, 0.28, yRF + 0.88, zC - zE, whiteTileMat, shX1 + 0.14, (yRF + 0.88) / 2, (zE + zC) / 2);
+    // 走廊西側 (ax(10) zD 至 zC) 全高三層二丁掛白色磁磚實體側牆 (僅封閉廁所／廚房側牆，保持 zE..zD 北走廊於 1F～3F 完全貫通共用走廊)
+    addBox(g, 0.28, yRF + 0.88, zC - zD, whiteTileMat, shX1 + 0.14, (yRF + 0.88) / 2, (zD + zC) / 2);
 
     // 屋頂轉角金屬立柱全校廣播高音號角喇叭 (Broadcast Horn Speakers on Roof Corner)
     addBox(g, 0.10, 1.45, 0.10, whiteMetalMat, shX1 + 0.22, yRF + 1.55, zG + 0.26, false);
@@ -17415,15 +17445,11 @@ function buildNewBuilding() {
   //    (Matching `新棟正面立圖_南向.jpg` & `新棟南向正面_右手邊45度側面001.jpg`)
   // ==========================================================================
   {
-    const sCorD = zA - zB; // 2.55m South Corridor / Balcony depth (`①–⑧`)
-    const sCorCz = (zB + zA) / 2;
+    const sCorD = zSouthCor - zA; // 1.50m South Balcony Corridor depth (`②–⑧`, A 軸以南外挑)
+    const sCorCz = (zA + zSouthCor) / 2;
 
     // ========================================================================
     // --- 4.1 `①–②` 西側樓梯間與操場跑道側立面（ax(1)=-37.83 至 ax(2)=-33.31，寬 4.52m）---
-    // （依據 2024 現場最新實拍照片 Image 1 & Image 2 極致 1:1 還原）
-    // 特徵：1F 操場側白色二丁掛磁磚低矮擋土護欄牆、高架露台、外露清水混凝土斜向露天樓梯、
-    // 樓梯下幼兒園全彩兒童作品成果展覽板、跑道上著藍色運動服學生、2F 內縮走廊綠色遮陽捲簾、
-    // 3F 灰色水平飾帶排窗、女兒牆壓頂；轉角處高聳茂密大樹；南向 1F 門額與 2F/3F 水泥空心花磚牆
     // ========================================================================
     const wStX1 = ax(1), wStX2 = ax(2);
     const wStW = wStX2 - wStX1; // 4.52m
@@ -17432,16 +17458,16 @@ function buildNewBuilding() {
     const westCz = (zE + zA) / 2;
 
     // ------------------------------------------------------------------------
-    // (A) 1F 操場側高架露台平台與白色磁磚低矮擋土護欄牆（Image 1 實拍前景）
+    // (A) 1F 操場側高架基座（y = 0..y1F = 1.20m）與白色磁磚擋土護欄牆
     // ------------------------------------------------------------------------
-    const terraceH = 0.75;
-    const terraceD = zB - zE; // 8.235m
-    const terraceCz = (zE + zB) / 2;
-    // 高架露台結構樓板（磨石子/水泥地坪）
-    addBox(g, wStW, terraceH, terraceD, mats.concrete, wStCx, terraceH / 2, terraceCz);
+    const terraceH = y1F; // 1.20m，與北走廊 1F 地坪完全平齊
+    const stairShaftD = zA - zD; // 7.65m (zD..zA 樓梯間區)
+    const stairShaftCz = (zD + zA) / 2;
+    // 1F 樓梯間基座地坪（zD..zA；zE..zD 已由 2.1 節北走廊連續基座覆蓋）
+    addBox(g, wStW, terraceH, stairShaftD, mats.concrete, wStCx, terraceH / 2, stairShaftCz);
 
-    // 操場跑道側白色二丁掛磁磚矮護欄牆（位於 wStX1，兩名小學生站立其前，Image 1 實拍）
-    const lowWallH = 0.95;
+    // 操場跑道側白色二丁掛磁磚擋土護欄牆（y = 0..y1F + 0.95m，吻合跑道側實景高架白磚牆）
+    const lowWallH = y1F + 0.95;
     addBox(g, 0.28, lowWallH, westD, whiteTileMat, wStX1 + 0.14, lowWallH / 2, westCz);
     addBox(g, 0.34, 0.08, westD, darkCopingMat, wStX1 + 0.14, lowWallH + 0.04, westCz);
 
@@ -17459,7 +17485,6 @@ function buildNewBuilding() {
       { x: wStX1 - 0.42, z: 19.5, h: 1.30 }
     ];
     studentCoords.forEach(st => {
-      const cy = st.h;
       // 雙腳（球鞋 + 深藍運動短褲）
       for (const sx of [-0.08, 0.08]) {
         addBox(g, 0.09, 0.08, 0.16, shoeWhiteMat, st.x, 0.04, st.z + sx, false);
@@ -17479,129 +17504,118 @@ function buildNewBuilding() {
     });
 
     // ------------------------------------------------------------------------
-    // (C) 【西側半戶外露天結構樓梯】（Dog-Leg Exterior Concrete Staircase, Image 1）
-    // 依實景照片：斜向清水混凝土梯梁自 1F 露台向南（+z）直線上升至 2F 走廊，斜梁梯底板清晰可見
+    // (C) 【①–② 西側主樓梯間：1F→2F (4.40m) → 3F (3.60m) 雙跑折返樓梯】
     // ------------------------------------------------------------------------
-    const extStairW = 1.65;
-    const extStairCx = wStCx;
-    const extStairZ1 = 16.30;
-    const extStairZ2 = 21.80;
-    const extStairRun = extStairZ2 - extStairZ1; // 5.50m
-    const extStairRise = y2F - terraceH;         // 2.85m (自 0.75m 升至 3.60m)
-    const extStairLen = Math.hypot(extStairRun, extStairRise);
-    const extStairPitch = Math.atan2(extStairRise, extStairRun);
+    const wInX1 = wStX1 + 0.34, wInX2 = wStX2 - 0.38;
+    const wMidX = (wInX1 + wInX2) / 2;
+    const wFlightW = (wInX2 - wInX1 - 0.16) / 2;
+    const wEastFlightCx = wMidX + 0.08 + wFlightW / 2;
+    const wWestFlightCx = wMidX - 0.08 - wFlightW / 2;
+    const wRunN = zC + 0.50;        // 20.78m（梯廳南緣 / 梯段起步線）
+    const wMidLandZ = zA - 1.50;    // 25.203m（南側半層折返平台北緣）
+    const wShaftS = zA - 0.30;      // 26.403m（梯井南牆內緣）
+    const wRunLen = wMidLandZ - wRunN; // 4.423m
 
-    // 外露斜向清水混凝土梯梁底板 (Diagonal Soffit Beam)
-    const stairBeam = new THREE.Mesh(new THREE.BoxGeometry(extStairW, 0.28, extStairLen), exposedConcreteBeamMat);
-    stairBeam.position.set(extStairCx, terraceH + extStairRise / 2 - 0.14, (extStairZ1 + extStairZ2) / 2);
-    stairBeam.rotation.x = extStairPitch;
-    g.add(stairBeam);
+    const addWestDogLegFlight = (yBase, flH) => {
+      const halfRise = flH / 2;
+      const diagLen = Math.hypot(wRunLen, halfRise);
+      const pitch = Math.atan2(halfRise, wRunLen);
+      const nHalfSteps = Math.round(halfRise / 0.16);
+      const yMid = yBase + halfRise;
+      // 1) 東跑（由北 zRunN 向南 zMidLand 爬升至 yMid）
+      const eastSoffit = new THREE.Mesh(new THREE.BoxGeometry(wFlightW, 0.20, diagLen), exposedConcreteBeamMat);
+      eastSoffit.position.set(wEastFlightCx, (yBase + yMid) / 2 - 0.10, (wRunN + wMidLandZ) / 2);
+      eastSoffit.rotation.x = -pitch;
+      g.add(eastSoffit);
+      for (let st = 0; st < nHalfSteps; st++) {
+        const sh = halfRise / nHalfSteps, sd = wRunLen / nHalfSteps;
+        const sy = yBase + (st + 0.5) * sh;
+        const sz = wRunN + (st + 0.5) * sd;
+        addBox(g, wFlightW - 0.06, sh, sd + 0.01, terrazzoStepMat, wEastFlightCx, sy, sz, false);
+      }
+      // 2) 南側半層休息平台（zMidLand..wShaftS）
+      addBox(g, wInX2 - wInX1, 0.24, wShaftS - wMidLandZ, mats.slab, wMidX, yMid - 0.12, (wMidLandZ + wShaftS) / 2);
+      // 3) 西跑（由南 zMidLand 向北 zRunN 爬升至 yBase + flH）
+      const westSoffit = new THREE.Mesh(new THREE.BoxGeometry(wFlightW, 0.20, diagLen), exposedConcreteBeamMat);
+      westSoffit.position.set(wWestFlightCx, (yMid + yBase + flH) / 2 - 0.10, (wRunN + wMidLandZ) / 2);
+      westSoffit.rotation.x = pitch;
+      g.add(westSoffit);
+      for (let st = 0; st < nHalfSteps; st++) {
+        const sh = halfRise / nHalfSteps, sd = wRunLen / nHalfSteps;
+        const sy = yMid + (st + 0.5) * sh;
+        const sz = wMidLandZ - (st + 0.5) * sd;
+        addBox(g, wFlightW - 0.06, sh, sd + 0.01, terrazzoStepMat, wWestFlightCx, sy, sz, false);
+      }
+      // 4) 中央梯井扶手隔牆與不鏽鋼斜向扶手
+      addBox(g, 0.10, 0.90, wRunLen, whiteTileMat, wMidX, yMid + 0.15, (wRunN + wMidLandZ) / 2, false);
+      const rE = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, diagLen + 0.2), handrailMat);
+      rE.position.set(wMidX + 0.06, (yBase + yMid) / 2 + 0.85, (wRunN + wMidLandZ) / 2);
+      rE.rotation.x = -pitch;
+      g.add(rE);
+      const rW = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, diagLen + 0.2), handrailMat);
+      rW.position.set(wMidX - 0.06, (yMid + yBase + flH) / 2 + 0.85, (wRunN + wMidLandZ) / 2);
+      rW.rotation.x = pitch;
+      g.add(rW);
+    };
 
-    // 露天梯踏步（18 階磨石子防滑台階）
-    const nExtSteps = 18;
-    for (let st = 0; st < nExtSteps; st++) {
-      const sy = terraceH + (st + 1) * (extStairRise / nExtSteps);
-      const sz = extStairZ1 + (st + 0.5) * (extStairRun / nExtSteps);
-      addBox(g, extStairW - 0.10, extStairRise / nExtSteps, extStairRun / nExtSteps, mats.concrete, extStairCx, sy - (extStairRise / nExtSteps) / 2, sz, false);
-    }
-
-    // 樓梯外側白色磁磚護牆與不銹鋼安全扶手（沿斜率順勢上升）
-    const outerRailX = extStairCx - extStairW / 2 + 0.08;
-    const stairRailMesh = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.85, extStairLen + 0.4), whiteTileMat);
-    stairRailMesh.position.set(outerRailX, terraceH + extStairRise / 2 + 0.35, (extStairZ1 + extStairZ2) / 2);
-    stairRailMesh.rotation.x = extStairPitch;
-    g.add(stairRailMesh);
-    const stairHandrail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, extStairLen + 0.4), handrailMat);
-    stairHandrail.position.set(outerRailX, terraceH + extStairRise / 2 + 0.80, (extStairZ1 + extStairZ2) / 2);
-    stairHandrail.rotation.x = extStairPitch;
-    g.add(stairHandrail);
+    // 1F→2F (1.20→5.60, 4.40m) 與 2F→3F (5.60→9.20, 3.60m) 主雙跑折返樓梯
+    addWestDogLegFlight(y1F, FL_H[0]);
+    addWestDogLegFlight(y2F, FL_H[1]);
 
     // ------------------------------------------------------------------------
-    // (D) 樓梯下方 1F 室內牆體與【幼兒園兒童繪畫作品全彩展覽板】（Image 1 實拍）
+    // (D) ② 軸樓梯間東側實體隔牆（僅涵蓋 zD..zA，保持 zE..zD 北走廊於 1F～3F 完全貫通）
+    //     與 1F【幼兒園兒童繪畫作品全彩展覽板】（Image 1 實拍）
     // ------------------------------------------------------------------------
     const innerWallX = wStX2 - 0.20;
-    addBox(g, 0.36, yRF, westD, whiteTileMat, innerWallX, yRF / 2, westCz);
+    addBox(g, 0.36, yRF, stairShaftD, whiteTileMat, innerWallX, yRF / 2, stairShaftCz);
 
-    // 1F 兒童作品成果展覽板（長 3.4m × 高 1.6m）與深木色外框
+    // 1F 兒童作品成果展覽板（位於 zD 以南之樓梯東牆內側，不突入北走廊）
     const artWallMat = new THREE.MeshBasicMaterial({ map: makeKindergartenArtWallTexture() });
     const artFrameMat = new THREE.MeshStandardMaterial({ color: 0x4c3e32, roughness: 0.72 });
     const artRailMat  = new THREE.MeshStandardMaterial({ color: 0x8a5836, roughness: 0.55 });
     const artMetalMat = new THREE.MeshStandardMaterial({ color: 0x42464c, roughness: 0.4, metalness: 0.6 });
+    const artCz = zD + 1.95; // 21.00m（完整貼附於 zD..zA 牆面）
 
-    // 展覽板底襯板與深色邊框
-    addBox(g, 0.04, 1.75, 3.50, artFrameMat, innerWallX - 0.17, terraceH + 1.25, 18.80, false);
-    const artWallPlane = addMesh(g, new THREE.PlaneGeometry(3.40, 1.65), artWallMat, innerWallX - 0.195, terraceH + 1.25, 18.80, false);
+    addBox(g, 0.04, 1.75, 3.20, artFrameMat, innerWallX - 0.17, terraceH + 1.25, artCz, false);
+    const artWallPlane = addMesh(g, new THREE.PlaneGeometry(3.10, 1.65), artWallMat, innerWallX - 0.195, terraceH + 1.25, artCz, false);
     artWallPlane.rotation.y = -Math.PI / 2;
-    // 展覽板下方置物與作品展示長托木几 (Display Ledge)
-    addBox(g, 0.22, 0.08, 3.52, artFrameMat, innerWallX - 0.26, terraceH + 0.38, 18.80, false);
+    addBox(g, 0.22, 0.08, 3.22, artFrameMat, innerWallX - 0.26, terraceH + 0.38, artCz, false);
 
-    // 展板前方【學童防護木質不銹鋼雙層護欄】(Protective Safety Railing per Image 1 實拍)
-    // 防止跑道學童撞擊或觸摸作品展板，高約 0.85m
-    const railX = innerWallX - 0.58;
-    addBox(g, 0.06, 0.05, 3.50, artRailMat, railX, terraceH + 0.85, 18.80, false);  // 上扶手
-    addBox(g, 0.05, 0.04, 3.50, artMetalMat, railX, terraceH + 0.45, 18.80, false); // 中橫桿
+    // 展板前方學童防護護欄
+    const railX = innerWallX - 0.54;
+    addBox(g, 0.06, 0.05, 3.20, artRailMat, railX, terraceH + 0.85, artCz, false);
+    addBox(g, 0.05, 0.04, 3.20, artMetalMat, railX, terraceH + 0.45, artCz, false);
     for (let rp = 0; rp <= 6; rp++) {
-      const rpZ = 18.80 - 1.65 + rp * (3.30 / 6);
+      const rpZ = artCz - 1.50 + rp * (3.00 / 6);
       addMesh(g, new THREE.CylinderGeometry(0.02, 0.02, 0.85, 8), artMetalMat, railX, terraceH + 0.425, rpZ, false);
     }
 
-    // 1F 幼兒園鋁合金採光出入門 (含深色門框、橫向採光玻璃與踢腳板)
-    addBox(g, 0.08, 2.15, 0.98, whiteMetalMat, innerWallX - 0.19, terraceH + 1.075, 21.60);
-    const doorGlassMat = new THREE.MeshStandardMaterial({ color: 0x82a8be, roughness: 0.15, metalness: 0.3, transparent: true, opacity: 0.6 });
-    addBox(g, 0.02, 1.45, 0.78, doorGlassMat, innerWallX - 0.19, terraceH + 1.25, 21.60, false);
-    addBox(g, 0.04, 0.45, 0.82, whiteMetalMat, innerWallX - 0.19, terraceH + 0.25, 21.60, false); // 下部踢腳鋼板
-    addBox(g, 0.04, 0.14, 0.03, darkCopingMat, innerWallX - 0.24, terraceH + 1.05, 21.95, false); // 金屬把手
-
     // ------------------------------------------------------------------------
-    // (E) 2F 操場側內縮走廊、女兒牆與【綠色防焰遮光捲簾/百葉】（Image 1 實拍）
+    // (E) 2F 操場側梯廳樓板（保留 zRunN..zA 梯井挑空）、女兒牆與【綠色防焰遮光捲簾】
     // ------------------------------------------------------------------------
-    // 2F 樓板結構
-    addBox(g, wStW, 0.32, westD, mats.slab, wStCx, y2F + 0.16, westCz);
+    const lobbyD = wRunN - zD; // 1.727m（zD..zRunN 梯廳平台；zE..zD 已由 2.1 節北走廊覆蓋）
+    const lobbyCz = (zD + wRunN) / 2;
+    // 2F 梯廳結構樓板（不封蓋梯井）
+    addBox(g, wStW, 0.30, lobbyD, mats.slab, wStCx, y2F - 0.15, lobbyCz);
     // 2F 跑道側白色磁磚欄杆女兒牆
     addBox(g, 0.28, parapetH, westD, whiteTileMat, wStX1 + 0.14, y2F + parapetH / 2, westCz);
     addBox(g, 0.34, 0.08, westD, darkCopingMat, wStX1 + 0.14, y2F + parapetH + 0.04, westCz);
     // 2F 結構方柱
-    addBox(g, 0.44, FH - 0.32, 0.44, whiteTileMat, wStX1 + 0.22, y2F + FH / 2, zE + 0.22);
-    addBox(g, 0.44, FH - 0.32, 0.44, whiteTileMat, wStX1 + 0.22, y2F + FH / 2, zD);
-    addBox(g, 0.44, FH - 0.32, 0.44, whiteTileMat, wStX1 + 0.22, y2F + FH / 2, zA - 0.22);
+    addBox(g, 0.44, FL_H[1] - 0.32, 0.44, whiteTileMat, wStX1 + 0.22, y2F + FL_H[1] / 2, zE + 0.22);
+    addBox(g, 0.44, FL_H[1] - 0.32, 0.44, whiteTileMat, wStX1 + 0.22, y2F + FL_H[1] / 2, zD);
+    addBox(g, 0.44, FL_H[1] - 0.32, 0.44, whiteTileMat, wStX1 + 0.22, y2F + FL_H[1] / 2, zA - 0.22);
     // 2F 上方清水混凝土結構梁
-    addBox(g, 0.34, 0.52, westD, exposedConcreteBeamMat, wStX1 + 0.17, y2F + FH - 0.26, westCz);
+    addBox(g, 0.34, 0.52, westD, exposedConcreteBeamMat, wStX1 + 0.17, y2F + FL_H[1] - 0.26, westCz);
     // 2F 開口處懸掛之草綠色防焰遮陽捲簾（Image 1 實拍）
-    addBox(g, 0.05, 1.65, 3.80, greenBlindMat, wStX1 + 0.24, y2F + FH - 1.15, 18.20);
-
-    // 依 1F/3F 平面圖配置：新棟主樓梯間位於西側 ①–② 軸，內部折返樓梯自 2F 升至 3F
-    const wFlight2 = new THREE.Mesh(new THREE.BoxGeometry(extStairW, 0.26, extStairLen), exposedConcreteBeamMat);
-    wFlight2.position.set(extStairCx, y2F + FH / 2 - 0.13, (extStairZ1 + extStairZ2) / 2);
-    wFlight2.rotation.x = extStairPitch;
-    g.add(wFlight2);
-    for (let st = 0; st < nExtSteps; st++) {
-      const sy = y2F + (st + 1) * (FH / nExtSteps);
-      const sz = extStairZ1 + (st + 0.5) * (extStairRun / nExtSteps);
-      addBox(g, extStairW - 0.10, FH / nExtSteps, extStairRun / nExtSteps, mats.concrete, extStairCx, sy - (FH / nExtSteps) / 2, sz, false);
-    }
-    const stairRail2 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, extStairLen + 0.2), handrailMat);
-    stairRail2.position.set(outerRailX, y2F + FH / 2 + 0.80, (extStairZ1 + extStairZ2) / 2);
-    stairRail2.rotation.x = extStairPitch;
-    g.add(stairRail2);
+    addBox(g, 0.05, 1.65, 3.80, greenBlindMat, wStX1 + 0.24, y2F + FL_H[1] - 1.15, 18.20);
 
     // ------------------------------------------------------------------------
-    // (F) 3F 操場側橫長條排窗、灰色水平飾帶與屋頂女兒牆（Image 1 實拍）
+    // (F) 3F 梯廳樓板（保留梯井挑空）、操場側橫長條排窗與屋頂女兒牆
     // ------------------------------------------------------------------------
-    // 3F 樓板結構
-    addBox(g, wStW, 0.32, westD, mats.slab, wStCx, y3F + 0.16, westCz);
-    // 依 3F 平面圖：3F 至屋頂層內部折返樓梯（新棟主樓梯間 ①–②）
-    const wFlight3 = new THREE.Mesh(new THREE.BoxGeometry(extStairW, 0.26, extStairLen), exposedConcreteBeamMat);
-    wFlight3.position.set(extStairCx, y3F + FH / 2 - 0.13, (extStairZ1 + extStairZ2) / 2);
-    wFlight3.rotation.x = extStairPitch;
-    g.add(wFlight3);
-    for (let st = 0; st < nExtSteps; st++) {
-      const sy = y3F + (st + 1) * (FH / nExtSteps);
-      const sz = extStairZ1 + (st + 0.5) * (extStairRun / nExtSteps);
-      addBox(g, extStairW - 0.10, FH / nExtSteps, extStairRun / nExtSteps, mats.concrete, extStairCx, sy - (FH / nExtSteps) / 2, sz, false);
-    }
+    addBox(g, wStW, 0.30, lobbyD, mats.slab, wStCx, y3F - 0.15, lobbyCz);
     // 3F 實體白磁磚牆與橫向帶狀鋁合金採光排窗
     addBox(g, 0.28, 0.95, westD, whiteTileMat, wStX1 + 0.14, y3F + 0.475, westCz);
-    addBox(g, 0.28, 0.85, westD, whiteTileMat, wStX1 + 0.14, y3F + FH - 0.425, westCz);
+    addBox(g, 0.28, 0.85, westD, whiteTileMat, wStX1 + 0.14, y3F + FL_H[2] - 0.425, westCz);
     // 灰色水平結構飾帶（Horizontal Gray Spandrel Band, Image 1）
     addBox(g, 0.32, 0.44, westD, new THREE.MeshStandardMaterial({ color: 0x565c64, roughness: 0.65 }), wStX1 + 0.14, y3F + 0.95 + 0.22, westCz);
     // 3F 鋁合金橫拉排窗
@@ -17611,7 +17625,7 @@ function buildNewBuilding() {
       winP.rotation.y = -Math.PI / 2;
     }
     // 屋頂層結構樓板、女兒牆與防水壓頂（封閉西側樓梯間頂部）
-    addBox(g, wStW, 0.32, westD, mats.roof, wStCx, yRF + 0.16, westCz);
+    addBox(g, wStW, 0.32, westD, mats.roof, wStCx, yRF - 0.16, westCz);
     addBox(g, 0.28, parapetH, westD, whiteTileMat, wStX1 + 0.14, yRF + parapetH / 2, westCz);
     addBox(g, 0.34, 0.08, westD, darkCopingMat, wStX1 + 0.14, yRF + parapetH + 0.04, westCz);
     // 南向女兒牆封邊
@@ -17675,80 +17689,76 @@ function buildNewBuilding() {
     });
 
     // ------------------------------------------------------------------------
-    // (H) 南向臨街 1F 門樓與 2F/3F 水泥空心花磚牆（維持南向設計對齊）
+    // (H) 南向臨街 1F 門樓與 2F/3F 水泥空心花磚牆（位於 ①–② 軸 zA 面，對齊 FL_Y / FL_H）
     // ------------------------------------------------------------------------
-    addBox(g, 0.36, yRF + 0.85, sCorD, whiteTileMat, wStX2 - 0.18, (yRF + 0.85) / 2, sCorCz);
-
     // 1F 南向門樓與深褐橢圓園名牌（`新棟正面立圖_南向.jpg`）
-    addBox(g, wStW, 1.05, 0.36, whiteTileMat, wStCx, 3.25, zA - 0.18);
+    addBox(g, wStW, 1.05, 0.36, whiteTileMat, wStCx, y2F - 0.52, zA - 0.18);
     const sOvalTex = makeKindergartenBlackSignTexture();
-    addMesh(g, new THREE.PlaneGeometry(2.60, 0.68), new THREE.MeshBasicMaterial({ map: sOvalTex, transparent: true }), wStCx, 3.02, zA + 0.02, false);
+    addMesh(g, new THREE.PlaneGeometry(2.60, 0.68), new THREE.MeshBasicMaterial({ map: sOvalTex, transparent: true }), wStCx, y2F - 0.72, zA + 0.02, false);
 
     // 2F & 3F 空心花磚遮陽隔柵牆（`水泥空心花磚牆`）
     const breezeTex = makeBreezeBlockGrilleTexture();
     const breezeMat = new THREE.MeshStandardMaterial({ map: breezeTex, roughness: 0.78 });
     for (let f = 1; f <= 2; f++) {
-      const fy = f * FH;
-      addBox(g, wStW - 0.52, FH - 0.48, 0.22, breezeMat, wStCx, fy + FH / 2, zA - 0.14);
-      addBox(g, wStW, 0.36, 0.36, whiteTileMat, wStCx, fy + FH - 0.18, zA - 0.18);
+      const fy = FL_Y[f], fh = FL_H[f];
+      addBox(g, wStW - 0.52, fh - 0.48, 0.22, breezeMat, wStCx, fy + fh / 2, zA - 0.14);
+      addBox(g, wStW, 0.36, 0.36, whiteTileMat, wStCx, fy + fh - 0.18, zA - 0.18);
     }
     // 南向屋頂女兒牆
     addBox(g, wStW, 0.85, 0.32, whiteTileMat, wStCx, yRF + 0.42, zA - 0.16);
 
-    // --- 4.2 `②–⑧` South Balcony Corridor (`ax(2)=-33.31` to `ax(8)=-15.31`, width 18.00m, `zB` to `zA`) ---
+    // --- 4.2 `②–⑧` South Balcony Corridor (`ax(2)=-33.31` to `ax(8)=-15.31`, width 18.00m, `zA..zSouthCor = 1.50m`) ---
     const sCorX1 = ax(2), sCorX2 = ax(8);
     const sCorW = sCorX2 - sCorX1; // 18.00m
     const sCorCx = (sCorX1 + sCorX2) / 2;
 
+    // 1F 南走廊下方基座（y = 0..y1F = 1.20m）
+    addBox(g, sCorW, y1F, sCorD, mats.concrete, sCorCx, y1F / 2, sCorCz);
     for (let f = 0; f < 3; f++) {
-      const fy = f * FH;
-      // Floor slab
-      addBox(g, sCorW, 0.30, sCorD, mats.slab, sCorCx, fy + 0.15, sCorCz);
-      // White-tiled corridor parapet at `zA` (2F & 3F full parapet, 1F low curb + columns opening to playground)
+      const fy = FL_Y[f], fh = FL_H[f];
+      // Floor slab (zA..zSouthCor)
+      addBox(g, sCorW, 0.30, sCorD, mats.slab, sCorCx, fy - 0.15, sCorCz);
+      // White-tiled corridor parapet at `zSouthCor` (2F & 3F full parapet, 1F low curb)
       if (f > 0) {
-        addBox(g, sCorW, parapetH, 0.26, whiteTileMat, sCorCx, fy + parapetH / 2, zA - 0.13);
-        addBox(g, sCorW + 0.06, 0.07, 0.32, darkCopingMat, sCorCx, fy + parapetH + 0.035, zA - 0.13);
+        addBox(g, sCorW, parapetH, 0.26, whiteTileMat, sCorCx, fy + parapetH / 2, zSouthCor - 0.13);
+        addBox(g, sCorW + 0.06, 0.07, 0.32, darkCopingMat, sCorCx, fy + parapetH + 0.035, zSouthCor - 0.13);
       } else {
-        addBox(g, sCorW, 0.24, 0.30, mats.concrete, sCorCx, 0.12, zA - 0.15);
+        addBox(g, sCorW, 0.24, 0.30, mats.concrete, sCorCx, fy + 0.12, zSouthCor - 0.15);
       }
-      // Upper spandrel beam at `zA`
-      addBox(g, sCorW, 0.42, 0.30, whiteTileMat, sCorCx, fy + FH - 0.21, zA - 0.15);
+      // Upper spandrel beam at `zSouthCor`
+      addBox(g, sCorW, 0.42, 0.30, whiteTileMat, sCorCx, fy + fh - 0.21, zSouthCor - 0.15);
     }
 
-    // Structural piers along `zA` (`②, ③, ④, ⑥, ⑦, ⑧`)
+    // Structural piers along `zSouthCor` (`②, ③, ④, ⑥, ⑦, ⑧`)
     [2, 3, 4, 6, 7, 8].forEach(idx => {
-      addBox(g, 0.42, yRF, 0.42, whiteTileMat, ax(idx), yRF / 2, zA - 0.21);
+      addBox(g, 0.42, yRF, 0.42, whiteTileMat, ax(idx), yRF / 2, zSouthCor - 0.21);
     });
 
-    // TWO Protruding Terracotta Brick Balcony Boxes on 2F & 3F of South Facade
-    // 依據建築平面圖與街景實拍：第 1 座位於 ③–④ 跨距 (教室301中央陽台)，第 2 座位於 ⑥–⑧ 跨距 (教室302南向陽台)
+    // TWO Protruding Terracotta Brick Balcony Boxes on 2F & 3F of South Facade (外凸於 zSouthCor 南緣)
     const sBox1Cx = (ax(3) + ax(4)) / 2;
     const sBox1W  = (ax(4) - ax(3)) - 0.36;
     const sBox2Cx = (ax(6) + ax(8)) / 2;
     const sBox2W  = (ax(8) - ax(6)) - 0.48;
     for (const fy of [y2F, y3F]) {
-      addTerracottaBalconyBox(sBox1Cx, fy + parapetH / 2 + 0.08, zA + 0.16, sBox1W, parapetH + 0.16, 0.44, 1);
-      addTerracottaBalconyBox(sBox2Cx, fy + parapetH / 2 + 0.08, zA + 0.16, sBox2W, parapetH + 0.16, 0.44, 1);
+      addTerracottaBalconyBox(sBox1Cx, fy + parapetH / 2 + 0.08, zSouthCor + 0.16, sBox1W, parapetH + 0.16, 0.44, 1);
+      addTerracottaBalconyBox(sBox2Cx, fy + parapetH / 2 + 0.08, zSouthCor + 0.16, sBox2W, parapetH + 0.16, 0.44, 1);
     }
 
-    // 2F Bright Green Roll-Down Sunshade Blinds (`鮮綠色防焰遮光捲簾` 依實景照片 001.jpg 與建興南路街景逐開間懸掛)
+    // 2F Bright Green Roll-Down Sunshade Blinds (`鮮綠色防焰遮光捲簾`)
     const blindBays = [[ax(2), ax(3)], [ax(3), ax(4)], [ax(5), ax(7)], [ax(7), ax(8)]];
     blindBays.forEach(([bx1, bx2], idx) => {
       const bw = (bx2 - bx1) - 0.46;
       const bcx = (bx1 + bx2) / 2;
       const bh = (idx === 1 || idx === 3) ? 1.55 : 1.85;
-      addMesh(g, new THREE.PlaneGeometry(bw, bh), greenBlindMat, bcx, y2F + FH - 0.42 - bh / 2, zA - 0.05, false);
+      addMesh(g, new THREE.PlaneGeometry(bw, bh), greenBlindMat, bcx, y2F + FL_H[1] - 0.42 - bh / 2, zSouthCor - 0.05, false);
     });
 
     // White PVC Vertical Downspout Pipes on South Facade
     [ax(3), ax(5), ax(7), ax(8)].forEach(px => {
-      addMesh(g, new THREE.CylinderGeometry(0.05, 0.05, yRF, 10), pvcPipeMat, px + 0.22, yRF / 2, zA + 0.03, false);
+      addMesh(g, new THREE.CylinderGeometry(0.05, 0.05, yRF, 10), pvcPipeMat, px + 0.22, yRF / 2, zSouthCor + 0.03, false);
     });
 
     // --- 4.3 `⑧–⑩` Recessed Restroom & Kitchen Wing (`ax(8)=-15.31` to `ax(10)=-6.72`, South wall at `zB=24.153m`) ---
-    // Matches `新棟南向正面_右手邊45度側面001.jpg`:
-    // - Left half (`⑧–⑨`, width 4.575m): Cream-white wall with 3-story Geometric Abstract Mural (1F terracotta spiral, 2F diagonal staff, 3F yellow sun)
-    // - Right half (`⑨–⑩`, width 4.015m): 1F/2F/3F Horizontal Rectangular Louvered Restroom Windows with protruding white box frames on BOTH South face (`zB`) and East face (`ax(10)`)!
     const muralX1 = ax(8), muralX2 = ax(9);
     const muralW = muralX2 - muralX1; // 4.575m
     const muralCx = (muralX1 + muralX2) / 2;
@@ -17761,7 +17771,7 @@ function buildNewBuilding() {
     const wcFrameMat = new THREE.MeshStandardMaterial({ color: 0xf7f7f4, roughness: 0.45 });
     const wcGlassMat = new THREE.MeshStandardMaterial({ color: 0x24343d, roughness: 0.25, metalness: 0.4 });
     for (let f = 0; f < 3; f++) {
-      const wy = f * FH + 2.15;
+      const wy = FL_Y[f] + 2.15;
       // South-facing protruding box window on `⑨–⑩` (`zB`)
       addBox(g, 2.35, 1.08, 0.34, wcFrameMat, wcCx, wy, zB + 0.22);
       addBox(g, 2.15, 0.88, 0.38, wcGlassMat, wcCx, wy, zB + 0.23);
@@ -17775,11 +17785,11 @@ function buildNewBuilding() {
     addBox(g, ax(10) - ax(8), 0.82, 0.30, creamWallMat, (ax(8) + ax(10)) / 2, yRF + 0.41, zB - 0.15);
     addBox(g, ax(10) - ax(8) + 0.06, 0.08, 0.36, darkCopingMat, (ax(8) + ax(10)) / 2, yRF + 0.85, zB - 0.15);
 
-    // --- 4.4 Pitched Terracotta-Red Roof (`紅瓦斜屋頂`, over `②–⑩` main block) ---
+    // --- 4.4 Pitched Roof (`斜屋頂`, over `②–⑩` main block, covering zD..zSouthCor) ---
     const roofW = ax(10) - ax(2);
     const roofCx = (ax(2) + ax(10)) / 2;
-    const roofD = zA - zD;
-    const roofCz = (zD + zA) / 2;
+    const roofD = zSouthCor - zD;
+    const roofCz = (zD + zSouthCor) / 2;
     const ridgeH = 2.45;
     // South & North sloped roof planes
     for (const side of [-1, 1]) {
@@ -17793,7 +17803,7 @@ function buildNewBuilding() {
     }
     // Roof ridge beam & gable end triangles
     addBox(g, roofW + 0.5, 0.28, 0.36, roofTileRedMat, roofCx, yRF + ridgeH + 0.22, roofCz);
-    // 西側屋頂山牆封板 (ax(2) 封閉紅瓦斜屋頂內部，免除中空透視)
+    // 西側屋頂山牆封板 (ax(2) 封閉斜屋頂內部，免除中空透視)
     addBox(g, 0.32, ridgeH * 0.95, roofD * 0.95, creamWallMat, ax(2), yRF + ridgeH / 2, roofCz);
 
     // --- 4.5 `⑩–⑪` 銜接走廊通道南口凹槽與環境設施 (`20261106_142631.jpg`, `142616.jpg`, `142638.jpg`, `新棟南向_右手邊45度側面001.jpg`) ---
@@ -17805,12 +17815,6 @@ function buildNewBuilding() {
 
     // ----------------------------------------------------------------------
     // 4.6 銜接走廊通道南口與「欄杆小門」極致對位 (`20261106_142631.jpg` & `142638.jpg` & `142616.jpg`)
-    //   由左至右：
-    //   (1) 西側牆面 (`ax(10)` zC~zB)：全高白色二丁掛磁磚外牆 + 1F 灰白色金屬配電箱、粉黃宣導海報與低矮花台綠植
-    //   (2) 東側牆柱 (`ax(11)` zG~zC)：白色二丁掛磁磚結構方柱 + 淺米白走廊側牆與各層清水混凝土梁帶
-    //   (3) 通道南口「欄杆小門」(`gateZ = 22.58m`)：左側白門柱(附不鏽鋼對講機門鈴盒) + 白色垂直欄杆門扇(附藍框公告牌) + 右側白色寬方柱(正面貼「禁止吸菸」紅圈標誌與「無菸校園」標章)
-    //   (4) 通道口東側柱前：白色彎頭鵝頸路燈 (`142616.jpg`)
-    //   (5) 新棟 `⑨–⑩` 轉角人行道：「注意」凸面反射鏡桿與三角錐 (`001.jpg`)
     // ----------------------------------------------------------------------
     const gate10W = pocketX2 - pocketX1; // 通道口寬 2.50m
     const gateZ = 22.58;                 // 與南棟前彩虹欄杆線對齊，欄杆小門位於通道南口
@@ -17840,8 +17844,8 @@ function buildNewBuilding() {
 
     // (2) 東側牆面 (`ax(11)` zG 至 zC=20.28)：淺米白走廊內牆 + 清水混凝土樓層橫梁帶 + 白色二丁掛磁磚端柱 (`142631.jpg` & `142638.jpg`)
     addBox(g, 0.16, yRF, zC - zG, creamWallMat, pocketX2 - 0.08, yRF / 2, (zG + zC) / 2);
-    for (let f = 1; f <= 3; f++) {
-      addBox(g, 0.20, 0.48, zC - zG, exposedConcreteBeamMat, pocketX2 - 0.10, f * FH - 0.24, (zG + zC) / 2, false);
+    for (let f = 0; f < 3; f++) {
+      addBox(g, 0.20, 0.48, zC - zG, exposedConcreteBeamMat, pocketX2 - 0.10, FL_Y[f] + FL_H[f] - 0.24, (zG + zC) / 2, false);
     }
 
     // (3) 白色垂直欄杆小門 (`欄杆小門`, `20261106_142631.jpg` & `001.jpg`)
@@ -18054,10 +18058,10 @@ function buildNewBuilding() {
       addBox(g, eastSegW, 0.08, segD, turfGreenMat, scx, 0.04, segCz);
     }
 
-    // 幼兒園遮雨棚下深藍色安全地墊 (位於遮雨棚鋼柱腳與遊具下方，完全在圍牆內)
+    // 幼兒園遮雨棚下深藍色安全地墊 (位於南走廊 zSouthCor 以南、完全在圍牆內)
     const padX1 = ax(5) + 0.4, padX2 = ax(8) + 0.3; // -23.38m ~ -15.01m
     const padW = padX2 - padX1;
-    const padZ1 = zA + 0.3, padZ2 = 29.95; // 遠在圍牆 z=31.03m 之內
+    const padZ1 = zSouthCor + 0.25, padZ2 = 30.25; // 仍在圍牆 z=30.98m 之內
     const padD = padZ2 - padZ1;
     addBox(g, padW, 0.10, padD, matBluePad, (padX1 + padX2) / 2, 0.05, (padZ1 + padZ2) / 2);
     // --- 5.2 West Pastel-Yellow Wall with Green Glass Bulletin Board (`ax(1)=-37.83` to `gateX1=-24.20`) ---
@@ -18223,8 +18227,8 @@ function buildNewBuilding() {
     const canX1 = ax(5) + 0.6, canX2 = ax(8) + 0.1; // -23.18m ~ -15.21m, 寬度 ~7.97m
     const canW = canX2 - canX1;
     const canCx = (canX1 + canX2) / 2;
-    const canZ1 = zA + 0.55, canZ2 = 29.80; // canZ2 < 圍牆 (X=-15.21時圍牆Z=30.93m，X=-23.18時圍牆Z=34.80m)
-    const canD = canZ2 - canZ1; // 2.55m
+    const canZ1 = zSouthCor + 0.35, canZ2 = 30.20; // 位於南走廊 zSouthCor 以南且嚴格在圍牆（30.93m）之內
+    const canD = canZ2 - canZ1; // 1.65m
     const canCz = (canZ1 + canZ2) / 2;
     const canH = 3.55;
 
@@ -18245,72 +18249,103 @@ function buildNewBuilding() {
   }
 
   // ==========================================================================
-  // 12. 3D 行走碰撞、樓板、北梯、西棟連通梯與空間標籤登錄 (WalkWorld — 新棟)
+  // 12. 3D 行走碰撞、樓板、西側主梯、西棟連通梯與空間標籤登錄 (WalkWorld — 新棟)
   // ==========================================================================
   {
     const xf = NEW_LOCAL_XF;
-    const zStair0 = zF - 6 * 0.34, entCx = -19.58;
+    const zStair0 = zF - 8 * 0.30, entCx = -19.58;
 
-    // 1F～3F 北走廊、南陽台走廊、西側交接穿廊與 9 間幼兒園教室
+    // 1F～3F 北走廊、南陽台走廊（zA..zSouthCor）、西側交接穿廊與每層 2 間幼兒園教室（zD..zA）
     for (let fl = 0; fl < 3; fl++) {
-      const fy = fl * FH;
+      const fy = FL_Y[fl], fh = FL_H[fl];
       const flLabel = `${fl + 1}F`;
-      // 北走廊 (④–⑩, zE..zD) 與西交接段 (①–④, zE..zD)
-      walkWorld.addFloor(ax(1), ax(10), zE - 0.1, zD + 0.1, fl === 0 ? 0.15 : fy, xf, { label: `新棟（幼兒園）· ${flLabel} 北走廊` });
-      walkWorld.addFloor(ax(1), ax(8), zB - 0.1, zA + 0.1, fl === 0 ? 0.15 : fy, xf, { label: `新棟（幼兒園）· ${flLabel} 南走廊` });
-      walkWorld.addZone(ax(1), ax(10), fy, fy + FH - 0.2, zE, zD, xf, `新棟（幼兒園）· ${flLabel} 北走廊`, 12);
-      walkWorld.addZone(ax(1), ax(8), fy, fy + FH - 0.2, zB, zA, xf, `新棟（幼兒園）· ${flLabel} 南走廊`, 12);
+      // 北走廊 (①–⑩, zE..zD) 完整貫通
+      walkWorld.addFloor(ax(1), ax(10), zE - 0.1, zD + 0.1, fy, xf, { label: `新棟（幼兒園）· ${flLabel} 北走廊` });
+      // 南走廊 (②–⑧, zA..zSouthCor；①–② 為西側主樓梯間)
+      walkWorld.addFloor(ax(2), ax(8), zA - 0.1, zSouthCor + 0.1, fy, xf, { label: `新棟（幼兒園）· ${flLabel} 南走廊` });
+      walkWorld.addZone(ax(1), ax(10), fy, fy + fh - 0.2, zE, zD, xf, `新棟（幼兒園）· ${flLabel} 北走廊`, 12);
+      walkWorld.addZone(ax(2), ax(8), fy, fy + fh - 0.2, zA, zSouthCor, xf, `新棟（幼兒園）· ${flLabel} 南走廊`, 12);
 
-      // 南走廊外緣護欄 (zA)
-      walkWorld.addSolid(ax(1), ax(8), fy, fy + 1.25, zA - 0.18, zA + 0.18, xf, 'new-s-rail');
-      // 北走廊外緣護欄 (2F/3F：西交接段 ①–④ 與 ⑥–⑩；留出 ④–⑥ 樓梯口)
+      // 南走廊外緣護欄 (zSouthCor, ②–⑧)
+      walkWorld.addSolid(ax(2), ax(8), fy, fy + 1.25, zSouthCor - 0.18, zSouthCor + 0.18, xf, 'new-s-rail');
+      // 北走廊外緣護欄 (2F/3F：西交接段 ①–④ 與 ⑦–⑩；留出 ④–⑦ 西棟連通梯口)
       if (fl > 0) {
         walkWorld.addSolid(ax(1), ax(4), fy, fy + 1.25, zE - 0.16, zE + 0.16, xf, 'new-n-rail-w');
-        walkWorld.addSolid(ax(6), ax(10), fy, fy + 1.25, zE - 0.16, zE + 0.16, xf, 'new-n-rail-e');
+        walkWorld.addSolid(ax(7), ax(10), fy, fy + 1.25, zE - 0.16, zE + 0.16, xf, 'new-n-rail-e');
       }
-      // 西端外牆 (ax(1))
-      walkWorld.addSolid(ax(1) - 0.16, ax(1) + 0.16, fy, fy + FH, zD, zA, xf, 'new-w-end-wall');
+      // 西端外牆 (ax(1), zD..zA 樓梯間外牆)
+      walkWorld.addSolid(ax(1) - 0.16, ax(1) + 0.16, fy, fy + fh, zD, zA, xf, 'new-w-end-wall');
+      // 樓梯間南牆 (①–②, zA)
+      if (fl > 0) {
+        walkWorld.addSolid(ax(1), ax(2), fy, fy + fh, zA - 0.18, zA + 0.18, xf, 'new-w-stair-s-wall');
+      }
 
-      // 3 間教室：樓板、隔間牆、南窗牆、北門洞牆
+      // 每層 2 間教室（②–④、④–⑧，進深 zD..zA = 7.65m）：樓板、隔間牆、南北雙門洞牆
       for (const [a1, a2, n1, n2, n3] of newRoomDefs) {
         const x1 = ax(a1), x2 = ax(a2);
-        const doorX = x1 + 1.05;
+        const d1 = x1 + 1.05, d2 = x2 - 1.05;
+        const doors = [
+          { pos: d1, width: 1.06, height: 2.16 },
+          { pos: d2, width: 1.06, height: 2.16 }
+        ];
         const rName = fl === 0 ? n1 : (fl === 1 ? n2 : n3);
-        walkWorld.addFloor(x1, x2, zD, zB, fl === 0 ? 0.15 : fy, xf, { label: `新棟（幼兒園）· ${rName}` });
-        walkWorld.addZone(x1 + 0.15, x2 - 0.15, fy, fy + FH - 0.2, zD + 0.15, zB - 0.15, xf, `新棟（幼兒園）· ${rName}`, 22);
-        walkWorld.addSolid(x1 - 0.14, x1 + 0.14, fy, fy + FH, zD, zB, xf, 'new-part-wall');
-        walkWorld.addSolid(x2 - 0.14, x2 + 0.14, fy, fy + FH, zD, zB, xf, 'new-part-wall');
-        walkWorld.addSolid(x1, x2, fy, fy + FH, zB - 0.16, zB + 0.12, xf, 'new-room-s-wall');
-        walkWorld.addWallWithDoors('x', zD + 0.06, x1, x2, fy, fy + FH, 0.24, [{ pos: doorX, width: 1.06, height: 2.16 }], xf, 'new-room-n-wall');
+        walkWorld.addFloor(x1, x2, zD, zA, fy, xf, { label: `新棟（幼兒園）· ${rName}` });
+        walkWorld.addZone(x1 + 0.15, x2 - 0.15, fy, fy + fh - 0.2, zD + 0.15, zA - 0.15, xf, `新棟（幼兒園）· ${rName}`, 22);
+        walkWorld.addSolid(x1 - 0.14, x1 + 0.14, fy, fy + fh, zD, zA, xf, 'new-part-wall');
+        walkWorld.addSolid(x2 - 0.14, x2 + 0.14, fy, fy + fh, zD, zA, xf, 'new-part-wall');
+        walkWorld.addWallWithDoors('x', zD + 0.06, x1, x2, fy, fy + fh, 0.24, doors, xf, 'new-room-n-wall');
+        walkWorld.addWallWithDoors('x', zA - 0.06, x1, x2, fy, fy + fh, 0.24, doors, xf, 'new-room-s-wall');
       }
     }
 
-    // 1F 北側主入口 6 階迎賓階梯 + 平台 + 西棟↔新棟 1F 連通樓梯
-    walkWorld.addRamp(entCx - 1.35, entCx + 1.35, zStair0, zF, 'z', 0.0, 0.72, xf, { label: '新棟（幼兒園）· 北側入口階梯' });
-    walkWorld.addFloor(-24.31, entCx + 1.35, zStair0, 13.65, 0.72, xf, { label: '新棟（幼兒園）· 1F 入口平台' });
+    // 1F 北側主入口 8 階迎賓階梯 (0.0 → +1.20m) + 平台 + 西棟↔新棟 1F/2F/3F 連通樓梯 (④–⑥, zF..zE)
+    walkWorld.addRamp(entCx - 1.35, entCx + 1.35, zStair0, zF, 'z', 0.0, y1F, xf, { label: '新棟（幼兒園）· 北側入口階梯' });
+    walkWorld.addFloor(-24.31, entCx + 1.35, zStair0, 13.65, y1F, xf, { label: '新棟（幼兒園）· 1F 入口平台' });
     walkWorld.addFloor(-27.04, -24.25, 13.60, zE + 0.1, 0.40, xf, { label: '西棟↔新棟 1F 交接平台' });
-    walkWorld.addRamp(-24.31, -21.51, 13.60, zE + 0.1, 'x', 0.40, 1.20, xf, { label: '西棟↔新棟 1F 連通階梯' });
-    walkWorld.addFloor(-21.55, -6.70, 13.60, zE + 0.1, 1.20, xf, { label: '新棟（幼兒園）· 1F 北走廊台階' });
-
-    // 北側主樓梯間 (④–⑥, x = ax(4)..ax(6), z = zF..zE)：1F→2F→3F 雙跑折返樓梯
-    const stX1 = ax(4), stX2 = ax(6), stMidX = (stX1 + stX2) / 2;
-    const stLandZ = zF + 1.05;
-    for (let fl = 0; fl < 2; fl++) {
-      const yB = fl === 0 ? 0.72 : fl * FH;
-      const yT = (fl + 1) * FH;
-      const yM = (yB + yT) / 2;
-      // 東半跑：南(zE)→北(stLandZ) 上升
-      walkWorld.addRamp(stMidX + 0.05, stX2 - 0.12, stLandZ, zE + 0.1, 'z', yM, yB, xf, { label: `新棟（幼兒園）· 北主樓梯 ${fl + 1}F→${fl + 2}F` });
-      // 北側半層平台
-      walkWorld.addFloor(stX1 + 0.1, stX2 - 0.1, zF - 0.05, stLandZ + 0.1, yM, xf, { label: `新棟（幼兒園）· 北主樓梯 ${fl + 1}.5F 平台` });
-      // 西半跑：北(stLandZ)→南(zE) 上升
-      walkWorld.addRamp(stX1 + 0.12, stMidX - 0.05, stLandZ, zE + 0.1, 'z', yM, yT, xf, { label: `新棟（幼兒園）· 北主樓梯 ${fl + 1}F→${fl + 2}F` });
-      walkWorld.addSolid(stMidX - 0.06, stMidX + 0.06, yB, yT, stLandZ + 0.1, zE - 0.15, xf, 'new-stair-mid');
+    walkWorld.addRamp(-24.31, -21.51, 13.60, zE + 0.1, 'x', 0.40, y1F, xf, { label: '西棟↔新棟 1F 連通階梯' });
+    walkWorld.addFloor(-21.55, -6.70, 13.60, zE + 0.1, y1F, xf, { label: '新棟（幼兒園）· 1F 北走廊台階' });
+    for (const [flNum, yW, yN] of [[2, 3.95, y2F], [3, 7.70, y3F]]) {
+      walkWorld.addFloor(-27.04, -24.25, 13.60, zE + 0.1, yW, xf, { label: `西棟↔新棟 ${flNum}F 交接平台` });
+      walkWorld.addRamp(-24.31, -21.51, 13.60, zE + 0.1, 'x', yW, yN, xf, { label: `西棟↔新棟 ${flNum}F 連通階梯` });
+      walkWorld.addFloor(-21.55, ax(6), 13.60, zE + 0.1, yN, xf, { label: `新棟（幼兒園）· ${flNum}F 西棟連通頂平台` });
     }
-    walkWorld.addSolid(stX1, stX2, 1.2, yRF, zF - 0.14, zF + 0.14, xf, 'new-stair-n-wall');
+    walkWorld.addSolid(ax(4), ax(7), y1F, yRF, zF - 0.14, zF + 0.14, xf, 'new-stair-n-wall');
 
-    // 共用走廊 (⑩–⑪, 連接新棟與南棟)
-    walkWorld.addFloor(ax(10), ax(11), zG, zB, 0.0, xf, { label: '新棟↔南棟 共用走廊' });
+    // 西側主樓梯間 (①–②, x = ax(1)..ax(2), z = zD..zA)：1F→2F (4.40m) → 3F (3.60m) 雙跑折返主樓梯
+    {
+      const wInX1 = ax(1) + 0.34, wInX2 = ax(2) - 0.38, wMidX = (wInX1 + wInX2) / 2;
+      const wRunN = zC + 0.50, wMidLandZ = zA - 1.50, wShaftS = zA - 0.30;
+      for (let fl = 0; fl < 3; fl++) {
+        walkWorld.addFloor(ax(1) + 0.2, ax(2) - 0.2, zD - 0.1, wRunN + 0.1, FL_Y[fl], xf, { label: `新棟（幼兒園）· ${fl + 1}F 西側樓梯廳` });
+      }
+      for (let fl = 0; fl < 2; fl++) {
+        const yB = FL_Y[fl];
+        const yT = FL_Y[fl + 1];
+        const yM = (yB + yT) / 2;
+        // 東跑：由北(wRunN)向南(wMidLandZ) 上升
+        walkWorld.addRamp(wMidX + 0.08, wInX2, wRunN - 0.05, wMidLandZ + 0.05, 'z', yB, yM, xf, { label: `新棟（幼兒園）· 西主樓梯 ${fl + 1}F→${fl + 2}F` });
+        // 南側半層折返平台
+        walkWorld.addFloor(wInX1, wInX2, wMidLandZ - 0.05, wShaftS + 0.05, yM, xf, { label: `新棟（幼兒園）· 西主樓梯 ${fl + 1}.5F 平台` });
+        // 西跑：由南(wMidLandZ)向北(wRunN) 上升
+        walkWorld.addRamp(wInX1, wMidX - 0.08, wRunN - 0.05, wMidLandZ + 0.05, 'z', yT, yM, xf, { label: `新棟（幼兒園）· 西主樓梯 ${fl + 1}F→${fl + 2}F` });
+        walkWorld.addSolid(wMidX - 0.06, wMidX + 0.06, yB, yT, wRunN + 0.1, wMidLandZ - 0.1, xf, 'new-w-stair-mid');
+      }
+    }
+
+    // 共用走廊 (⑩–⑪, 連接新棟與南棟，1F～3F 全層可通行)
+    for (let fl = 0; fl < 3; fl++) {
+      const fy = FL_Y[fl], fh = FL_H[fl];
+      walkWorld.addFloor(ax(10) - 0.1, ax(11) + 0.1, zG, zC, fy, xf, { label: `新棟↔南棟 ${fl + 1}F 共用走廊` });
+      walkWorld.addZone(ax(10), ax(11), fy, fy + fh - 0.2, zG, zC, xf, `新棟↔南棟 ${fl + 1}F 共用走廊`, 12);
+      // 共用走廊外緣護欄（西側 zG..zE、北端 zG、2F/3F 南端 zC）
+      walkWorld.addSolid(ax(10) - 0.12, ax(10) + 0.16, fy, fy + 1.25, zG, zE, xf, 'new-sh-w-rail');
+      walkWorld.addSolid(ax(10), ax(11), fy, fy + 1.25, zG - 0.14, zG + 0.16, xf, 'new-sh-n-rail');
+      if (fl > 0) {
+        walkWorld.addSolid(ax(10), ax(11), fy, fy + 1.35, zC - 0.16, zC + 0.14, xf, 'new-sh-s-rail');
+      }
+    }
+    // 1F 共用走廊南端踏步斜坡（地面 0.0 → +1.20m）
+    walkWorld.addRamp(ax(10) + 0.1, ax(11) - 0.1, zC, zC + 2.20, 'z', y1F, 0.0, xf, { label: '新棟↔南棟 1F 共用走廊南入口階梯' });
     // 東側 L 型無障礙坡道（入口自南棟西側樓梯西側水泥通道平接 PY → 轉角平台 -0.05 → 新棟 1F 北走廊 1.15）
     {
       const rampPY = 0.16 - COURTYARD_SINK.D;
@@ -27519,7 +27554,7 @@ const SOLID_BUILDING_OBSTACLES = [];
 // 局部座標障礙盒：南棟、新棟、東棟南北兩翼（保留 1F 中央穿堂 Z(199)..Z(233) 可通行）、西棟主體與北側廚房增建（含 v2.12.40 擴建段）
 const LOCAL_BUILDING_OBSTACLES = [
   { xf: SOUTH_XF, minX: X(715) - 57.0 - 0.65, maxX: X(715) + 0.65, minZ: Z(318) + SOUTH_SHIFT - 11.50 - 0.65, maxZ: Z(318) + SOUTH_SHIFT + 0.65 },
-  { xf: NEW_XF, minX: -37.83 - 0.65, maxX: -4.22 + 0.65, minZ: 15.918 - 0.65, maxZ: 26.703 + 0.65 },
+  { xf: NEW_XF, minX: -37.83 - 0.65, maxX: -4.22 + 0.65, minZ: 15.918 - 0.65, maxZ: 28.203 + 0.65 },
   { xf: EAST_XF, minX: X(715) - 0.5, maxX: X(762) + 0.5, minZ: Z(88) - 0.5,  maxZ: Z(199) },
   { xf: EAST_XF, minX: X(715) - 0.5, maxX: X(762) + 0.5, minZ: Z(233),       maxZ: Z(315) + 0.5 },
   { xf: WEST_XF, minX: -38.25, maxX: -24.0, minZ: -23.35 - 0.65, maxZ: 15.918 + 0.65 },   // v2.12.68 東緣止於東走廊外緣（柱廊開放），避免走廊旁出現不可通行窄帶
