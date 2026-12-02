@@ -1210,14 +1210,16 @@ const NEW_RAMP_HOLE = [
   [NEW_RAMP.RX2, NEW_RAMP.zE],  [NEW_RAMP.RXW, NEW_RAMP.zE],
   [NEW_RAMP.RXW, NEW_RAMP.zF],  [NEW_RAMP.RX1, NEW_RAMP.zF]
 ].map(([x, z]) => NEW_XF.toWorld(x, z));
-// 北棟大樓東側地下室下沉採光天井（軸線 ⑫–⑱，北棟局部 x = 16.05..43.00, z = −26.175..−23.00）
+// 北棟大樓前側地下室下沉採光天井：
+// ・西側（面對北棟左側，軸線 ③–⑪，x = -26.42..9.53）：1.8m 遮雨棚外緣 z = -24.375，中庭連鎖磚平順延伸至緣牆
+// ・東側（面對北棟右側，軸線 ⑫–⑱，x = 16.05..43.00）：寬 5.7m（z = -26.175..-20.475）
 // 將採光井北段併入中庭挖空北緣、南段自中庭鋪面與地基北緣內凹，確保零縫隙且無重疊孔洞
 const COURTYARD_BASE_HOLE = (() => {
   const [NW, NE, SE, SW] = COURTYARD_SINK.poly;
   return [
     NW,
-    NORTH_XF.toWorld(16.05, -24.0),
-    NORTH_XF.toWorld(16.05, -26.60),
+    NORTH_XF.toWorld(-17.45, -24.0),
+    NORTH_XF.toWorld(-17.45, -26.60),
     NORTH_XF.toWorld(43.00, -26.60),
     NORTH_XF.toWorld(43.00, -24.0),
     NE, SE, SW
@@ -1227,9 +1229,13 @@ const COURTYARD_PAVER_POLY = (() => {
   const [NW, NE, SE, SW] = COURTYARD_SINK.poly;
   return [
     NW,
+    NORTH_XF.toWorld(-17.45, -24.0),
+    NORTH_XF.toWorld(-17.45, -24.35),
+    NORTH_XF.toWorld(9.53, -24.35),
+    NORTH_XF.toWorld(9.53, -24.0),
     NORTH_XF.toWorld(16.05, -24.0),
-    NORTH_XF.toWorld(16.05, -23.00),
-    NORTH_XF.toWorld(43.00, -23.00),
+    NORTH_XF.toWorld(16.05, -20.475),
+    NORTH_XF.toWorld(43.00, -20.475),
     NORTH_XF.toWorld(43.00, -24.0),
     NE, SE, SW
   ];
@@ -2131,7 +2137,8 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
       nfg.add(sub);
     };
     const endD = nfg.children.length;
-    shiftRange(markD, endD, 3.35, 0.90);
+    // 依使用者指示：將遊戲場旁黑紅地墊與草地區向南移動，使北緣切齊東棟通往中庭樓梯北側（NORTH local z = -14.42）
+    shiftRange(markD, endD, 3.35, 5.98);
     shiftRange(markB, markD, -0.68, 0.0);
     shiftRange(markA, markB, -0.50, 0.0);
   }
@@ -2155,10 +2162,10 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     //   同心方形連鎖磚由中庭一路平順延伸至育樂樓前柱線；僅於北側（z < −19.8）與南側新棟花園（z > −3.7）保留側緣擋牆
     const flights = { N: [], S: [[-1.5, 3.0], [31.0, 3.0]], W: [[-11.75, 16.1]] };
     const n = Math.max(2, Math.round(H / 0.15)), r = H / n, tr = 0.32;
-    // 依開口切分牆段（北緣同步扣除北棟東側地下室採光井 x = 16.05..43.00）
+    // 依開口切分牆段（北緣同步扣除北棟前側西翼 1.8m 遮雨棚、中央大階梯與東側 5.7m 地下室 x = -17.45..43.00）
     const run = (side, a1, a2) => {
       const gaps = (flights[side] || []).map(([c, w]) => [c - w / 2, c + w / 2]);
-      if (side === 'N') gaps.push([16.05, 43.00]);
+      if (side === 'N') gaps.push([-17.45, 43.00]);
       gaps.sort((p, q) => p[0] - q[0]);
       let cur = a1; const segs = [];
       gaps.forEach(([g1, g2]) => { if (g1 > cur) segs.push([cur, g1]); cur = Math.max(cur, g2); });
@@ -2298,8 +2305,8 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
 {
   const pg = new THREE.Group();
   pg.userData = { landmarkId: 'playground-zone' };
-  // 位置：依「中庭草地區域分布圖02.png」與 Google Earth 衛星圖：東緣 (x = 48.95) 緊貼東棟樓梯西緣、西緣 (x = 40.55) 與南緣 (z = -12.60) 無縫貼齊 5.7m×6.9m 地墊區，北緣 (z = -21.90) 距北棟前緣 2.1m（向北多凸 2.4m）
-  const px = 44.75, pz = -17.25;
+  // 位置：依使用者指示暫先南移，使北緣（含緣石 z = -14.42）切齊東棟通往中庭樓梯北側（NORTH local z = -14.42），保留北側東翼 5.7m 地下室完整通道
+  const px = 44.75, pz = -9.65;
   pg.position.y = 0.16 - COURTYARD_SINK.D;   // 中庭鋪面（已下沉）之上
 
   const postGreen = new THREE.MeshStandardMaterial({ color: 0x3aa346, roughness: 0.38, metalness: 0.1 });
@@ -6434,49 +6441,116 @@ function buildNorthBuilding() {
           railRun(run.x2 - 0.1, rz, run.x2 - 0.1, nLwZ2);
         });
 
-        // 2) 南側前走廊沉降採光天井與「階梯花台」(South Front Lightwells & Stepped Planters, Axis A–B)
-        const sLwD = 2.40;
-        const sLwZ1 = zf;                                    // 前走廊外緣 Z (~ -21.63m)
-        const sLwZ2 = zf + sLwD;                             // 南側中庭外緣 Z (~ -19.23m)
-        const sLwCz = (sLwZ1 + sLwZ2) / 2;
+        // 2) 面對北棟左側（西側，軸線 ④–⑪）1.8m 寬地下室遮雨棚、低矮水泥緣牆＋三橫桿淺灰欄杆、西端 1F 入口平台與階梯
+        //    （依實景照片 20261202_070516.jpg & 20261118_082449.jpg 1:1 精確重建，移除原青色斜採光罩與綠色階梯花台）
+        {
+          const wCanX1 = ax(6);                              // -12.939m（藍陽台西端 1F 入口平台東緣）
+          const wCanX2 = ax(11) - 0.25;                      // +9.283m（銜接中央川堂 1F 平台西側護牆）
+          const wCanW = wCanX2 - wCanX1;
+          const wCanCx = (wCanX1 + wCanX2) / 2;
+          const wCanD = 1.80;                                // 面對北棟左側地下室遮雨棚寬 1.80m
+          const wGroundY = 0.16 - COURTYARD_SINK.D;          // -0.59m（中庭連鎖磚標高）
+          const wPitFloorY = -2.60;
 
-        const southRuns = [
-          { x1: ax(5), x2: ax(11) }                          // 西翼中庭採光段（東翼 ⑫–⑱ 改由下方 1:1 實景精細地下室建構）
-        ];
-        southRuns.forEach(run => {
-          const rW = run.x2 - run.x1;
-          const rCx = (run.x1 + run.x2) / 2;
-          addBox(g, rW, 0.20, sLwD, concreteFloorMat, rCx, nLwFloorY + 0.10, sLwCz);
-          addBox(g, rW, nPitDepth, 0.20, outdoorConcreteMat, rCx, (nLwFloorY + baseH) / 2, sLwZ2 + 0.10);
-          // 傾斜採光罩 (南低北高，向南傾斜排水)
-          const sCanopySlope = Math.atan2(1.35 - 0.88, sLwD);
-          const sCanopyLenZ = Math.hypot(sLwD, 1.35 - 0.88);
-          const sCanopyMesh = addBox(g, rW, 0.025, sCanopyLenZ, skylightCyanMat, rCx, (1.35 + 0.88) / 2, sLwCz);
-          sCanopyMesh.rotation.x = sCanopySlope;
-        });
+          const wAwnMat = new THREE.MeshStandardMaterial({ color: 0xcfd4d8, roughness: 0.38, metalness: 0.22, side: THREE.DoubleSide });
+          const wCurbMat = new THREE.MeshStandardMaterial({ color: 0x9ea09b, roughness: 0.90 });
+          const wRailGreyMat = new THREE.MeshStandardMaterial({ color: 0x8fa0ac, roughness: 0.46, metalness: 0.24 });
+          const wStairWallMat = new THREE.MeshStandardMaterial({ color: 0xd5d6d2, roughness: 0.84 });
 
-        // 3) 南側西翼「階梯花台」(Stepped Garden Planter per CAD: 位於 Axis ③–⑤；東翼 ⑯–⑱ 實景為連續雙階斜坡與東端樓梯)
-        const planterRuns = [
-          { x1: ax(3), x2: ax(5), cx: (ax(3) + ax(5)) / 2, w: ax(5) - ax(3) }
-        ];
-        const nStepsPl = 10;
-        const pStepH = Math.abs(nLwFloorY) / nStepsPl;       // 每級高約 0.26m
-        const pStepD = sLwD / nStepsPl;                      // 每級進深約 0.24m
+          // A. 1.8m 寬地下室天井底板與暗部井壁（避免透空）
+          addBox(g, wCanW, 0.20, wCanD, concreteFloorMat, wCanCx, wPitFloorY + 0.10, zf + wCanD / 2);
+          addBox(g, wCanW, (wGroundY + 0.36) - wPitFloorY, 0.22, wCurbMat, wCanCx, (wPitFloorY + wGroundY + 0.36) / 2, zf + wCanD + 0.11);
 
-        planterRuns.forEach(pr => {
-          for (let s = 0; s < nStepsPl; s++) {
-            const stepY = nLwFloorY + (s + 1) * pStepH;
-            const stepZ = sLwZ1 + (s + 0.5) * pStepD;
-            // 階梯水泥踏面
-            addBox(g, pr.w, stepY - nLwFloorY, pStepD + 0.02, mats.slab, pr.cx, nLwFloorY + (stepY - nLwFloorY) / 2, stepZ);
-            addBox(g, pr.w, 0.03, pStepD + 0.02, outdoorConcreteMat, pr.cx, stepY + 0.015, stepZ);
-            // 綠色花台植栽草皮
-            if (s % 2 === 0) {
-              addBox(g, pr.w * 0.35, 0.12, pStepD * 0.85, foliageDarkMat, pr.cx - pr.w * 0.25, stepY + 0.06, stepZ);
-              addBox(g, pr.w * 0.35, 0.12, pStepD * 0.85, foliageLightMat, pr.cx + pr.w * 0.25, stepY + 0.06, stepZ);
-            }
+          // B. 1.8m 寬銀灰弧形收邊金屬遮雨棚（緊貼 1F 黃陽台底緣下方，外緣平滑下彎收邊 per Photos 3 & 7）
+          const wShape = new THREE.Shape();
+          const wPts = [
+            [0.00, 1.06], [-0.50, 1.02], [-1.05, 0.96], [-1.42, 0.90],
+            [-1.58, 0.82], [-1.70, 0.70], [-1.78, 0.56], [-1.80, 0.44]
+          ];
+          const wThick = 0.055;
+          wShape.moveTo(wPts[0][0], wPts[0][1]);
+          for (let i = 1; i < wPts.length; i++) wShape.lineTo(wPts[i][0], wPts[i][1]);
+          for (let i = wPts.length - 1; i >= 0; i--) wShape.lineTo(wPts[i][0] + (i > 4 ? wThick : 0), wPts[i][1] - wThick);
+          wShape.closePath();
+          const wGeo = new THREE.ExtrudeGeometry(wShape, { depth: wCanW, bevelEnabled: false });
+          wGeo.rotateY(Math.PI / 2);
+          const wMesh = new THREE.Mesh(wGeo, wAwnMat);
+          wMesh.position.set(wCanX1, 0, zf);
+          wMesh.castShadow = true; wMesh.receiveShadow = true;
+          g.add(wMesh);
+
+          // 遮雨棚頂面橫向金屬拼接壓條（Photo 3 分片接縫質感）
+          const wRibs = Math.round(wCanW / 1.25);
+          for (let r = 0; r <= wRibs; r++) {
+            const rx = wCanX1 + r * (wCanW / wRibs);
+            addBox(g, 0.024, 0.018, 1.42, stainlessRailMat, rx, 0.99, zf + 0.71, false);
           }
-        });
+
+          // C. 外側低矮水泥緣牆頂部＋淺灰三橫桿金屬欄杆（Photos 3 & 7）
+          const curbZ = zf + wCanD + 0.11;                   // -24.265m
+          const curbTopY = wGroundY + 0.36;                  // -0.23m
+          addBox(g, wCanW + 0.08, 0.05, 0.26, outdoorConcreteMat, wCanCx, curbTopY + 0.025, curbZ, false);
+          for (const dy of [0.24, 0.52, 0.80]) {
+            const bar = addMesh(g, new THREE.CylinderGeometry(0.020, 0.020, wCanW, 10), wRailGreyMat, wCanCx, curbTopY + dy, curbZ, false);
+            bar.rotation.z = Math.PI / 2;
+          }
+          const nWPosts = Math.max(8, Math.round(wCanW / 1.45));
+          for (let p = 0; p <= nWPosts; p++) {
+            const px = wCanX1 + 0.08 + p * ((wCanW - 0.16) / nWPosts);
+            addMesh(g, new THREE.CylinderGeometry(0.022, 0.022, 0.82, 10), wRailGreyMat, px, curbTopY + 0.41, curbZ, false);
+          }
+
+          // D. 西端 1F 入口混凝土平台（Bay ⑤–⑥ 藍陽台下方）與向西下階之白色水泥階梯（Photos 3 & 7）
+          const wpX1 = ax(5), wpX2 = ax(6), wpW = wpX2 - wpX1, wpCx = (wpX1 + wpX2) / 2;
+          const wpD = wCanD + 0.22;                          // 2.02m，南緣切齊緣牆外緣
+          const wpH = baseH - wGroundY;                      // 1.84m
+          addBox(g, wpW, wpH, wpD, wStairWallMat, wpCx, wGroundY + wpH / 2, zf + wpD / 2);
+          addBox(g, wpW, 0.04, wpD, outdoorConcreteMat, wpCx, baseH + 0.02, zf + wpD / 2, false);
+          // 平台南緣與東緣淺灰三橫桿欄杆
+          const wpSouthZ = zf + wpD - 0.08;
+          for (const dy of [0.26, 0.56, 0.86]) {
+            const sb = addMesh(g, new THREE.CylinderGeometry(0.020, 0.020, wpW, 10), wRailGreyMat, wpCx, baseH + dy, wpSouthZ, false);
+            sb.rotation.z = Math.PI / 2;
+            const eb = addMesh(g, new THREE.CylinderGeometry(0.020, 0.020, wpD, 10), wRailGreyMat, wpX2 - 0.08, baseH + dy, zf + wpD / 2, false);
+            eb.rotation.x = Math.PI / 2;
+          }
+          for (let p = 0; p <= 3; p++) {
+            addMesh(g, new THREE.CylinderGeometry(0.022, 0.022, 0.88, 10), wRailGreyMat, wpX1 + p * (wpW / 3), baseH + 0.44, wpSouthZ, false);
+          }
+          addMesh(g, new THREE.CylinderGeometry(0.022, 0.022, 0.88, 10), wRailGreyMat, wpX2 - 0.08, baseH + 0.44, zf + wpD * 0.5, false);
+
+          // 西端向西下階之 10 階水泥階梯（ax(5) 向西延伸 2.90m 降至中庭地面，附淺灰三橫桿斜欄杆）
+          const wsRunX = 2.90, wsSteps = 10, wsTread = wsRunX / wsSteps, wsRise = wpH / wsSteps;
+          const wsX1 = wpX1 - wsRunX, wsX2 = wpX1;
+          for (let s = 0; s < wsSteps; s++) {
+            const sy = wGroundY + (s + 1) * wsRise;
+            const sx = wsX1 + (s + 0.5) * wsTread;
+            const sh = sy - wGroundY;
+            addBox(g, wsTread + 0.02, sh, wpD - 0.20, mats.slab, sx, wGroundY + sh / 2, zf + (wpD - 0.20) / 2);
+          }
+          // 階梯南側實體白灰斜護牆與三橫桿斜欄杆
+          const wsShape = new THREE.Shape();
+          wsShape.moveTo(0, wGroundY);
+          wsShape.lineTo(wsRunX, wGroundY);
+          wsShape.lineTo(wsRunX, baseH);
+          wsShape.lineTo(0, wGroundY + 0.20);
+          wsShape.closePath();
+          const wsGeo = new THREE.ExtrudeGeometry(wsShape, { depth: 0.22, bevelEnabled: false });
+          const wsWall = new THREE.Mesh(wsGeo, wStairWallMat);
+          wsWall.position.set(wsX1, 0, zf + wpD - 0.22);
+          wsWall.castShadow = true; wsWall.receiveShadow = true;
+          g.add(wsWall);
+          const wsAng = Math.atan2(wpH, wsRunX);
+          const wsLen = Math.hypot(wsRunX, wpH);
+          for (const dy of [0.26, 0.56, 0.86]) {
+            const sr = addBox(g, wsLen, 0.036, 0.036, wRailGreyMat, (wsX1 + wsX2) / 2, (wGroundY + baseH) / 2 + dy, wpSouthZ, false);
+            sr.rotation.z = wsAng;
+          }
+          for (let p = 0; p <= 3; p++) {
+            const t = p / 3;
+            addMesh(g, new THREE.CylinderGeometry(0.020, 0.020, 0.88, 10), wRailGreyMat, wsX1 + t * wsRunX, wGroundY + t * wpH + 0.44, wpSouthZ, false);
+          }
+        }
 
         // 4) 北棟大樓東側地下室外觀與建築結構（軸線 ⑫–⑱，依 5 張實景照片與地下層/壹層平面圖 1:1 精準重建）
         //    ・地下室外牆：灰綠色小方磚柱牆與矮壁＋白色水平百葉窗＋中央雙開門與古銅鋁合金防水閘門（附斜撐桿）
@@ -6491,13 +6565,13 @@ function buildNorthBuilding() {
           const stAX1 = 16.52, stAX2 = 18.58;                // 西座下地下室樓梯（緊貼中央大階梯東側護牆外緣，寬 2.06m）
           const stBX1 = ePitX2 - 2.06, stBX2 = ePitX2;       // 東座下地下室樓梯（緊貼東端陶板手印矮牆，寬 2.06m）
           const ePitZ1 = zf;                                 // -26.175m (軸線 B 地下室外牆面)
-          const ePitZ2 = -23.00;                             // -23.00m (採光井南外緣，與中庭鋪面內凹線完全切齊)
+          const ePitZ2 = ePitZ1 + 5.70;                      // -20.475m (面對北棟右側地下室總寬 5.70m，與中庭鋪面內凹線完全切齊)
           const ePitFloorY = -2.60;                          // 地下室天井廊道地坪標高
           const eGroundY = 0.16 - COURTYARD_SINK.D;          // -0.59m (相鄰中庭連鎖磚鋪面標高)
-          const walkD = 1.48;                                // 地下室有頂廊道淨寬
-          const zWalkOuter = ePitZ1 + walkD;                 // -24.695m (廊道外緣 / 排水溝與斜坡腳線)
+          const walkD = 1.80;                                // 面對北棟右側地下室遮雨棚與廊道淨寬 1.80m
+          const zWalkOuter = ePitZ1 + walkD;                 // -24.375m (廊道外緣 / 排水溝與斜坡腳線)
           const slopeZ1 = zWalkOuter;
-          const slopeZ2 = ePitZ2 - 0.24;                     // -23.24m (斜坡頂端緊接地面矮牆背面)
+          const slopeZ2 = ePitZ2 - 0.26;                     // -20.735m (斜坡頂端緊接地面 0.26m 矮牆背面，斜坡淨寬 3.64m)
 
           // 專屬程序化材質（灰綠小方磚、白水平百葉、深灰褐二丁掛矮牆、洗石子、排水格柵、陶板手印馬賽克）
           const makeGridTex = (w, h, bg, line, gx, gy, jitter = 0) => {
@@ -6732,14 +6806,14 @@ function buildNorthBuilding() {
           addBox(g, stAX1 - ePitX1 + 0.06, (eGroundY + 1.20) - ePitFloorY, ePitZ2 - ePitZ1, alcoveWhiteMat, (ePitX1 + stAX1) / 2, (ePitFloorY + eGroundY + 1.20) / 2, (ePitZ1 + ePitZ2) / 2);
 
           // ---------------------------------------------------------
-          // (4.3) 連續弧形金屬採光雨遮與不銹鋼立柱（貫穿軸線 ⑫–⑱ 地下室廊道上方 per Photos 1, 2, 4, 5）
+          // (4.3) 連續 1.80m 寬弧形金屬採光雨遮與不銹鋼立柱（貫穿軸線 ⑫–⑱ 地下室廊道上方 per Photos 1, 2, 4, 5, 8）
           // ---------------------------------------------------------
           {
             const awnX1 = stAX1 + 0.02, awnX2 = stBX2 - 0.02, awnLen = awnX2 - awnX1;
             const awnShape = new THREE.Shape();
             const pts = [
-              [0.00, 1.06], [-0.40, 1.03], [-0.85, 0.99], [-1.14, 0.95],
-              [-1.28, 0.90], [-1.39, 0.82], [-1.46, 0.71], [-1.50, 0.58]
+              [0.00, 1.06], [-0.48, 1.03], [-0.98, 0.98], [-1.38, 0.93],
+              [-1.56, 0.87], [-1.68, 0.78], [-1.76, 0.68], [-1.80, 0.56]
             ];
             const thick = 0.055;
             awnShape.moveTo(pts[0][0], pts[0][1]);
@@ -6757,27 +6831,27 @@ function buildNorthBuilding() {
             const nRibs = Math.round(awnLen / 1.35);
             for (let r = 0; r <= nRibs; r++) {
               const rx = awnX1 + r * (awnLen / nRibs);
-              addBox(g, 0.025, 0.02, 1.18, stainlessRailMat, rx, 1.02, ePitZ1 + 0.58, false);
+              addBox(g, 0.025, 0.02, 1.42, stainlessRailMat, rx, 1.01, ePitZ1 + 0.71, false);
             }
-            // 外緣水平不銹鋼連繫樑與排水槽（y = 0.58m）
-            addBox(g, awnLen, 0.06, 0.06, stainlessRailMat, (awnX1 + awnX2) / 2, 0.56, ePitZ1 + 1.44);
-            // 不銹鋼圓管支撐立柱（自地下室地坪 y=-2.60 直抵雨遮底緣 y=0.58，立於排水溝內側 per Photos 4, 5）
+            // 外緣水平不銹鋼連繫樑與排水槽（y = 0.56m，距牆 1.74m）
+            addBox(g, awnLen, 0.06, 0.06, stainlessRailMat, (awnX1 + awnX2) / 2, 0.54, ePitZ1 + walkD - 0.06);
+            // 不銹鋼圓管支撐立柱（自地下室地坪 y=-2.60 直抵雨遮底緣 y=0.56，立於排水溝內側 per Photos 5, 8）
             const colXs = [stAX2 + 0.15, ax(13), ax(14), ax(15), ax(16), ax(17), stBX1 - 0.15];
-            const colH = 0.58 - ePitFloorY;
+            const colH = 0.56 - ePitFloorY;
             colXs.forEach(cxPos => {
               addMesh(g, new THREE.CylinderGeometry(0.042, 0.042, colH, 12), stainlessRailMat, cxPos, ePitFloorY + colH / 2, zWalkOuter - 0.06);
             });
-            // 落水管（貼於 ⑮ 軸立柱旁 per Photo 4 & 5）
+            // 落水管（貼於 ⑮ 軸立柱旁 per Photos 5 & 8）
             addMesh(g, new THREE.CylinderGeometry(0.028, 0.028, colH - 0.08, 10), pipePvcMat, ax(15) + 0.08, ePitFloorY + colH / 2, zWalkOuter - 0.06, false);
           }
 
           // ---------------------------------------------------------
-          // (4.4) 開放式雙階水泥斜坡擋土護岸（介於西、東兩座樓梯之間 per Photos 1, 4, 5）
+          // (4.4) 開放式寬緩雙階水泥斜坡擋土護岸（淨寬 3.64m，介於西、東兩座樓梯之間 per Photos 2, 5, 8）
           // ---------------------------------------------------------
           {
             const slX1 = stAX2, slX2 = stBX1, slW = slX2 - slX1;
-            const zMid1 = slopeZ1 + 0.62, zMid2 = slopeZ1 + 0.88; // 中段水平折台寬 0.26m
-            const yMid = (ePitFloorY + eGroundY) / 2 - 0.04;      // -1.635m (斜坡半高折台)
+            const zMid1 = slopeZ1 + 0.85, zMid2 = slopeZ1 + 1.15; // 下段護腳斜坡後之窄洗石子折帶（寬 0.30m）
+            const yMid = -1.96;                                   // 下三分之一處折帶，上方接寬闊平緩水泥斜坡（Photos 5 & 8）
             // 使用 ExtrudeGeometry 沿 X 軸擠出實心雙階斜坡斷面（零破面、零縫隙）
             const slShape = new THREE.Shape();
             const uOf = zVal => ePitZ1 - zVal;
@@ -6795,14 +6869,14 @@ function buildNorthBuilding() {
             slMesh.receiveShadow = true;
             g.add(slMesh);
 
-            // 中段水平洗石子分隔折帶（Photos 1, 4, 5 中清晰可見之雙段斜坡中線折台）
+            // 中段水平洗石子分隔折帶（Photos 2, 5, 8 中清晰可見之雙段斜坡中線折帶）
             addBox(g, slW, 0.04, zMid2 - zMid1 + 0.02, bfPebbleMat, (slX1 + slX2) / 2, yMid + 0.01, (zMid1 + zMid2) / 2, false);
 
             // -------------------------------------------------------
-            // (4.5) 中庭邊緣深灰褐二丁掛磚矮牆、洗石子壓頂與不銹鋼單橫桿欄杆（Photos 1, 2, 4, 5）
+            // (4.5) 中庭邊緣深灰褐二丁掛磚矮牆、洗石子壓頂與不銹鋼單橫桿欄杆（Photos 1, 2, 4, 5, 6）
             // -------------------------------------------------------
             const dwThick = 0.26, dwH = 0.42;
-            const dwZ = ePitZ2 - dwThick / 2;                // -23.13m
+            const dwZ = ePitZ2 - dwThick / 2;                // -20.605m
             const dwTopY = eGroundY + dwH;                   // -0.17m
             const slCx = (slX1 + slX2) / 2;
             // 深灰褐二丁掛磚矮牆（底延伸至斜坡背以防透縫）
@@ -6822,17 +6896,16 @@ function buildNorthBuilding() {
           }
 
           // ---------------------------------------------------------
-          // (4.6) 雙座下沉出入口樓梯建構函式（西座緊貼中央大階梯、東座緊貼陶板手印牆 per Photos 1~5 & north_east.jpg）
+          // (4.6) 雙座下沉出入口樓梯建構函式（跨距 5.70m，西座緊貼中央大階梯、東座緊貼陶板手印牆 per Photos 1, 2, 4, 6）
           // ---------------------------------------------------------
           const buildEastBasementStair = (sx1, sx2, isWestEnd) => {
             const stW = sx2 - sx1, stCx = (sx1 + sx2) / 2;
-            const landD = isWestEnd ? 0.85 : 0.48;           // 東座靠近遊具地墊，踏台深度精準收斂不碰撞
+            const landD = 0.85;                              // 入口米白方磚踏台（Photos 1, 4, 6）
             const landH = 0.14;
             // A. 南側入口米白方磚踏台
             addBox(g, stW + 0.12, landH, landD, bfLandingTileMat, stCx, eGroundY + landH / 2, ePitZ2 + landD / 2);
-            // B. 樓梯頂部鋁合金防水閘門（Photo 3 & north_east.jpg）
+            // B. 樓梯頂部鋁合金防水閘門（Photo 4 & Photo 6）
             const fgZ = ePitZ2 - 0.05;
-            const fgTopY = eGroundY + 0.56;
             addBox(g, stW - 0.16, 0.54, 0.035, bfFloodgateMat, stCx, eGroundY + 0.27, fgZ);
             addBox(g, stW - 0.14, 0.05, 0.045, ironGrilleMat, stCx, eGroundY + 0.03, fgZ);
             // 兩側防水閘門固定槽柱
@@ -6843,13 +6916,13 @@ function buildNorthBuilding() {
               addBox(g, 0.26, 0.20, 0.015, bfRedSignMat, stCx, eGroundY + 0.34, fgZ + 0.025, false);
             }
 
-            // C. 11 階下沉踏步（由南向北自 y = -0.59m 降至地下室廊道 y = -2.60m，每階帶金屬防滑條 per Photo 3）
-            const stStartZ = ePitZ2 - 0.10;                  // -23.10m
-            const stEndZ = ePitZ1 + 1.02;                    // -25.155m（留 1.02m 寬地下室梯腳緩衝廊道）
-            const stRunZ = stStartZ - stEndZ;                // 2.055m
-            const nSteps = 11;
-            const sRise = (eGroundY - ePitFloorY) / nSteps;  // 0.183m
-            const sTread = stRunZ / nSteps;                  // 0.187m
+            // C. 14 階下沉踏步（由南向北自 y = -0.59m 降至地下室廊道 y = -2.60m，跨越 5.7m 寬度，每階帶金屬防滑條）
+            const stStartZ = ePitZ2 - 0.10;                  // -20.575m
+            const stEndZ = ePitZ1 + 1.35;                    // -24.825m（留 1.35m 寬地下室梯腳緩衝廊道）
+            const stRunZ = stStartZ - stEndZ;                // 4.25m
+            const nSteps = 14;
+            const sRise = (eGroundY - ePitFloorY) / nSteps;  // 0.144m
+            const sTread = stRunZ / nSteps;                  // 0.304m
             const stepW = stW - 0.26;
             for (let s = 0; s < nSteps; s++) {
               const sy = eGroundY - (s + 1) * sRise;
@@ -6859,16 +6932,15 @@ function buildNorthBuilding() {
               addBox(g, stepW, 0.025, sTread + 0.02, bfStepTreadMat, stCx, sy + 0.012, sz);
               addBox(g, stepW - 0.04, 0.016, 0.032, bfStepNosingMat, stCx, sy + 0.024, sz - sTread / 2 + 0.02, false);
             }
-            // 樓梯底部橫向排水格柵（Photo 3 梯腳排水溝）
+            // 樓梯底部橫向排水格柵
             addBox(g, stepW, 0.03, 0.28, bfGrateMat, stCx, ePitFloorY + 0.015, stEndZ - 0.16, false);
 
-            // D. 內側（靠斜坡側）深灰褐二丁掛斜護牆＋洗石子壓頂＋不銹鋼斜扶手（Photo 3 右側）
+            // D. 內側（靠斜坡側）深灰褐二丁掛斜護牆＋洗石子壓頂＋不銹鋼斜扶手
             const innerX = isWestEnd ? (sx2 - 0.11) : (sx1 + 0.11);
-            const stAng = Math.atan2(eGroundY - ePitFloorY, stRunZ); // ~0.774 rad
+            const stAng = Math.atan2(eGroundY - ePitFloorY, stRunZ);
             const stSlopeLen = Math.hypot(stRunZ, eGroundY - ePitFloorY);
             const stMidY = (eGroundY + ePitFloorY) / 2;
             const stMidZ = (stStartZ + stEndZ) / 2;
-            // 內側實體磚矮牆（高於踏步約 0.45m）
             const cheekShape = new THREE.Shape();
             const uS = zV => ePitZ1 - zV;
             cheekShape.moveTo(uS(ePitZ2), ePitFloorY);
@@ -6888,26 +6960,26 @@ function buildNorthBuilding() {
             // 不銹鋼斜扶手與立柱
             const sRail = addBox(g, 0.042, 0.042, stSlopeLen + 0.16, stainlessRailMat, innerX, stMidY + 0.94, stMidZ);
             sRail.rotation.x = -stAng;
-            for (let p = 0; p <= 4; p++) {
-              const t = p / 4;
+            for (let p = 0; p <= 5; p++) {
+              const t = p / 5;
               const pz = stStartZ - t * stRunZ;
               const py = (eGroundY + 0.52) - t * (eGroundY - ePitFloorY - 0.08);
               addMesh(g, new THREE.CylinderGeometry(0.018, 0.018, 0.42, 8), stainlessRailMat, innerX, py + 0.21, pz, false);
             }
 
-            // E. 外側壁掛不銹鋼扶手（西座貼白牆 per Photo 3 左側；東座貼陶板手印牆內側）
+            // E. 外側壁掛不銹鋼扶手（西座貼白牆；東座貼陶板手印牆內側）
             const outerX = isWestEnd ? (sx1 + 0.08) : (sx2 - 0.08);
             const wRail = addBox(g, 0.04, 0.04, stSlopeLen + 0.10, stainlessRailMat, outerX, stMidY + 0.88, stMidZ);
             wRail.rotation.x = -stAng;
 
-            // F. 弧形不銹鋼骨架白板採光雨棚（水平弧形前簷＋斜向下沉雨棚＋不銹鋼格柵骨架＋圓柱支撐 per Photos 1~5 & north_east.jpg）
+            // F. 弧形不銹鋼骨架白板採光雨棚（水平弧形前簷＋長斜向下沉雨棚＋不銹鋼格柵骨架＋圓柱支撐 per Photos 1, 2, 4, 6）
             const canW = stW + 0.16;
-            const hoodTopY = eGroundY + 2.18;                // +1.59m（高出入口踏台約 2.04m，通透好走）
-            const hoodSouthZ = ePitZ2 + (isWestEnd ? 0.65 : 0.45);
+            const hoodTopY = eGroundY + 2.22;                // +1.63m（高出入口踏台約 2.08m）
+            const hoodSouthZ = ePitZ2 + 0.65;
             const hoodBendZ = ePitZ2 - 0.12;
             const canEndZ = zWalkOuter - 0.04;
-            const canEndY = 0.68;                            // 與水平弧形廊道雨遮無縫銜接
-            const canRunZ = hoodBendZ - canEndZ;
+            const canEndY = 0.66;                            // 與 1.8m 水平弧形廊道雨遮無縫銜接
+            const canRunZ = hoodBendZ - canEndZ;             // ~3.82m 長斜棚
             const canDropY = hoodTopY - canEndY;
             const canAng = Math.atan2(canDropY, canRunZ);
             const canSlopeL = Math.hypot(canRunZ, canDropY);
@@ -6935,16 +7007,15 @@ function buildNorthBuilding() {
             canMesh.castShadow = true; canMesh.receiveShadow = true;
             g.add(canMesh);
 
-            // 2) 不銹鋼縱向與橫向骨架肋條（呈現 Photo 2 & 3 棚底精細金屬網格）
+            // 2) 不銹鋼縱向與橫向骨架肋條（呈現 Photos 4 & 6 棚底精細金屬網格）
             for (const fx of [-canW / 2 + 0.03, -canW * 0.18, canW * 0.18, canW / 2 - 0.03]) {
               const rib = addBox(g, 0.045, 0.055, canSlopeL + 0.04, stainlessRailMat, stCx + fx, (hoodTopY + canEndY) / 2 - 0.04, (hoodBendZ + canEndZ) / 2);
               rib.rotation.x = -canAng;
-              // 入口水平段骨架
               const hoodLen = hoodSouthZ - hoodBendZ;
               addBox(g, 0.045, 0.055, hoodLen, stainlessRailMat, stCx + fx, hoodTopY - 0.04, (hoodSouthZ + hoodBendZ) / 2);
             }
-            for (let tr = 0; tr <= 4; tr++) {
-              const t = tr / 4;
+            for (let tr = 0; tr <= 6; tr++) {
+              const t = tr / 6;
               const tz = hoodBendZ - t * canRunZ;
               const ty = hoodTopY - t * canDropY - 0.04;
               addBox(g, canW, 0.045, 0.045, stainlessRailMat, stCx, ty, tz);
@@ -6952,13 +7023,12 @@ function buildNorthBuilding() {
             // 前緣彎弧底緣收邊橫桿
             addBox(g, canW, 0.05, 0.05, stainlessRailMat, stCx, hoodTopY - 0.34, hoodSouthZ + 0.26);
 
-            // 3) 不銹鋼圓管支撐立柱（南側入口前角雙柱 + 中段斜牆支撐柱）
+            // 3) 不銹鋼圓管支撐立柱（南側入口前角雙柱 + 斜牆三道支撐柱）
             const frontColH = (hoodTopY - 0.04) - (eGroundY + landH);
-            const fColZ = hoodBendZ + 0.25;
+            const fColZ = hoodBendZ + 0.28;
             addMesh(g, new THREE.CylinderGeometry(0.042, 0.042, frontColH, 12), stainlessRailMat, sx1 + 0.06, eGroundY + landH + frontColH / 2, fColZ);
             addMesh(g, new THREE.CylinderGeometry(0.042, 0.042, frontColH, 12), stainlessRailMat, sx2 - 0.06, eGroundY + landH + frontColH / 2, fColZ);
-            // 中段與下端立柱
-            for (const t of [0.48, 0.96]) {
+            for (const t of [0.33, 0.66, 0.96]) {
               const pz = hoodBendZ - t * canRunZ;
               const topY = hoodTopY - t * canDropY - 0.04;
               const botY = ePitFloorY;
@@ -7176,14 +7246,7 @@ function buildNorthBuilding() {
     for (let b = 0; b < 3; b++) {
       addBox(g, blueHoleR * 1.75, 0.06, 0.08, panelPureWhite, cx, blueCy - 0.72 + b * 0.18, zf + 0.64);
     }
-    // 1F Basement Stairwell Entry (`1F 下地下室樓梯與藍色斜雨遮` + right-side steps)
-    const stW = bw * 0.48;
-    addBox(g, stW, 1.05, 1.95, whiteTileFine, cx - bw * 0.18, 0.52, zf + 1.15);
-    const bCanopy = addBox(g, stW + 0.15, 0.10, 1.95, skylightBlueMat, cx - bw * 0.18, 1.48, zf + 1.15);
-    bCanopy.rotation.x = 0.22;
-    for (let s = 0; s < 5; s++) {
-      addBox(g, bw * 0.42, 0.22, 0.36, mats.slab, cx + bw * 0.22, 0.11 + s * 0.22, zf + 1.65 - s * 0.32);
-    }
+    // （原 Bay ⑤–⑥ 簡化藍雨遮地下室梯已依實景照片 20261118_082449.jpg 移除，由上方西端 1F 入口平台與向西下階水泥階梯取代）
   }
 
   // Bay `⑥–⑦`: Full-Height Pure White Solid Architectural Shaft (`正向立面圖 ⑥–⑦ 全高純白造型牆柱` with Grey B1 Base)
@@ -7646,33 +7709,76 @@ function buildNorthBuilding() {
       addBox(g, 0.34, 0.04, 0.18, stainlessRailMat, dispX, baseH + FH + 0.65, zf - 0.65);
     }
 
-    // 1F Central Front Entrance Grand Staircase (`正向立面圖 & 壹層平面圖 ⑪–⑫ 前側中央大階梯 +150`)
+    // 1F Central Front Entrance Platform & 8-Step Grand Staircase（依照片 20261202_070525、20261202_070516、20261118_082457 1:1 精確重建）
+    // ・前伸 1F 水平水泥入口平台（深 2.20m，z = zf 至 zf + 2.20）
+    // ・8 階寬大水泥台階（深 3.50m，附深灰防滑條），底階南緣 z = zf + 5.70 精準切齊東側 5.7m 地下室南緣
+    // ・兩側一體成型水泥矮護牆＋淺灰三橫桿金屬欄杆（水平平台段無縫銜接斜降階梯段）
     const grandStW = hallW + 0.4;
-    const gsGroundY = 0.16 - COURTYARD_SINK.D;               // -0.59m (與中庭鋪面及東側地下室西梯入口切齊)
-    const gsSteps = 10, gsRise = (baseH - gsGroundY) / gsSteps, gsRun = 3.10, gsTread = gsRun / gsSteps;
+    const gsGroundY = 0.16 - COURTYARD_SINK.D;               // -0.59m（與中庭鋪面及東側地下室西梯入口切齊）
+    const gsPlatD = 2.20;                                    // 1F 柱列外前伸水平平台深度
+    const gsRun = 3.50;                                      // 8 階大階梯水平投影深度（2.20 + 3.50 = 5.70m）
+    const gsTotalD = gsPlatD + gsRun;                        // 5.70m（對齊東側地下室南緣）
+    const gsSteps = 8, gsRise = (baseH - gsGroundY) / gsSteps, gsTread = gsRun / gsSteps;
+    const gsNoseMat = new THREE.MeshStandardMaterial({ color: 0x4b4e52, roughness: 0.78 });
+    const gsRailMat = new THREE.MeshStandardMaterial({ color: 0x8fa0ac, roughness: 0.46, metalness: 0.24 });
+
+    // A. 1F 水平水泥入口平台本體
+    addBox(g, grandStW, baseH - gsGroundY, gsPlatD, mats.slab, hcx, (baseH + gsGroundY) / 2, zf + gsPlatD / 2);
+    addBox(g, grandStW, 0.03, gsPlatD, outdoorConcreteMat, hcx, baseH + 0.015, zf + gsPlatD / 2, false);
+
+    // B. 8 階中央大階梯與防滑條（Photo 1 & 4）
     for (let s = 0; s < gsSteps; s++) {
       const topY = gsGroundY + (s + 1) * gsRise;
-      const sz = zf + gsRun - (s + 0.5) * gsTread;
+      const sz = zf + gsTotalD - (s + 0.5) * gsTread;
       const h = topY - gsGroundY;
       addBox(g, grandStW, h, gsTread + 0.02, mats.slab, hcx, gsGroundY + h / 2, sz);
+      addBox(g, grandStW - 0.04, 0.015, 0.055, gsNoseMat, hcx, topY + 0.008, sz + gsTread / 2 - 0.04, false);
     }
+
+    // C. 兩側一體成型水泥矮護牆（水平平台段＋斜降階梯段）與淺灰三橫桿金屬欄杆（Photos 1, 3, 4）
+    const gsParapetH = 0.36;                                 // 護牆高出平台／踏面 0.36m
     const gsAng = Math.atan2(baseH - gsGroundY, gsRun);
     const gsSlopeL = Math.hypot(gsRun, baseH - gsGroundY);
-    const gsRailMat = new THREE.MeshStandardMaterial({ color: 0x7c9bb2, roughness: 0.45, metalness: 0.25 }); // 淺藍灰金屬階梯扶手 (Photos 2, 3)
     for (const side of [-1, 1]) {
-      const chX = hcx + side * (grandStW / 2 + 0.14);
-      const cheek = addBox(g, 0.30, 0.90, gsSlopeL, outdoorConcreteMat, chX, (gsGroundY + baseH) / 2 + 0.08, zf + gsRun / 2);
-      cheek.rotation.x = gsAng;
-      // 兩側淺藍灰金屬階梯扶手（雙橫桿＋立柱，緊鄰東側地下室西梯 per Photos 2, 3）
-      const rTop = addBox(g, 0.045, 0.045, gsSlopeL, gsRailMat, chX, (gsGroundY + baseH) / 2 + 0.92, zf + gsRun / 2);
-      rTop.rotation.x = gsAng;
-      const rMid = addBox(g, 0.032, 0.032, gsSlopeL, gsRailMat, chX, (gsGroundY + baseH) / 2 + 0.56, zf + gsRun / 2);
-      rMid.rotation.x = gsAng;
-      for (let p = 0; p <= 4; p++) {
-        const t = p / 4;
-        const pz = zf + gsRun - t * gsRun;
-        const py = gsGroundY + t * (baseH - gsGroundY) + 0.46;
-        addBox(g, 0.04, 0.92, 0.04, gsRailMat, chX, py, pz);
+      const chX = hcx + side * (grandStW / 2 + 0.15);
+      // 實體水泥矮護牆斷面擠出（u = zf - z，沿 +X 擠出 0.30m 寬）
+      const chShape = new THREE.Shape();
+      chShape.moveTo(0, gsGroundY);
+      chShape.lineTo(0, baseH + gsParapetH);
+      chShape.lineTo(-gsPlatD, baseH + gsParapetH);
+      chShape.lineTo(-gsTotalD, gsGroundY + gsParapetH);
+      chShape.lineTo(-gsTotalD, gsGroundY);
+      chShape.closePath();
+      const chGeo = new THREE.ExtrudeGeometry(chShape, { depth: 0.30, bevelEnabled: false });
+      chGeo.rotateY(Math.PI / 2);
+      const chMesh = new THREE.Mesh(chGeo, outdoorConcreteMat);
+      chMesh.position.set(chX - 0.15, 0, zf);
+      chMesh.castShadow = true; chMesh.receiveShadow = true;
+      g.add(chMesh);
+
+      // 三橫桿淺灰金屬欄杆（水平平台段：z = zf..zf+gsPlatD；斜降階梯段：z = zf+gsPlatD..zf+gsTotalD）
+      const railOffsets = [0.22, 0.46, 0.70];
+      const platTopY = baseH + gsParapetH;
+      const botTopY = gsGroundY + gsParapetH;
+      for (const dy of railOffsets) {
+        // 平台水平段
+        const hBar = addMesh(g, new THREE.CylinderGeometry(0.022, 0.022, gsPlatD + 0.04, 10), gsRailMat, chX, platTopY + dy, zf + gsPlatD / 2, false);
+        hBar.rotation.x = Math.PI / 2;
+        // 階梯斜降段
+        const sBar = addMesh(g, new THREE.CylinderGeometry(0.022, 0.022, gsSlopeL + 0.04, 10), gsRailMat, chX, (platTopY + botTopY) / 2 + dy, zf + gsPlatD + gsRun / 2, false);
+        sBar.rotation.x = Math.PI / 2 + gsAng;
+      }
+      // 平台立柱（3 支）
+      for (let p = 0; p <= 2; p++) {
+        const pz = zf + 0.12 + p * ((gsPlatD - 0.12) / 2);
+        addMesh(g, new THREE.CylinderGeometry(0.024, 0.024, 0.72, 10), gsRailMat, chX, platTopY + 0.36, pz, false);
+      }
+      // 階梯斜段立柱（3 支）
+      for (let p = 1; p <= 3; p++) {
+        const t = p / 3;
+        const pz = zf + gsPlatD + t * (gsRun - 0.10);
+        const py = platTopY - t * (baseH - gsGroundY);
+        addMesh(g, new THREE.CylinderGeometry(0.024, 0.024, 0.72, 10), gsRailMat, chX, py + 0.36, pz, false);
       }
     }
     // （原 bsCanopyX 簡化雨棚與交通錐已於上方 4) 東側地下室 1:1 實景重建區塊以完整弧形雨棚、防水閘門與下沉樓梯取代）
