@@ -12,7 +12,7 @@
 //     - 自由飛行 (`fly`)：高空鳥瞰自由飛行，切回步行時自動尋找安全落腳點。
 // ============================================================================
 
-const PLAYER_RADIUS = 0.27;
+const PLAYER_RADIUS = 0.30;
 const PLAYER_EYE_H = 1.66;
 const PLAYER_HEAD_H = 1.76;
 const STEP_UP_MAX = 0.46;
@@ -67,6 +67,24 @@ export class WalkWorld {
 
   addWall(cx, cy, cz, w, h, d, xf = null, tag = '') {
     this.addSolid(cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2, cz - d / 2, cz + d / 2, xf, tag);
+  }
+
+  /**
+   * 登錄任意角度之線段牆體（如斜向校園圍牆、護欄），自動建立局部 OBB 座標轉換
+   */
+  addWallSegment(x1, z1, x2, z2, yBot, yTop, thick = 0.45, tag = '') {
+    const len = Math.hypot(x2 - x1, z2 - z1);
+    if (len < 0.05) return;
+    const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+    const cos = (x2 - x1) / len, sin = (z2 - z1) / len;
+    const xf = {
+      toLocal: (wx, wz) => {
+        const dx = wx - cx, dz = wz - cz;
+        return [dx * cos + dz * sin, -dx * sin + dz * cos];
+      },
+      toWorld: (lx, lz) => [cx + lx * cos - lz * sin, cz + lx * sin + lz * cos]
+    };
+    this.addSolid(-len / 2, len / 2, yBot, yTop, -thick / 2, thick / 2, xf, tag);
   }
 
   /**
@@ -242,13 +260,54 @@ export class WalkWorld {
     return false;
   }
 
-  resolveHorizontal(px, feetY, pz, radius = PLAYER_RADIUS, headH = PLAYER_HEAD_H) {
+  // 2D 線段 (x0,z0)->(x1,z1) 是否穿越任何實體碰撞盒（防止薄牆穿隧／反側彈出）
+  _segmentCrossesSolid(x0, z0, x1, z1, feetY, pad = 0.0, headH = PLAYER_HEAD_H) {
+    const yLo = feetY + STEP_UP_MAX;
+    const yHi = feetY + headH;
+    for (let i = 0; i < this.solids.length; i++) {
+      const b = this.solids[i];
+      if (b.maxY <= yLo || b.minY >= yHi) continue;
+      let ax = x0, az = z0, bx = x1, bz = z1;
+      if (b.xf) {
+        const p0 = b.xf.toLocal(x0, z0), p1 = b.xf.toLocal(x1, z1);
+        ax = p0[0]; az = p0[1]; bx = p1[0]; bz = p1[1];
+      }
+      const minX = b.minX - pad, maxX = b.maxX + pad;
+      const minZ = b.minZ - pad, maxZ = b.maxZ + pad;
+      // Slab intersection in 2D (t in [0, 1])
+      let tmin = 0, tmax = 1;
+      const dx = bx - ax, dz = bz - az;
+      if (Math.abs(dx) < 1e-8) {
+        if (ax < minX || ax > maxX) continue;
+      } else {
+        let t1 = (minX - ax) / dx, t2 = (maxX - ax) / dx;
+        if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+        tmin = Math.max(tmin, t1);
+        tmax = Math.min(tmax, t2);
+        if (tmin > tmax) continue;
+      }
+      if (Math.abs(dz) < 1e-8) {
+        if (az < minZ || az > maxZ) continue;
+      } else {
+        let t1 = (minZ - az) / dz, t2 = (maxZ - az) / dz;
+        if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+        tmin = Math.max(tmin, t1);
+        tmax = Math.min(tmax, t2);
+        if (tmin > tmax) continue;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  resolveHorizontal(px, feetY, pz, radius = PLAYER_RADIUS, headH = PLAYER_HEAD_H, prevX = null, prevZ = null) {
     let x = clamp(px, CAMPUS_BOUNDS.minX, CAMPUS_BOUNDS.maxX);
     let z = clamp(pz, CAMPUS_BOUNDS.minZ, CAMPUS_BOUNDS.maxZ);
     const yLo = feetY + STEP_UP_MAX;
     const yHi = feetY + headH;
+    const hasPrev = prevX !== null && prevZ !== null;
 
-    for (let iter = 0; iter < 3; iter++) {
+    for (let iter = 0; iter < 6; iter++) {
       let pushed = false;
       for (let i = 0; i < this.solids.length; i++) {
         const b = this.solids[i];
@@ -271,18 +330,35 @@ export class WalkWorld {
           let nlx = lx, nlz = lz;
           if (distSq > 1e-8) {
             const dist = Math.sqrt(distSq);
-            const push = radius - dist + 0.001;
+            const push = radius - dist + 0.002;
             nlx = lx + (dx / dist) * push;
             nlz = lz + (dz / dist) * push;
           } else {
-            // 圓心落在碰撞盒內部：朝最近邊界推出
-            const dL = lx - b.minX, dR = b.maxX - lx;
-            const dN = lz - b.minZ, dS = b.maxZ - lz;
-            const m = Math.min(dL, dR, dN, dS);
-            if (m === dL) nlx = b.minX - radius - 0.002;
-            else if (m === dR) nlx = b.maxX + radius + 0.002;
-            else if (m === dN) nlz = b.minZ - radius - 0.002;
-            else nlz = b.maxZ + radius + 0.002;
+            // 圓心落在碰撞盒內部：若有前一步位置，強制朝來源側推出，絕不穿透至薄牆另一側
+            let plx = lx, plz = lz;
+            if (hasPrev) {
+              if (b.xf) { const pp = b.xf.toLocal(prevX, prevZ); plx = pp[0]; plz = pp[1]; }
+              else { plx = prevX; plz = prevZ; }
+            }
+            if (hasPrev && (plx <= b.minX || plx >= b.maxX || plz <= b.minZ || plz >= b.maxZ)) {
+              const exL = plx <= b.minX ? (b.minX - plx) : -1;
+              const exR = plx >= b.maxX ? (plx - b.maxX) : -1;
+              const exN = plz <= b.minZ ? (b.minZ - plz) : -1;
+              const exS = plz >= b.maxZ ? (plz - b.maxZ) : -1;
+              const best = Math.max(exL, exR, exN, exS);
+              if (best === exL) nlx = b.minX - radius - 0.003;
+              else if (best === exR) nlx = b.maxX + radius + 0.003;
+              else if (best === exN) nlz = b.minZ - radius - 0.003;
+              else nlz = b.maxZ + radius + 0.003;
+            } else {
+              const dL = lx - b.minX, dR = b.maxX - lx;
+              const dN = lz - b.minZ, dS = b.maxZ - lz;
+              const m = Math.min(dL, dR, dN, dS);
+              if (m === dL) nlx = b.minX - radius - 0.003;
+              else if (m === dR) nlx = b.maxX + radius + 0.003;
+              else if (m === dN) nlz = b.minZ - radius - 0.003;
+              else nlz = b.maxZ + radius + 0.003;
+            }
           }
           if (b.xf) {
             const w = b.xf.toWorld(nlx, nlz);
@@ -399,22 +475,34 @@ export class WalkWorld {
     let feetY = state.feetY;
     let velY = state.velY || 0;
 
-    // 水平分步移動（每步最大 0.11m，徹底防止高速穿牆）
+    // 水平細步進移動（每步最大 0.05m，小於最薄隔間牆半厚，徹底杜絕高速穿牆）
     const totalDist = Math.hypot(moveDx, moveDz);
-    const steps = Math.max(1, Math.ceil(totalDist / 0.11));
+    const steps = Math.max(1, Math.ceil(totalDist / 0.05));
     const stepDx = moveDx / steps;
     const stepDz = moveDz / steps;
+
+    const tryStep = (tx, tz) => {
+      const [rx, rz] = this.resolveHorizontal(tx, feetY, tz, PLAYER_RADIUS, PLAYER_HEAD_H, x, z);
+      if (this._segmentCrossesSolid(x, z, rx, rz, feetY, 0.02)) return null;
+      if (this.isBlockedAt(rx, feetY, rz, PLAYER_RADIUS - 0.015)) return null;
+      return [rx, rz];
+    };
 
     for (let s = 0; s < steps; s++) {
       const nx = x + stepDx;
       const nz = z + stepDz;
-      const [rx, rz] = this.resolveHorizontal(nx, feetY, nz);
-      x = rx;
-      z = rz;
+      let next = tryStep(nx, nz);
+      // 銳角牆角備援：分別嘗試單軸滑行，不卡牆亦不穿牆
+      if (!next) next = tryStep(nx, z) || tryStep(x, nz);
+      if (next) {
+        x = next[0];
+        z = next[1];
+      }
       // 每個子步都檢查腳下樓梯高度，讓斜向爬梯極致平順
       const sup = this.getSupport(x, z, feetY);
       if (sup.onStair && sup.y > feetY && sup.y <= feetY + 0.55) {
-        feetY = lerp(feetY, sup.y, 0.45);
+        const nextY = lerp(feetY, sup.y, 0.45);
+        if (!this.isBlockedAt(x, nextY, z, PLAYER_RADIUS - 0.02)) feetY = nextY;
       }
     }
 
@@ -425,8 +513,9 @@ export class WalkWorld {
 
     if (diff > 0.002) {
       // 上樓梯或踏上台階：平滑快速抬升
-      feetY = lerp(feetY, sup.y, clamp(dt * 18, 0.18, 0.85));
-      if (Math.abs(sup.y - feetY) < 0.008) feetY = sup.y;
+      let nextY = lerp(feetY, sup.y, clamp(dt * 18, 0.18, 0.85));
+      if (Math.abs(sup.y - nextY) < 0.008) nextY = sup.y;
+      if (!this.isBlockedAt(x, nextY, z, PLAYER_RADIUS - 0.02)) feetY = nextY;
       velY = 0;
       onGround = true;
     } else if (diff >= -0.42 && velY <= 0) {
@@ -472,42 +561,72 @@ export class WalkWorld {
     return { x, y, z };
   }
 
-  // ---- 10. 從飛行／鳥瞰安全降落至地面或最近可站立樓層 ----
+  // ---- 10. 從飛行／鳥瞰直接精準降落至當前位置下方之地面、樓板或樓梯／坡道 ----
   findSafeWalkDrop(wx, wy, wz) {
     const cx = clamp(wx, CAMPUS_BOUNDS.minX + 1, CAMPUS_BOUNDS.maxX - 1);
     const cz = clamp(wz, CAMPUS_BOUNDS.minZ + 1, CAMPUS_BOUNDS.maxZ - 1);
 
-    // 找出 (x, z) 處所有在 wy 以下的可站立高度（由高到低嘗試）
+    // 找出 (x, z) 處所有在 wy 以下的可站立高度（含地面、樓板與樓梯／斜坡，由高到低嘗試）
     const candidateYs = (tx, tz) => {
       const ys = [this._groundFn(tx, tz, 0)];
+      const maxY = wy + 0.45;
       for (let i = 0; i < this.floors.length; i++) {
         const f = this.floors[i];
-        if (f.y > wy + 0.5) continue;
+        if (f.y > maxY) continue;
         let lx = tx, lz = tz;
         if (f.xf) { const p = f.xf.toLocal(tx, tz); lx = p[0]; lz = p[1]; }
         if (lx >= f.minX && lx <= f.maxX && lz >= f.minZ && lz <= f.maxZ) ys.push(f.y);
+      }
+      for (let i = 0; i < this.ramps.length; i++) {
+        const r = this.ramps[i];
+        if (r.minY > maxY) continue;
+        let lx = tx, lz = tz;
+        if (r.xf) { const p = r.xf.toLocal(tx, tz); lx = p[0]; lz = p[1]; }
+        if (lx >= r.minX && lx <= r.maxX && lz >= r.minZ && lz <= r.maxZ) {
+          const t = r.axis === 'x'
+            ? clamp((lx - r.minX) / Math.max(0.01, r.maxX - r.minX), 0, 1)
+            : clamp((lz - r.minZ) / Math.max(0.01, r.maxZ - r.minZ), 0, 1);
+          const ry = lerp(r.yStart, r.yEnd, t);
+          if (ry <= maxY) ys.push(ry);
+        }
       }
       ys.sort((a, b) => b - a);
       return ys;
     };
 
-    // 先在原地嘗試，再螺旋外擴最多 14m 尋找無阻擋落腳點
-    const offsets = [[0, 0]];
-    for (let r = 0.8; r <= 14.0; r += 0.8) {
-      const n = Math.max(8, Math.round(r * 4));
-      for (let k = 0; k < n; k++) {
-        const ang = (k / n) * Math.PI * 2;
-        offsets.push([Math.cos(ang) * r, Math.sin(ang) * r]);
+    // 1) 最優先：直接原地落點 (cx, cz)
+    const exactYs = candidateYs(cx, cz);
+    for (const fy of exactYs) {
+      if (!this.isBlockedAt(cx, fy, cz, PLAYER_RADIUS)) {
+        return { x: cx, feetY: fy, eyeY: fy + PLAYER_EYE_H, z: cz };
       }
     }
 
-    for (const [ox, oz] of offsets) {
-      const tx = clamp(cx + ox, CAMPUS_BOUNDS.minX + 1, CAMPUS_BOUNDS.maxX - 1);
-      const tz = clamp(cz + oz, CAMPUS_BOUNDS.minZ + 1, CAMPUS_BOUNDS.maxZ - 1);
-      const ys = candidateYs(tx, tz);
-      for (const fy of ys) {
-        if (!this.isBlockedAt(tx, fy, tz, PLAYER_RADIUS + 0.04)) {
-          return { x: tx, feetY: fy, eyeY: fy + PLAYER_EYE_H, z: tz };
+    // 2) 次優先：若原地僅貼近牆面／欄杆，微幅推出至牆邊（<= 0.9m）即落點，不遠距傳送
+    for (const fy of exactYs) {
+      const [rx, rz] = this.resolveHorizontal(cx, fy, cz, PLAYER_RADIUS + 0.02);
+      if (Math.hypot(rx - cx, rz - cz) <= 0.90 && !this.isBlockedAt(rx, fy, rz, PLAYER_RADIUS)) {
+        const sup = this.getSupport(rx, rz, fy);
+        const dropY = Math.abs(sup.y - fy) <= 0.65 ? sup.y : fy;
+        if (!this.isBlockedAt(rx, dropY, rz, PLAYER_RADIUS)) {
+          return { x: rx, feetY: dropY, eyeY: dropY + PLAYER_EYE_H, z: rz };
+        }
+      }
+    }
+
+    // 3) 若正下方為完全封閉核心（如廁所實體量體），以細緻螺旋向外尋找最近安全點
+    const radii = [0.35, 0.7, 1.1, 1.6, 2.2, 3.0, 4.0, 5.2, 6.5, 8.0, 10.0, 12.0, 14.0];
+    for (const r of radii) {
+      const n = Math.max(8, Math.round(r * 6));
+      for (let k = 0; k < n; k++) {
+        const ang = (k / n) * Math.PI * 2;
+        const tx = clamp(cx + Math.cos(ang) * r, CAMPUS_BOUNDS.minX + 1, CAMPUS_BOUNDS.maxX - 1);
+        const tz = clamp(cz + Math.sin(ang) * r, CAMPUS_BOUNDS.minZ + 1, CAMPUS_BOUNDS.maxZ - 1);
+        const ys = candidateYs(tx, tz);
+        for (const fy of ys) {
+          if (!this.isBlockedAt(tx, fy, tz, PLAYER_RADIUS + 0.02)) {
+            return { x: tx, feetY: fy, eyeY: fy + PLAYER_EYE_H, z: tz };
+          }
         }
       }
     }

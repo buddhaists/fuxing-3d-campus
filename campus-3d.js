@@ -3763,6 +3763,7 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
       addMesh(grp, new THREE.PlaneGeometry(3.6, 0.95), sportsBannerMat, bx, 1.05, -inwardSign * 0.06, false).rotation.y = inwardSign > 0 ? Math.PI : 0;
     }
     layerGroups.boundary.add(grp);
+    walkWorld.addWallSegment(x1, z1, x2, z2, 0, 2.2, 0.55, 'perimeter-wall');
   }
 
   // 司令台後小門：兩側白漆柱墩之間單扇白色直條鐵門（高約 1.6 m），門旁公告牌，門外為水泥坡道，
@@ -18295,8 +18296,17 @@ function buildNewBuilding() {
         walkWorld.addSolid(x2 - 0.14, x2 + 0.14, fy, fy + fh, zD, zA, xf, 'new-part-wall');
         walkWorld.addWallWithDoors('x', zD + 0.06, x1, x2, fy, fy + fh, 0.24, doors, xf, 'new-room-n-wall');
         walkWorld.addWallWithDoors('x', zA - 0.06, x1, x2, fy, fy + fh, 0.24, doors, xf, 'new-room-s-wall');
+        // 1F ②–④ 多功能辦公室與幼幼班 101 隔間牆（留寬門洞）
+        if (fl === 0 && a1 === 2) {
+          walkWorld.addWallWithDoors('z', x1 + 1.65, zD, zA, fy, fy + fh, 0.16, [{ pos: (zD + zA) / 2, width: zA - zD - 4.40, height: 2.16 }], xf, 'new-1f-office-part');
+        }
       }
     }
+
+    // 1F 結構高架基座實體碰撞（y = 0..y1F = 1.20m），防止戶外地面步行時穿入建築底部
+    walkWorld.addSolid(ax(1), ax(8), 0, y1F, zE, zA, xf, 'new-1f-plinth-main');
+    walkWorld.addSolid(ax(2), ax(8), 0, y1F, zA, zSouthCor, xf, 'new-1f-plinth-scor');
+    walkWorld.addSolid(ax(10), ax(11), 0, y1F, zG, zC, xf, 'new-1f-plinth-shared');
 
     // 1F 北側主入口 8 階迎賓階梯 (0.0 → +1.20m) + 平台 + 西棟↔新棟 1F/2F/3F 連通樓梯 (④–⑥, zF..zE)
     walkWorld.addRamp(entCx - 1.35, entCx + 1.35, zStair0, zF, 'z', 0.0, y1F, xf, { label: '新棟（幼兒園）· 北側入口階梯' });
@@ -18308,8 +18318,12 @@ function buildNewBuilding() {
       walkWorld.addFloor(-27.04, -24.25, 13.60, zE + 0.1, yW, xf, { label: `西棟↔新棟 ${flNum}F 交接平台` });
       walkWorld.addRamp(-24.31, -21.51, 13.60, zE + 0.1, 'x', yW, yN, xf, { label: `西棟↔新棟 ${flNum}F 連通階梯` });
       walkWorld.addFloor(-21.55, ax(6), 13.60, zE + 0.1, yN, xf, { label: `新棟（幼兒園）· ${flNum}F 西棟連通頂平台` });
+      // 西棟連通梯南側矮牆（防止由北走廊側穿入梯井）
+      walkWorld.addSolid(ax(4), -21.51, yW, yN + 1.20, zE - 0.14, zE + 0.14, xf, `new-wconn-s-wall-${flNum}f`);
     }
-    walkWorld.addSolid(ax(4), ax(7), y1F, yRF, zF - 0.14, zF + 0.14, xf, 'new-stair-n-wall');
+    // 1F 北門樓玻璃帷面（留出入口大門開口 entCx ± 1.15m），2F/3F 為完整北護牆
+    walkWorld.addWallWithDoors('x', zF, ax(4), ax(7), y1F, y2F, 0.28, [{ pos: entCx, width: 2.30, height: 2.30 }], xf, 'new-1f-ent-wall');
+    walkWorld.addSolid(ax(4), ax(7), y2F, yRF, zF - 0.14, zF + 0.14, xf, 'new-stair-n-wall');
 
     // 西側主樓梯間 (①–②, x = ax(1)..ax(2), z = zD..zA)：1F→2F (4.40m) → 3F (3.60m) 雙跑折返主樓梯
     {
@@ -27688,6 +27702,14 @@ function syncWalkHUD() {
   }
 }
 
+function setWalkCameraNear(isWalk) {
+  const targetNear = isWalk ? 0.10 : 0.4;
+  if (Math.abs(camera.near - targetNear) > 0.001) {
+    camera.near = targetNear;
+    camera.updateProjectionMatrix();
+  }
+}
+
 function startWalkMode(startPos = null, lookTarget = null, keepRoute = false) {
   stopTour(true);
   followingPedestrianIdx = -1;
@@ -27721,6 +27743,7 @@ function startWalkMode(startPos = null, lookTarget = null, keepRoute = false) {
   walkState.detachedFromRoute = !keepRoute;
   controls.enabled = false;
   camAnim = null;
+  setWalkCameraNear(true);
 
   const feetY = startPos[1] - WALK_CONSTANTS.PLAYER_EYE_H;
   walkState.phys = { x: startPos[0], feetY, z: startPos[2], velY: 0, onGround: true, onStair: false };
@@ -27760,6 +27783,7 @@ function startFlyMode(startPos = null, lookTarget = null) {
   walkState.detachedFromRoute = true;
   controls.enabled = false;
   camAnim = null;
+  setWalkCameraNear(false);
 
   camera.position.set(startPos[0], startPos[1], startPos[2]);
   const dx = lookTarget[0] - startPos[0];
@@ -27786,13 +27810,15 @@ function toggleFlyMode() {
   if (walkState.mode === 'walk') {
     walkState.mode = 'fly';
     routeWalkActive = false;
+    setWalkCameraNear(false);
     camera.position.y = Math.max(camera.position.y + 0.5, 2.2);
     document.getElementById('view-hint').textContent = '自由飛行模式 · WASD 飛行 · E/空白鍵上升 · Q/C 下降 · Shift 加速 · F 降落地面 · Esc 退出';
     syncWalkHUD();
-    showToast('已切換為自由飛行鳥瞰模式（按 F 可安全降落回地面步行）');
+    showToast('已切換為自由飛行鳥瞰模式（按 F 可直接原地降落回步行）');
   } else {
     const drop = walkWorld.findSafeWalkDrop(camera.position.x, camera.position.y, camera.position.z);
     walkState.mode = 'walk';
+    setWalkCameraNear(true);
     walkState.phys = { x: drop.x, feetY: drop.feetY, z: drop.z, velY: 0, onGround: true, onStair: false };
     camera.position.set(drop.x, drop.eyeY, drop.z);
     walkState.pitch = THREE.MathUtils.clamp(walkState.pitch, -0.82, 0.82);
@@ -27801,7 +27827,7 @@ function toggleFlyMode() {
     updateWalkCameraTarget();
     document.getElementById('view-hint').textContent = '地面步行 · WASD 移動 · ←/→ 轉向 · 點畫面鎖定滑鼠或拖曳環顧 · F 切換飛行 · Esc 退出';
     syncWalkHUD();
-    showToast(`已安全降落至地面：${walkWorld.getLocationLabel(drop.x, drop.feetY, drop.z)}`);
+    showToast(`已直接降落於此處：${walkWorld.getLocationLabel(drop.x, drop.feetY, drop.z)}`);
   }
 }
 
@@ -27825,6 +27851,7 @@ function exitWalkMode() {
   walkState.pointerLocked = false;
   routeWalkActive = false;
   resetWalkKeys();
+  setWalkCameraNear(false);
   controls.enabled = true;
   document.getElementById('walk-hud').hidden = true;
   document.getElementById('walk-pad').hidden = true;
