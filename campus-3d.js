@@ -1793,26 +1793,26 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
       return new THREE.MeshStandardMaterial({ map: t, roughness: 0.94 });
     };
 
-    // 2) 黑紅格紋安全橡膠地墊貼圖（50 cm 方形地墊拼接＋外圍深黑收邊，貼合實景照片 2）
+    // 2) 黑紅格紋安全橡膠地墊貼圖（50 cm 方形地墊拼接＋外圍深黑收邊，14×10 格貼合 7.2m×5.05m 實景比例）
     const makeRubberMatTex = () => {
-      const c = document.createElement('canvas'); c.width = c.height = 512;
+      const c = document.createElement('canvas'); c.width = 700; c.height = 500;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#181a1c'; ctx.fillRect(0, 0, 512, 512);
-      const nx = 10, ny = 9;
-      const bw = 512 / nx, bh = 512 / ny;
+      ctx.fillStyle = '#181a1c'; ctx.fillRect(0, 0, c.width, c.height);
+      const nx = 14, ny = 10;
+      const bw = c.width / nx, bh = c.height / ny;
       const blacks = ['#222528', '#26292d', '#1e2023', '#292c30'];
-      const maroons = ['#3b2525', '#442b2a', '#352223', '#4a2f2e'];
+      const maroons = ['#462828', '#522f2e', '#3d2424', '#5a3432'];
       let sd = 73; const rr = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
       for (let iy = 0; iy < ny; iy++) {
         for (let ix = 0; ix < nx; ix++) {
           const isBorder = (ix === 0 || iy === 0 || ix === nx - 1 || iy === ny - 1);
-          const isMaroon = !isBorder && (((ix + iy) % 2 === 1) ? rr() < 0.72 : rr() < 0.18);
+          const isMaroon = !isBorder && (((ix + iy) % 2 === 1) ? rr() < 0.72 : rr() < 0.22);
           const pal = isMaroon ? maroons : blacks;
           ctx.fillStyle = pal[Math.floor(rr() * pal.length)];
-          ctx.fillRect(ix * bw + 2, iy * bh + 2, bw - 4, bh - 4);
+          ctx.fillRect(ix * bw + 1.5, iy * bh + 1.5, bw - 3, bh - 3);
           // 橡膠細顆粒反光
           ctx.fillStyle = 'rgba(255,255,255,0.03)';
-          ctx.fillRect(ix * bw + 5, iy * bh + 5, bw - 10, bh - 10);
+          ctx.fillRect(ix * bw + 4, iy * bh + 4, bw - 8, bh - 8);
         }
       }
       const tex = new THREE.CanvasTexture(c);
@@ -2082,39 +2082,80 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     // （原 Section C 東側微丘草地已依 FSPS_Middle_004.png 移除，改為開闊連鎖磚步道）
 
     // ------------------------------------------------------------------------
-    // D. 東北角 5.7m × 6.9m 複合區（依 rect1191.png 一分為二，後段東移 +3.35m、南移 +0.90m）：
-    //    ・東半部 (x = 34.35 ～ 37.20，2.85m × 6.9m)：黑紅格紋安全橡膠地墊區（東緣無縫緊貼遊戲器材區）
-    //    ・西半部 (x = 31.50 ～ 34.35，2.85m × 6.9m)：平緣灰水泥緣石草地區（附綠蔭喬木與低矮自然灌木）
+    // D. 北棟東翼前庭景觀帶（依 2026-12 實景照片 1:1 比例重建，南緣切齊中央 4 格 10.8m 花磚主走道北緣 z = -13.20）：
+    //    ・北側灰紅連鎖磚走道 (x = 16.05 ～ 38.00, z = -20.475 ～ -18.25，寬 21.95m × 深 2.225m)：緊貼東翼採光井南緣
+    //    ・遊戲區北側窄條黃磚帶 (x = 38.00 ～ 48.80, z = -20.475 ～ -20.10，寬 10.80m × 深 0.375m)
+    //    ・東側草地區 (x = 24.00 ～ 30.80, z = -18.25 ～ -13.20，6.80m × 5.05m)：平緣灰水泥緣石＋喬木與紅綠灌木
+    //    ・黑紅格紋安全橡膠地墊 (x = 30.80 ～ 38.00, z = -18.25 ～ -13.20，7.20m × 5.05m)：東緣 x = 38.00 無縫緊貼遊戲器材區
+    //    ・白色雙人公園長椅：位於黑紅地墊西南角／草地東南角南緣，面向南側主走道
     // ------------------------------------------------------------------------
     const markD = nfg.children.length;
+    // 北側灰紅格紋連鎖磚走道貼圖（暖灰底連鎖磚＋紅磚方形點綴，貼合實景照片 20261202_070404 / 20261201_102833）
+    const makeNorthWalkBrickTex = () => {
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#736d68'; ctx.fillRect(0, 0, 256, 256);
+      const nx = 16, ny = 16;
+      const bw = 256 / nx, bh = 256 / ny;
+      const greys = ['#8d8a86', '#97948f', '#827f7b', '#a09d97', '#7b7874'];
+      const reds = ['#9e6358', '#a86b5f', '#925a50'];
+      let sd = 313; const rr = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+      for (let iy = 0; iy < ny; iy++) {
+        for (let ix = 0; ix < nx; ix++) {
+          const isAccent = (ix >= 6 && ix <= 9 && iy >= 6 && iy <= 9);
+          const isBorder = ((ix === 3 || ix === 12) && iy >= 3 && iy <= 12) || ((iy === 3 || iy === 12) && ix >= 3 && ix <= 12);
+          const pal = isAccent ? reds : greys;
+          ctx.fillStyle = isBorder ? '#6e6a66' : pal[Math.floor(rr() * pal.length)];
+          ctx.fillRect(ix * bw + 1, iy * bh + 1, bw - 2, bh - 2);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    };
+    {
+      const walkTex = makeNorthWalkBrickTex();
+      walkTex.repeat.set(21.95 / 2.2, 2.225 / 2.2);
+      const walkMat = new THREE.MeshStandardMaterial({ map: walkTex, roughness: 0.88 });
+      addBox(nfg, 21.95, 0.025, 2.225, walkMat, 27.025, yBase + 0.0125, -19.3625, false);
+      // 遊戲區北側緊鄰採光井的窄條暖黃磚道
+      const yBrickMat = new THREE.MeshStandardMaterial({ color: 0xc2ab76, roughness: 0.86 });
+      addBox(nfg, 10.80, 0.025, 0.375, yBrickMat, 43.40, yBase + 0.0125, -20.2875, false);
+    }
+
     const rubberMat = new THREE.MeshStandardMaterial({ map: makeRubberMatTex(), roughness: 0.90 });
-    // 東半部：安全橡膠地墊（2.85m × 6.90m）
-    addBox(nfg, 2.85, 0.07, 6.90, rubberMat, 35.775, yBase + 0.035, -16.95, false);
-    // 西半部：草地區（2.85m × 6.90m，平緣灰水泥緣石＋陽光草皮＋喬木灌木）
+    // 黑紅格紋安全橡膠地墊（7.20m × 5.05m，x = 30.80..38.00, z = -18.25..-13.20）
+    addBox(nfg, 7.20, 0.07, 5.05, rubberMat, 34.40, yBase + 0.035, -15.725, false);
+
+    // 東側草地區（6.80m × 5.05m，x = 24.00..30.80, z = -18.25..-13.20）
     {
       const curbW = 0.13, curbH = 0.075, lawnH = 0.055;
-      addBox(nfg, 2.85 - curbW * 2, lawnH, 6.90 - curbW * 2, makeLawnMat(2.85 / 2.4, 6.9 / 2.4), 32.925, yBase + lawnH / 2, -16.95, false);
-      addBox(nfg, 2.85, curbH, curbW, curbGreyMat, 32.925, yBase + curbH / 2, -13.50 - curbW / 2, false); // 南緣
-      addBox(nfg, 2.85, curbH, curbW, curbGreyMat, 32.925, yBase + curbH / 2, -20.40 + curbW / 2, false); // 北緣
-      addBox(nfg, curbW, curbH, 6.90, curbGreyMat, 31.50 + curbW / 2, yBase + curbH / 2, -16.95, false);  // 西緣
-      addBox(nfg, curbW, curbH, 6.90, curbGreyMat, 34.35 - curbW / 2, yBase + curbH / 2, -16.95, false);  // 東緣（與地墊分隔）
+      const gx = 27.40, gz = -15.725, gw = 6.80, gd = 5.05;
+      addBox(nfg, gw - curbW * 2, lawnH, gd - curbW * 2, makeLawnMat(gw / 2.4, gd / 2.4), gx, yBase + lawnH / 2, gz, false);
+      addBox(nfg, gw, curbH, curbW, curbGreyMat, gx, yBase + curbH / 2, -13.20 - curbW / 2, false); // 南緣
+      addBox(nfg, gw, curbH, curbW, curbGreyMat, gx, yBase + curbH / 2, -18.25 + curbW / 2, false); // 北緣
+      addBox(nfg, curbW, curbH, gd, curbGreyMat, 24.00 + curbW / 2, yBase + curbH / 2, gz, false);  // 西緣
+      addBox(nfg, curbW, curbH, gd, curbGreyMat, 30.80 - curbW / 2, yBase + curbH / 2, gz, false);  // 東緣（與地墊分隔）
+      // 北緣灰水泥收邊與方形金屬排水格柵（貼合實景照片 20261202_070404）
+      addBox(nfg, gw + 0.30, 0.034, 0.42, concreteStripMat, gx, yBase + 0.017, -18.46, false);
+      for (const rx of [25.10, 27.40, 29.70]) {
+        addBox(nfg, 0.38, 0.042, 0.38, grateMat, rx, yBase + 0.021, -18.46, false);
+      }
     }
-    addCourtyardTree(32.90, -16.80, 2.40, 2.65, { trunkR: 0.22, branches: 5, tallLush: true });
-    addNaturalShrub(32.85, -14.70, 0.50, 0.82, false);
-    addNaturalShrub(32.95, -19.10, 0.54, 0.90, false);
-    // 北緣與西緣灰水泥收邊與排水溝帶（附不鏽鋼方形排水格柵）
-    addBox(nfg, 6.10, 0.038, 0.62, concreteStripMat, 34.35, yBase + 0.019, -20.76, false);
-    for (let gIdx = 0; gIdx < 3; gIdx++) {
-      addBox(nfg, 0.40, 0.046, 0.40, grateMat, 32.15 + gIdx * 2.20, yBase + 0.023, -20.76, false);
-    }
-    addBox(nfg, 0.54, 0.038, 7.20, concreteStripMat, 31.18, yBase + 0.019, -16.95, false);
-    for (const gz of [-19.40, -16.95, -14.50]) {
-      addBox(nfg, 0.40, 0.046, 0.40, grateMat, 31.18, yBase + 0.023, gz, false);
-    }
-    // 白色雙人公園長椅（坐落於橡膠地墊西南角、面向中庭）
+    // 依實景照片配置東側草地植栽：東南側略斜喬木＋鄰近 2 叢綠灌木＋西側紅彩木、高挑綠灌木與圓球灌木
+    addCourtyardTree(29.35, -15.30, 2.35, 2.60, { trunkR: 0.21, lean: -0.09, leanX: 0.06, branches: 5, tallLush: true });
+    addNaturalShrub(29.85, -16.25, 0.56, 0.96, false);
+    addNaturalShrub(28.65, -16.75, 0.62, 1.05, false);
+    addNaturalShrub(26.35, -16.85, 0.62, 1.02, true);   // 紅彩木灌木
+    addNaturalShrub(26.45, -15.35, 0.72, 1.48, false);  // 較高挑綠灌木
+    addNaturalShrub(25.15, -16.10, 0.54, 0.88, false);  // 西北圓球灌木
+
+    // 白色雙人公園長椅（坐落於黑紅橡膠地墊西南角、面向南側幾何花磚主走道）
     {
       const wb = new THREE.Group();
-      wb.position.set(31.65, yBase + 0.04, -13.30);
+      wb.position.set(31.55, yBase + 0.07, -13.48);
       const whitePaintMat = new THREE.MeshStandardMaterial({ color: 0xf2f3f0, roughness: 0.48 });
       const legMat = new THREE.MeshStandardMaterial({ color: 0xcfd3d6, roughness: 0.4, metalness: 0.4 });
       for (let s = 0; s < 3; s++) {
@@ -2129,16 +2170,13 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
       nfg.add(wb);
     }
 
-    // 依「中庭草地區域分布圖02.png」與 Google Earth 衛星圖精準平移三區（由後往前切分確保索引穩定）
+    // 依「中庭草地區域分布圖02.png」與 Google Earth 衛星圖平移西側 A、B 兩區（D 區已直接建置於精準實景座標）
     const shiftRange = (from, to, dx, dz) => {
       const sub = new THREE.Group();
       sub.position.set(dx, 0, dz);
       for (const ch of nfg.children.slice(from, to)) sub.add(ch);
       nfg.add(sub);
     };
-    const endD = nfg.children.length;
-    // 依使用者指示：將遊戲場旁黑紅地墊與草地區向南移動，使北緣切齊東棟通往中庭樓梯北側（NORTH local z = -14.42）
-    shiftRange(markD, endD, 3.35, 5.98);
     shiftRange(markB, markD, -0.68, 0.0);
     shiftRange(markA, markB, -0.50, 0.0);
   }
@@ -2305,8 +2343,9 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
 {
   const pg = new THREE.Group();
   pg.userData = { landmarkId: 'playground-zone' };
-  // 位置：依使用者指示暫先南移，使北緣（含緣石 z = -14.42）切齊東棟通往中庭樓梯北側（NORTH local z = -14.42），保留北側東翼 5.7m 地下室完整通道
-  const px = 44.75, pz = -9.65;
+  // 位置：依 2026-12 實景照片修正，南緣切齊花磚主走道北緣（z = -13.20）、西緣無縫平接黑紅地墊（x = 38.00），
+  //       北緣延伸至採光井窄條黃磚帶南緣（z = -20.10），東緣至 x = 48.80 貼近東棟前花台
+  const px = 43.40, pz = -16.65;
   pg.position.y = 0.16 - COURTYARD_SINK.D;   // 中庭鋪面（已下沉）之上
 
   const postGreen = new THREE.MeshStandardMaterial({ color: 0x3aa346, roughness: 0.38, metalness: 0.1 });
@@ -2319,7 +2358,6 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
   const blackDeck = new THREE.MeshStandardMaterial({ color: 0x26282a, roughness: 0.7 });
   const leafGreen = new THREE.MeshStandardMaterial({ color: 0x5cc261, roughness: 0.4, side: THREE.DoubleSide });
   const rockGrey = new THREE.MeshStandardMaterial({ color: 0x8e9396, roughness: 0.75 });
-  const curbMat = new THREE.MeshStandardMaterial({ color: 0xd2d6dc, roughness: 0.8 });
   const canvasMat = (w, h, draw, opts = {}) => {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     draw(c.getContext('2d'), w, h);
@@ -2328,34 +2366,55 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
   };
   const P = (x, y, z) => [px + x, y, pz + z];
 
-  // 1) 彩色 EPDM 安全地墊（8.4m × 9.3m，青綠底、米色寬弧帶、彩繪小鳥／小魚）
-  const matW = 8.4, matD = 9.3;
+  // 1) 彩色 EPDM 安全地墊（10.8m × 6.9m，青綠底、米白寬弧帶、西南側紫色鱷魚與北側彩繪小鳥，與黑紅地墊無縫平接）
+  const matW = 10.8, matD = 6.9;
   {
-    const m = canvasMat(1420, 920, (ctx, W, H) => {
-      ctx.fillStyle = '#3c7564'; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = '#c4b285'; ctx.lineCap = 'round';
-      [[0.15, 0.9, 0.6, 0.1, 120], [0.45, 1.0, 0.95, 0.25, 140], [-0.1, 0.55, 0.3, -0.05, 110]].forEach(([x1, y1, x2, y2, lw]) => {
+    const m = canvasMat(1440, 920, (ctx, W, H) => {
+      // 青綠底色（貼合實景照片偏柔和藍綠色）
+      ctx.fillStyle = '#4c8e7c'; ctx.fillRect(0, 0, W, H);
+      // 北側與西側米白寬色帶（實景照片 20261201_102833 & 20261202_070404）
+      ctx.fillStyle = '#e4ddcc';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W * 0.48, 0); ctx.quadraticCurveTo(W * 0.32, H * 0.42, 0, H * 0.62); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#dfd5be'; ctx.lineCap = 'round';
+      [[0.18, 0.95, 0.78, 0.08, 120], [0.52, 1.0, 1.02, 0.32, 130]].forEach(([x1, y1, x2, y2, lw]) => {
         ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x1 * W, y1 * H);
-        ctx.quadraticCurveTo((x1 + x2) / 2 * W + 120, (y1 + y2) / 2 * H, x2 * W, y2 * H); ctx.stroke();
+        ctx.quadraticCurveTo((x1 + x2) / 2 * W + 90, (y1 + y2) / 2 * H, x2 * W, y2 * H); ctx.stroke();
       });
-      let sd = 5; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-      const cols = ['#5d9bd8', '#c58aa9', '#efece4', '#8d86c9', '#5d9bd8', '#c58aa9'];
-      for (let i = 0; i < 16; i++) {
-        const x = 80 + r() * (W - 160), y = 80 + r() * (H - 160);
-        if (Math.abs(x - W / 2) < 420 && Math.abs(y - H / 2) < 170) continue;    // 器材正下方不畫
-        ctx.save(); ctx.translate(x, y); ctx.rotate(r() * Math.PI * 2); ctx.scale(0.8 + r() * 0.5, 0.8 + r() * 0.5);
-        ctx.fillStyle = cols[i % cols.length];
-        ctx.beginPath(); ctx.moveTo(-80, 0); ctx.quadraticCurveTo(-20, -30, 60, -8); ctx.lineTo(95, -40); ctx.lineTo(80, 0); ctx.lineTo(95, 40); ctx.lineTo(60, 8); ctx.quadraticCurveTo(-20, 30, -80, 0); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(-10, -12); ctx.lineTo(10, -60); ctx.lineTo(25, -12); ctx.fill();     // 翅膀
+      // 西南側標誌性紫色鱷魚彩繪（緊鄰黑紅地墊，對齊實景照片 連鎖磚20261201_102817）
+      ctx.save();
+      ctx.translate(W * 0.16, H * 0.78);
+      ctx.rotate(-0.12);
+      ctx.fillStyle = '#9f94bc';
+      ctx.beginPath();
+      ctx.ellipse(-30, 0, 165, 44, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(145, -8, 68, 28, -0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(125, -24, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); ctx.arc(128, -24, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#dfd8eb'; ctx.lineWidth = 6;
+      for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(-40 + k * 24, -22); ctx.lineTo(-40 + k * 24, 16); ctx.stroke(); }
+      ctx.restore();
+      // 彩繪小鳥群（藍、灰、粉紅、白，主要分布於北側與東側）
+      const birds = [
+        [0.14, 0.20, '#4f9bd6', 0.3, 1.05], [0.27, 0.16, '#9fa8b2', -0.2, 0.95],
+        [0.42, 0.14, '#4f9bd6', 0.4, 1.0],  [0.58, 0.18, '#c58aa9', -0.4, 0.9],
+        [0.74, 0.16, '#efece4', 0.2, 1.0],  [0.86, 0.24, '#4f9bd6', -0.3, 0.95],
+        [0.12, 0.44, '#efece4', -0.5, 0.9], [0.88, 0.72, '#c58aa9', 0.5, 0.9],
+        [0.76, 0.84, '#4f9bd6', -0.2, 0.95]
+      ];
+      birds.forEach(([fx, fy, col, rot, sc]) => {
+        ctx.save(); ctx.translate(fx * W, fy * H); ctx.rotate(rot); ctx.scale(sc, sc);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.moveTo(-70, 0); ctx.quadraticCurveTo(-18, -26, 52, -7); ctx.lineTo(82, -34); ctx.lineTo(70, 0); ctx.lineTo(82, 34); ctx.lineTo(52, 7); ctx.quadraticCurveTo(-18, 26, -70, 0); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-8, -10); ctx.lineTo(10, -52); ctx.lineTo(24, -10); ctx.fill();
         ctx.fillStyle = '#1b1b1b';
-        ctx.beginPath(); ctx.moveTo(80, 0); ctx.lineTo(95, -40); ctx.lineTo(118, -46); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(80, 0); ctx.lineTo(95, 40); ctx.lineTo(118, 46); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(70, 0); ctx.lineTo(82, -34); ctx.lineTo(102, -40); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(70, 0); ctx.lineTo(82, 34); ctx.lineTo(102, 40); ctx.closePath(); ctx.fill();
         ctx.restore();
-      }
+      });
     }, { side: THREE.FrontSide, roughness: 0.85 });
-    addBox(pg, matW, 0.08, matD, m, px, 0.04, pz, false);
-    [[0, -matD / 2 - 0.12, matW + 0.5, 0.25], [0, matD / 2 + 0.12, matW + 0.5, 0.25], [-matW / 2 - 0.12, 0, 0.25, matD + 0.5], [matW / 2 + 0.12, 0, 0.25, matD + 0.5]]
-      .forEach(([ox, oz, w, d]) => addBox(pg, w, 0.14, d, curbMat, px + ox, 0.07, pz + oz, false));
+    // 與黑紅安全地墊等高（0.07m）無縫平接，不設四周粗厚水泥緣石
+    addBox(pg, matW, 0.07, matD, m, px, 0.035, pz, false);
   }
 
   const post = (x, z, h) => {
@@ -2577,15 +2636,10 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     });
   }
 
-  // 9) 周邊：白色公園長椅、6–12 歲遊具使用告示牌
+  // 9) 周邊：6–12 歲遊具使用告示牌（白色公園長椅已依實景照片置於黑紅地墊西南角）
   {
-    const benchWhite = new THREE.MeshStandardMaterial({ color: 0xf2f2ef, roughness: 0.45 });
-    const bx = px + 5.6, bz = pz + matD / 2 - 0.9;
-    for (let i = 0; i < 4; i++) addBox(pg, 1.5, 0.035, 0.09, benchWhite, bx, 0.45, bz - 0.15 + i * 0.11);
-    for (let i = 0; i < 3; i++) addBox(pg, 1.5, 0.09, 0.03, benchWhite, bx, 0.6 + i * 0.12, bz + 0.27);
-    [-0.68, 0.68].forEach(o => { addBox(pg, 0.05, 0.45, 0.5, benchWhite, bx + o, 0.225, bz + 0.05); addBox(pg, 0.05, 0.25, 0.05, benchWhite, bx + o, 0.68, bz - 0.15); });
     const wood = new THREE.MeshStandardMaterial({ color: 0x5b3b26, roughness: 0.8 });
-    const sx = px + 3.5, sz = pz + matD / 2 - 0.3;
+    const sx = px + 4.3, sz = pz + matD / 2 - 0.35;
     [-0.42, 0.42].forEach(o => addBox(pg, 0.08, 1.6, 0.08, wood, sx + o, 0.8, sz));
     addBox(pg, 0.9, 0.85, 0.05, wood, sx, 1.15, sz);
     addMesh(pg, new THREE.PlaneGeometry(0.76, 0.72), canvasMat(152, 144, (ctx) => {
@@ -26908,7 +26962,7 @@ const ROUTE_NODES = {
   'east-south-mosaic': [760, 315],
   'breezeway-hub':   [735, 205],
   'courtyard-east':  [695, 205],
-  'playground-zone': [682, 162],
+  'playground-zone': [679, 176],
   'north-building':  [575, 155],
   'courtyard-plaza': [578, 211],
   'south-building':  [605, 270],
