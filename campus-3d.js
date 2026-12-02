@@ -1193,23 +1193,22 @@ function addBox(parent, w, h, d, mat, x, y, z, cast = true) {
 // 3. BUILD GROUND, COMMUTER WALKWAY BUFFER, ROADS, COURTYARD, BOUNDARY & CONTEXT
 // ============================================================================
 // 下沉中庭（v2.12.0）：中庭比東棟穿堂低約 0.9 m、比前庭低約 0.75 m（依現場：穿堂前僅一階，中庭低於穿堂約 1 m）
-// v2.12.40 下沉中庭改為四邊形：北緣沿北棟南側採光井外緣（北棟局部 z = −24.0），東緣沿東棟後走廊（東棟局部 x = 52.6），
-//   西緣 x = −17.2、南緣 z = 2.7 不變；x1..x2 / z1..z2 為外接矩形
+// 西緣直接切齊西棟（育樂樓）東立面（西棟局部 x = −24.31），讓西棟前庭與中庭花磚廣場完全齊平、無高度落差；
+// 北緣沿北棟南側採光井外緣（北棟局部 z = −24.0），東緣沿東棟後走廊（東棟局部 x = 52.6），南緣沿南棟局部 z = 0.2
 const COURTYARD_SINK = (() => {
-  const XW = -17.2, ZS_LOCAL = 0.2, ZN_LOCAL = -24.0, XE_LOCAL = 52.6;
+  const ZS_LOCAL = 0.2, ZN_LOCAL = -24.0, XE_LOCAL = 52.6;
   const nA = NORTH_XF.toWorld(-60, ZN_LOCAL), nB = NORTH_XF.toWorld(80, ZN_LOCAL);
   const eA = EAST_XF.toWorld(XE_LOCAL, -60), eB = EAST_XF.toWorld(XE_LOCAL, 40);
   const sA = SOUTH_XF.toWorld(-60, ZS_LOCAL), sB = SOUTH_XF.toWorld(80, ZS_LOCAL);
-  const zOn = (a, b, x) => a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
-  const xOn = (a, b, z) => a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]);
+  const wA = WEST_XF.toWorld(-24.31, -30), wB = WEST_XF.toWorld(-24.31, 20);
   const cross = (p1, p2, p3, p4) => {
     const d = (p1[0] - p2[0]) * (p3[1] - p4[1]) - (p1[1] - p2[1]) * (p3[0] - p4[0]);
     const a = p1[0] * p2[1] - p1[1] * p2[0], b = p3[0] * p4[1] - p3[1] * p4[0];
     return [(a * (p3[0] - p4[0]) - (p1[0] - p2[0]) * b) / d, (a * (p3[1] - p4[1]) - (p1[1] - p2[1]) * b) / d];
   };
-  const NW = [XW, zOn(nA, nB, XW)], NE = cross(nA, nB, eA, eB), SE = cross(sA, sB, eA, eB), SW = [XW, zOn(sA, sB, XW)];
+  const NW = cross(nA, nB, wA, wB), NE = cross(nA, nB, eA, eB), SE = cross(sA, sB, eA, eB), SW = cross(sA, sB, wA, wB);
   const poly = [NW, NE, SE, SW];   // 順時針（俯視，z 向南）
-  return { poly, x1: XW, x2: Math.max(NE[0], SE[0]), z1: Math.min(NW[1], NE[1]), z2: Math.max(SE[1], SW[1]), D: 0.75 };
+  return { poly, x1: Math.min(NW[0], SW[0]), x2: Math.max(NE[0], SE[0]), z1: Math.min(NW[1], NE[1]), z2: Math.max(SE[1], SW[1]), D: 0.75 };
 })();
 window.COURTYARD_SINK = COURTYARD_SINK;
 // 凸四邊形內判斷；m > 0 外擴、m < 0 內縮
@@ -1256,8 +1255,7 @@ const COURTYARD_BASE_HOLE = (() => {
     NEW_XF.toWorld(-6.72, 8.70),
     NEW_XF.toWorld(-6.72, 15.918),
     NEW_XF.toWorld(-23.50, 15.918),
-    NEW_XF.toWorld(-23.50, 7.80),
-    [-17.2, -3.70]
+    WEST_XF.toWorld(-24.31, 3.90)
   ];
 })();
 const COURTYARD_PAVER_POLY = (() => {
@@ -1464,7 +1462,7 @@ const westWallXAtPy = py => { for (let i = 0; i < WEST_WALL_PX.length - 1; i++) 
     else turfShape.lineTo(X(px), -Z(py));
   });
   turfShape.closePath();
-  { const th = new THREE.Path(); NEW_RAMP_HOLE.forEach(([x, z], i) => (i ? th.lineTo(x, -z) : th.moveTo(x, -z))); th.closePath(); turfShape.holes.push(th); }   // v2.12.99 坡道
+  // sportsTurfPts 東緣為 X(412) = -26.0 m（位於西棟西側），與中庭／新棟前庭無交集，不需加挖 NEW_RAMP_HOLE（避免 Earcut 外置孔洞反轉成浮空綠片）
   const turfMesh = new THREE.Mesh(
     new THREE.ShapeGeometry(turfShape),
     new THREE.MeshStandardMaterial({ map: makeCampusLawnTexture(), roughness: 0.88, side: THREE.DoubleSide })
@@ -2231,17 +2229,17 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     const stepMat = new THREE.MeshStandardMaterial({ color: 0xd5d2ca, roughness: 0.72 });
     const noseMat = new THREE.MeshStandardMaterial({ color: 0x3a3c3e, roughness: 0.85 });
     const grp = new THREE.Group();
-    // 依實景照片 20261124_071645.jpg：育樂樓前庭（z = −19.8 ～ −3.7）無高差擋土牆與 5 階白樓梯，
-    //   同心方形連鎖磚由中庭一路平順延伸至育樂樓前柱線；僅於北側（z < −19.8）與南側新棟花園（z > −3.7）保留側緣擋牆
-    const flights = { N: [], S: [[-1.5, 3.0], [31.0, 3.0]], W: [[-11.75, 16.1]] };
+    // 西側育樂樓前庭已完全整平至與下沉中庭花磚廣場同高（yC = 0.16 − COURTYARD_SINK.D = −0.59 m），
+    // 無高低差、無斜坡隆起、無擋土牆；僅於育樂樓東柱線（x = −24.31）設 5 階台階與 3.0m 寬無障礙斜坡銜接 1F (+0.25m)
+    const flights = { N: [], S: [[-1.5, 3.0], [31.0, 3.0]], W: [] };
     const n = Math.max(2, Math.round(H / 0.15)), r = H / n, tr = 0.32;
     // 依開口切分牆段（北緣同步扣除北棟前側西翼 1.8m 遮雨棚、中央大階梯與東側 5.7m 地下室 x = -17.45..43.00；
-    //   南緣扣除新棟前庭草地區 x < -4.22；西緣扣除新棟前庭草地區 z > -3.70，與中庭同高無擋土牆）
+    //   南緣扣除新棟前庭草地區 x < -4.22；西緣全段直抵西棟東立面，不設擋土牆）
     const run = (side, a1, a2) => {
+      if (side === 'W') return [];
       const gaps = (flights[side] || []).map(([c, w]) => [c - w / 2, c + w / 2]);
       if (side === 'N') gaps.push([-17.45, 43.00]);
       if (side === 'S') gaps.push([-40.0, -4.22]);
-      if (side === 'W') gaps.push([-3.70, 20.0]);
       gaps.sort((p, q) => p[0] - q[0]);
       let cur = a1; const segs = [];
       gaps.forEach(([g1, g2]) => { if (g1 > cur) segs.push([cur, g1]); cur = Math.max(cur, g2); });
@@ -2269,8 +2267,7 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     };
     run('N', nwL[0] - t, neL[0]).forEach(([a, b]) => wall('N', a, b));
     run('S', swL[0] - t, seL[0]).forEach(([a, b]) => wall('S', a, b));
-    run('W', C.poly[0][1], C.poly[3][1]).forEach(([a, b]) => wall('W', a, b));
-    // 台階：自中庭邊緣向內下行（西側育樂樓前改採平順連鎖磚斜坡前庭，不設階梯）
+    // 台階：自中庭邊緣向內下行
     const flight = (side, c, w) => {
       if (side === 'W') return;
       for (let k = 0; k < n; k++) {
@@ -2283,132 +2280,67 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     };
     Object.entries(flights).forEach(([side, list]) => list.forEach(([c, w]) => flight(side, c, w)));
 
-    // 西棟（育樂樓）前庭平整延續之同心方形波浪連鎖磚鋪面與 3m×1m 無障礙斜坡
-    // （依使用者描述與實景照片 20261201_102119.jpg / 20261201_142618.jpg：
-    //   西棟 1F 地坪 y1F = 0.25m，西棟前中庭地坪 yWestTop = 0.10m，精準保持 15cm 一層階梯高度差；
-    //   面對育樂樓左下方設 3.0m 寬 × 1.0m 長之實體水泥無障礙斜坡，並以平順無折線緩坡銜接下沉中庭 yC）
+    // 西棟（育樂樓）東側銜接設施（前庭地坪完全平齊中庭 yC = −0.59m，無任何隆起斜坡或高度落差）：
+    //   1) 育樂樓東柱線（x = −24.31）5 階入口台階（由平整中庭 yC = −0.59m 升至西棟 1F 地坪 y1F = +0.25m）
+    //   2) Bay 5（國際柑仔店前，rZc = +0.94）3.0m 寬無障礙水泥斜坡（由 yC = −0.59m 平順升至 y1F = +0.25m）
+    //   3) 西南側新棟花園北緣 5 面白色植物解說牌與育樂樓東北角修剪灌木（全數平貼 yC = −0.59m）
     {
-      const zN_w = -19.8, zS_w = -3.7;
+      const zS_w = -3.7;
       const wFaceN = WEST_XF.toWorld(-24.31, -14.2);
       const wFaceS = WEST_XF.toWorld(-24.31, 6.8);
       const xWAtZ = z => wFaceN[0] + (wFaceS[0] - wFaceN[0]) * ((z - wFaceN[1]) / ((wFaceS[1] - wFaceN[1]) || 1));
-      const xWN = xWAtZ(zN_w), xWS = xWAtZ(zS_w);
-      const xE0 = -17.6;         // 西棟前完全平整區東緣（距育樂樓柱線約 3.5~4.2m 全平鋪）
-      const xE1 = -9.6;          // 8.0m 超平緩餘弦緩坡匯入下沉中庭 yC，平滑法線無明顯陰影折帶
-      const yWestTop = 0.10;     // 精準低於育樂樓 1F (y1F = 0.25) 15 公分（一層階梯高度差）
+      const xWS = xWAtZ(zS_w);
+      const yGround = yC;       // −0.59 m（與下沉中庭花磚廣場完全同高）
+      const y1F_w = 0.25;       // 西棟 1F 地坪標高 (+0.25 m)
+      const rH = y1F_w - yGround; // 0.84 m
 
-      // 連續平順高程函式（平鋪區 yWestTop → 餘弦緩坡 → 下沉中庭 yC）
-      const apronY = x => {
-        if (x <= xE0) return yWestTop;
-        if (x >= xE1) return yC + 0.004;
-        const t = (x - xE0) / (xE1 - xE0);
-        const s = 0.5 - 0.5 * Math.cos(Math.PI * t);
-        return yWestTop + (yC + 0.004 - yWestTop) * s;
-      };
-      window.__westForecourtHeight = (wx, wz) => {
-        if (wz < zN_w - 0.5 || wz > zS_w + 0.5) return null;
-        const xw = xWAtZ(wz);
-        if (wx < xw - 0.2 || wx > xE1 + 0.1) return null;
-        return apronY(wx);
-      };
-
-      // (1) 平整延續之幾何波浪連鎖磚前庭鋪面（索引式網格＋平滑法線，消除生硬折線與高低不平）
-      const SEGS = 16;
-      const posArr = [], uvArr = [], idxArr = [];
-      const addVert = (x, y, z) => {
-        const idx = posArr.length / 3;
-        posArr.push(x, y, z);
-        const [lx, lz] = NORTH_XF.toLocal(x, z);
-        uvArr.push(lx, lz);
-        return idx;
-      };
-      // 列 0：貼齊育樂樓東柱線 (xWN..xWS)，列 1..SEGS+1：xE0 → xE1 均分
-      const cols = [];
-      cols.push([addVert(xWN, yWestTop, zN_w), addVert(xWS, yWestTop, zS_w)]);
-      for (let i = 0; i <= SEGS; i++) {
-        const tx = i / SEGS;
-        const x = xE0 + (xE1 - xE0) * tx;
-        const y = apronY(x);
-        cols.push([addVert(x, y, zN_w), addVert(x, y, zS_w)]);
-      }
-      for (let i = 0; i < cols.length - 1; i++) {
-        const [n0, s0] = cols[i];
-        const [n1, s1] = cols[i + 1];
-        idxArr.push(n0, s1, n1, n0, s0, s1);
-      }
-      const apronGeo = new THREE.BufferGeometry();
-      apronGeo.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
-      apronGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvArr, 2));
-      apronGeo.setIndex(idxArr);
-      apronGeo.computeVertexNormals();
-      const apronMesh = new THREE.Mesh(apronGeo, brickMat);
-      apronMesh.receiveShadow = true;
-      grp.add(apronMesh);
-
-      // 南北兩側混凝土裙邊收頭（封閉緩坡側緣，杜絕任何視角出現懸空縫隙）
-      const sideSkirtMat = new THREE.MeshStandardMaterial({ color: 0xc2beb4, roughness: 0.86 });
-      const buildSideSkirt = (zEdge, xStart, flip) => {
-        const sp = [], si = [];
-        const xs = [xStart];
-        for (let i = 0; i <= SEGS; i++) xs.push(xE0 + (xE1 - xE0) * (i / SEGS));
-        xs.forEach(x => {
-          sp.push(x, apronY(x), zEdge);
-          sp.push(x, yC - 0.04, zEdge);
-        });
-        for (let i = 0; i < xs.length - 1; i++) {
-          const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
-          if (flip) si.push(a, c, b, b, c, d);
-          else si.push(a, b, c, b, d, c);
-        }
-        const sg = new THREE.BufferGeometry();
-        sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
-        sg.setIndex(si);
-        sg.computeVertexNormals();
-        const sm = new THREE.Mesh(sg, sideSkirtMat);
-        sm.receiveShadow = true;
-        grp.add(sm);
-      };
-      buildSideSkirt(zN_w, xWN, true);
-      buildSideSkirt(zS_w, xWS, false);
-
-      // (2) 面對育樂樓左下方之 3.0m 寬 × 1.0m 長無障礙水泥斜坡（精準克服 15cm 一層階梯高差：y = 0.25 → 0.10）
-      //     位於 Bay 5（國際柑仔店前，zCol[5] = -1.062 ～ zCol[4] = +2.938，中心 z = +0.94）
+      // (1) 西棟東側台階（避開 Bay 5 無障礙斜坡區 z = -0.56..2.44）＋ Bay 5 3.0m 寬無障礙水泥斜坡
       {
         const westRampGrp = new THREE.Group();
         const rX0 = -24.31;     // 育樂樓東柱線（1F 地坪緣 y = 0.25）
-        const rLen = 1.00;      // 斜坡長度 1.00m（向東延伸至中庭地面 y = 0.10）
+        const rLen = 3.20;      // 斜坡長度 3.20m（由中庭平整地坪 yC = -0.59 平順升至 y1F = 0.25）
         const rW = 3.00;        // 斜坡淨寬 3.00m（沿育樂樓南北向）
-        const rH = 0.15;        // 15 公分高差（0.25 - 0.10）
         const rZc = 0.94;       // 面對育樂樓左下方（Bay 5 中央，避開兩側圓柱）
         const rampConcreteMat = new THREE.MeshStandardMaterial({ color: 0xd0cdc4, roughness: 0.78 });
         const rampWingMat     = new THREE.MeshStandardMaterial({ color: 0xc2bfb6, roughness: 0.82 });
         const grooveMat       = new THREE.MeshStandardMaterial({ color: 0x9c9990, roughness: 0.90, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 
-        // 實體直角三角柱斜坡主體（左高 0.15m 切齊 1F 地坪，右低 0.00m 切齊中庭連鎖磚 y = 0.10）
+        // 東側入口 5 階連續台階（Bays 6–9 川堂段 z = -14.192..-0.56、以及斜坡南側至新棟花圃前 z = 2.44..3.94）
+        const nSt = 5, stR = rH / nSt, stTr = 0.30;
+        [[-14.192, rZc - rW / 2], [rZc + rW / 2, 3.94]].forEach(([za, zb]) => {
+          const segW = zb - za, segCz = (za + zb) / 2;
+          if (segW <= 0.1) return;
+          for (let k = 0; k < nSt; k++) {
+            const topY = y1F_w - k * stR;
+            const hBox = topY - yGround;
+            const sx = rX0 + (k + 0.5) * stTr;
+            addBox(westRampGrp, stTr, hBox, segW, stepMat, sx, yGround + hBox / 2, segCz);
+            addBox(westRampGrp, 0.04, 0.012, segW, noseMat, sx + stTr / 2 - 0.02, topY + 0.006, segCz, false);
+          }
+        });
+
+        // 實體直角三角柱無障礙斜坡主體（西高切齊 1F 地坪 y = 0.25，東低切齊平整中庭花磚 yC = -0.59）
         const rShape = new THREE.Shape();
         rShape.moveTo(0, 0);
         rShape.lineTo(rLen, 0);
         rShape.lineTo(0, rH);
         rShape.closePath();
         const rGeo = new THREE.ExtrudeGeometry(rShape, { depth: rW, bevelEnabled: false });
-        rGeo.translate(rX0, yWestTop, rZc - rW / 2);
+        rGeo.translate(rX0, yGround, rZc - rW / 2);
         const rMesh = new THREE.Mesh(rGeo, rampConcreteMat);
         rMesh.receiveShadow = true;
         rMesh.castShadow = true;
         westRampGrp.add(rMesh);
 
-        // 兩側 0.18m 外擴斜翼收邊（防止行人絆倒之標準無障礙緩翼）
-        const wingW = 0.18;
+        // 兩側 0.20m 外擴斜翼收邊（防止行人絆倒之無障礙緩翼）
+        const wingW = 0.20;
         [-1, 1].forEach(sgn => {
           const zInner = rZc + sgn * (rW / 2);
           const zOuter = zInner + sgn * wingW;
           const wv = new Float32Array([
-            rX0, yWestTop + rH, zInner,
-            rX0 + rLen, yWestTop, zInner,
-            rX0, yWestTop, zOuter,
-            rX0, yWestTop, zInner,
-            rX0 + rLen, yWestTop, zInner,
-            rX0, yWestTop, zOuter,
+            rX0, yGround + rH, zInner,
+            rX0 + rLen, yGround, zInner,
+            rX0, yGround, zOuter,
           ]);
           const wGeo = new THREE.BufferGeometry();
           wGeo.setAttribute('position', new THREE.BufferAttribute(wv, 3));
@@ -2419,31 +2351,28 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
           westRampGrp.add(wMesh);
         });
 
-        // 坡面橫向防滑細刻紋（6 道）與頂緣深灰止滑收邊條
+        // 坡面橫向防滑細刻紋（10 道）與頂緣深灰止滑收邊條
         const slopeAngle = Math.atan2(rH, rLen);
-        for (let gIdx = 1; gIdx <= 6; gIdx++) {
-          const t = gIdx / 7;
+        for (let gIdx = 1; gIdx <= 10; gIdx++) {
+          const t = gIdx / 11;
           const gx = rX0 + rLen * t;
-          const gy = yWestTop + rH * (1 - t) + 0.003;
+          const gy = yGround + rH * (1 - t) + 0.003;
           const grv = addBox(westRampGrp, 0.018, 0.005, rW - 0.16, grooveMat, gx, gy, rZc, false);
           grv.rotation.z = -slopeAngle;
         }
-        addBox(westRampGrp, 0.04, 0.008, rW, noseMat, rX0 + 0.02, yWestTop + rH + 0.002, rZc, false);
+        addBox(westRampGrp, 0.04, 0.008, rW, noseMat, rX0 + 0.02, yGround + rH + 0.002, rZc, false);
 
         WEST_XF.apply(westRampGrp);
         grp.add(westRampGrp);
       }
 
-      // (3) 西南側新棟花園北緣（照片 20261201_102119.jpg 左前景）：
-      //     淺灰水泥收邊條＋矮灌木圍護細柱＋ 5 面白色植物解說牌
-      const curbLen = 6.9, curbCx = xWS + 3.6, curbZ = zS_w + 0.15;
-      addBox(grp, curbLen, 0.14, 0.24, capMat, curbCx, yWestTop + 0.02, curbZ, false);
+      // (2) 西南側新棟花園北緣：矮灌木圍護細柱＋ 5 面白色植物解說牌（全數平齊貼合平整中庭 yGround = −0.59m）
       const signWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf4f5f0, roughness: 0.65 });
       const signTextMat = new THREE.MeshStandardMaterial({ color: 0x3b4a3e, roughness: 0.8 });
       const stakeMat = new THREE.MeshStandardMaterial({ color: 0x5c5346, roughness: 0.85 });
       for (let i = 0; i < 5; i++) {
-        const sx = xWS + 0.4 + i * 1.45;
-        const sy = apronY(sx);
+        const sx = xWS + 0.6 + i * 1.45;
+        const sy = yGround;
         const sz = zS_w + 0.48;
         // 細木／鐵護柱
         addMesh(grp, new THREE.CylinderGeometry(0.015, 0.018, 0.72, 5), stakeMat, sx - 0.32, sy + 0.36, sz, false);
@@ -2455,13 +2384,13 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
         txtLine.rotation.x = -0.22;
       }
 
-      // (4) 育樂樓東北角柱旁之雙層修剪灌木與低矮綠叢（照片 20261201_102119.jpg 右側穿堂旁）
-      const nwShrubPos = WEST_XF.toWorld(-23.65, -13.6);
+      // (3) 育樂樓東北角柱旁之雙層修剪灌木與低矮綠叢（貼合平整中庭 yGround = −0.59m）
+      const nwShrubPos = WEST_XF.toWorld(-22.55, -13.6);
       const shG1 = new THREE.MeshStandardMaterial({ color: 0x306a26, roughness: 0.82 });
       const shG2 = new THREE.MeshStandardMaterial({ color: 0x427f32, roughness: 0.80 });
-      addMesh(grp, new THREE.IcosahedronGeometry(0.42, 1), shG1, nwShrubPos[0], yWestTop + 0.38, nwShrubPos[1]);
-      addMesh(grp, new THREE.IcosahedronGeometry(0.46, 1), shG2, nwShrubPos[0], yWestTop + 1.02, nwShrubPos[1]);
-      addMesh(grp, new THREE.IcosahedronGeometry(0.36, 1), shG1, nwShrubPos[0] - 0.25, yWestTop + 0.32, nwShrubPos[1] + 0.55);
+      addMesh(grp, new THREE.IcosahedronGeometry(0.42, 1), shG1, nwShrubPos[0], yGround + 0.38, nwShrubPos[1]);
+      addMesh(grp, new THREE.IcosahedronGeometry(0.46, 1), shG2, nwShrubPos[0], yGround + 1.02, nwShrubPos[1]);
+      addMesh(grp, new THREE.IcosahedronGeometry(0.36, 1), shG1, nwShrubPos[0] - 0.25, yGround + 0.32, nwShrubPos[1] + 0.55);
     }
 
     NORTH_XF.apply(ngrp);
@@ -14175,8 +14104,8 @@ function buildWestBuilding() {
   // ==========================================================================
   // 2. FLOOR SLABS & CORRIDOR PLATFORMS (1F, 2F, 3F, RF)
   // ==========================================================================
-  // 1F Plinth Slab (`+0.25 m`) across Main 9 Bays
-  addBox(g, totalW, y1F, mainD, corridorSlabMat, (xWest + xEast) / 2, y1F / 2, mainCz);
+  // 1F Plinth Slab (`+0.25 m`) across Main 9 Bays（向下延伸至 -0.70 m 以穩固座落於整平後之中庭 yC = -0.59 m）
+  addBox(g, totalW, y1F + 0.70, mainD, corridorSlabMat, (xWest + xEast) / 2, (y1F - 0.70) / 2, mainCz);
 
   // 2F, 3F, RF Structural Floor Slabs across Main 9 Bays (`zSouth` to `zNorthMain`)
   [y2F, y3F, yRF].forEach(fy => {
@@ -14371,9 +14300,9 @@ function buildWestBuilding() {
     // 柱角鮮紅色防撞立管 (Red Vertical Pipe at NE edge of Stair Column)
     addMesh(g, new THREE.CylinderGeometry(0.028, 0.028, 1.05, 10), stairRedGripMat, xCoreEast + 0.25, y1F + 0.52, zNorthMain - 0.22, false);
 
-    // 1F East Courtyard Single 15cm Step Edge (y1F=0.25 → 中庭前庭 y=0.10) & Flush Stainless Steel Trench Drain along Bays 6–9
+    // 1F East Courtyard Step Edge & Flush Stainless Steel Trench Drain at base of 5 east steps (yC = -0.59m) along Bays 6–9
     addBox(g, 0.05, 0.014, mainD, stairNosingMat, xEast - 0.02, y1F + 0.005, mainCz, false);
-    addBox(g, 0.30, 0.018, 13.13, trenchGrateMat, xEast + 0.18, 0.106, -7.62, false);
+    addBox(g, 0.30, 0.018, 13.13, trenchGrateMat, xEast + 1.66, 0.16 - COURTYARD_SINK.D + 0.006, -7.62, false);
 
     // ========================================================================
     // 【西棟與新棟交接處・操場側 1F 體育器材與跳高墊鐵柵籠圍籬】（依 2024 現場實況 Image 1 操場跑道側立面）
@@ -14787,18 +14716,21 @@ function buildWestBuilding() {
       const eastLandW  = xEast - stairEastX;          // 2.49m (-24.31m ~ -26.80m)
       const eastLandCx = (xEast + stairEastX) / 2;    // -25.555m
 
-      // (a) 東向中庭連鎖磚邊界連續不銹鋼水溝蓋 (x = xEast + 0.82m) 與收邊緣石
-      addBox(g, 0.32, 0.03, stairBayD, trenchGrateMat, xEast + 0.82, 0.015, stairBayCz);
-      addBox(g, 0.14, 0.08, stairBayD, rampFloorMat,   xEast + 0.60, 0.04,  stairBayCz);
+      // (a) 東向中庭連鎖磚邊界連續不銹鋼水溝蓋（位於 5 階台階底部平整中庭 yC = -0.59m）
+      const yCourtN = 0.16 - COURTYARD_SINK.D;
+      addBox(g, 0.32, 0.03, stairBayD, trenchGrateMat, xEast + 1.66, yCourtN + 0.015, stairBayCz);
 
-      // (b) 東面入口 2 階淺米褐方形地磚踏階 (由中庭由東向西踏上 1F 樓梯口平台 · Photo 3 右下角)
-      const step1X = xEast + 0.36;                    // 第 1 階 (寬 0.34m, 高 0.125m)
-      const step2X = xEast + 0.04;                    // 第 2 階 (寬 0.34m, 高 0.250m)
-      addBox(g, 0.34, 0.125, stairBayD - 0.35, stairTreadMat, step1X, 0.0625, stairBayCz + 0.10);
-      addBox(g, 0.34, 0.250, stairBayD - 0.35, stairTreadMat, step2X, 0.1250, stairBayCz + 0.10);
+      // (b) 東面入口 5 階淺米褐方形地磚踏階（由整平中庭 yC = -0.59m 升至 1F 樓梯口平台 y1F = +0.25m）
+      const nStN = 5, rStN = (y1F - yCourtN) / nStN, trStN = 0.30;
+      for (let k = 0; k < nStN; k++) {
+        const topY = y1F - k * rStN;
+        const hBox = topY - yCourtN;
+        const sx = xEast + (k + 0.5) * trStN;
+        addBox(g, trStN, hBox, stairBayD - 0.35, stairTreadMat, sx, yCourtN + hBox / 2, stairBayCz + 0.10);
+      }
 
-      // (c) 1F 東面樓梯起步大平台地坪 (x = -24.31m ~ -26.80m, y = y1F = 0.25m，鋪設淺米褐方形地磚)
-      addBox(g, eastLandW, y1F, stairBayD, stairTreadMat, eastLandCx, y1F / 2, stairBayCz);
+      // (c) 1F 東面樓梯起步大平台地坪（向下延伸至 -0.70m 以穩固座落於整平中庭）
+      addBox(g, eastLandW, y1F + 0.70, stairBayD, stairTreadMat, eastLandCx, (y1F - 0.70) / 2, stairBayCz);
 
       // (d) 1F 東北角貫通 1F～3F 白色二丁掛結構大方柱 (x = xEast - 0.26m, z = zStairNorth + 0.26m · Photo 2 & 3 右側主柱)
       const neColX = xEast - 0.26;
@@ -15053,8 +14985,9 @@ function buildWestBuilding() {
     const nwCz     = (nwSouthZ + nwNorthZ) / 2;       // -21.675m
     const nwRoofH  = 8.40;                            // 突出建物屋頂微高於東側退縮部
 
-    // A. 主廚房雙層實體量體 (1F 廚房 + 2F 辦公室，z = -17.85m ~ -20.00m)
+    // A. 主廚房雙層實體量體 (1F 廚房 + 2F 辦公室，z = -17.85m ~ -20.00m；補齊下延至 -0.70m 之基座以平接中庭)
     addBox(g, kW, kH, kD, kitchenTileMat, kCx, kH / 2, kCz);
+    addBox(g, kW, 0.70, kD, corridorSlabMat, kCx, -0.35, kCz);
     addBox(g, kW + 0.24, 0.22, kD + 0.24, whiteTileMat, kCx, kH + 0.05, kCz);
     addBox(g, kW + 0.12, 0.14, kD + 0.12, colTileMat,   kCx, kH + 0.20, kCz);
     // 西向操場立面延續 0.90m 高紅褐色磁磚踢腳 (依據 20261110_160152.jpg 連續外觀)
@@ -15353,8 +15286,8 @@ function buildWestBuilding() {
     // 1F 開放川堂 (Bays 6–9) + 東側入口台階 + 1F 教室
     walkWorld.addFloor(xWest, xEast, zNorthMain, zCol[5], y1F, xf, { label: '西棟（育樂樓）· 1F 開放川堂' });
     walkWorld.addZone(xCoreWest, xCoreEast, y1F, y2F - 0.2, zNorthMain, zCol[5], xf, '西棟（育樂樓）· 1F 開放川堂', 16);
-    walkWorld.addRamp(xEast - 0.1, xEast + 0.5, zNorthMain, zSouth, 'x', y1F, 0.10, xf, { label: '西棟 · 1F 東側 15cm 台階' });
-    walkWorld.addRamp(xEast - 0.05, xEast + 1.05, -0.56, 2.44, 'x', y1F, 0.10, xf, { label: '西棟（育樂樓）· 左下方 3m×1m 無障礙斜坡' });
+    walkWorld.addRamp(xEast - 0.1, xEast + 1.55, -17.85, 4.0, 'x', y1F, -COURTYARD_SINK.D, xf, { label: '西棟 · 1F 東側中庭台階' });
+    walkWorld.addRamp(xEast - 0.05, xEast + 3.25, -0.56, 2.44, 'x', y1F, -COURTYARD_SINK.D, xf, { label: '西棟（育樂樓）· 左下方無障礙斜坡' });
     walkWorld.addRamp(xWest - 0.9, xWest + 0.1, zNorthMain, zCol[1], 'x', 0.0, y1F, xf, { label: '西棟 · 1F 西側操場台階' });
     // 1F 川堂北牆（世界地圖牆）
     walkWorld.addSolid(xCoreWest, xCoreEast, y1F, y2F, zNorthMain - 0.15, zNorthMain + 0.15, xf, 'west-breezeway-n-wall');
@@ -27648,10 +27581,6 @@ function isWalkPointAllowed(wx, wz) {
 
 // 註冊校園地面高程函式（自動處理下沉中庭與戶外地面）與主要戶外區域標籤
 walkWorld.setGroundFn((wx, wz) => {
-  if (typeof window.__westForecourtHeight === 'function') {
-    const wy = window.__westForecourtHeight(wx, wz);
-    if (wy !== null) return wy;
-  }
   if (inCourtyardSink(wx, wz, -0.35)) return -COURTYARD_SINK.D;
   return 0.0;
 });
@@ -30097,7 +30026,7 @@ const courtyardLowered = new WeakSet();
 const _cbox = new THREE.Box3(), _cpos = new THREE.Vector3();
 function lowerCourtyardContents() {
   const C = COURTYARD_SINK;
-  const SKIP = new Set(['courtyard-plaza', 'playground-zone', 'north-building']);
+  const SKIP = new Set(['courtyard-plaza', 'playground-zone', 'north-building', 'west-building']);
   const todo = [];
   // 先更新世界矩陣：剛建好的群組 matrixWorld 尚為單位矩陣，setFromObject 不會更新祖先，
   // 會把位於校園他處的群組子物件誤判為「位於原點附近（中庭內）」而錯誤下移（v2.12.4 修正）
