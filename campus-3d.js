@@ -20976,76 +20976,241 @@ function buildMainGateLayer() {
 
     // ================================================================
   // (依指示移除穿堂前盆景台與巨石，保持前庭迎賓大道通透視野)
-  // 6) 前庭中央連鎖磚大廣場、南北白線停車位、機車、藍色「訪客停車位」鐵牌架與 6 柱頭復古磚造九重葛花台
-  //    (依據 forecourt_central_plaza.jpg 1:1 精確建模)
+  // 6) 前庭中央連鎖磚大廣場、北側路邊縱向停車位、南側 4 格垂直停車位、機車、藍色「訪客停車位」鐵牌架與磚造九重葛花台
+  //    (依據 20261031 東棟 2F 俯拍 3 張實景照片 1:1 精確重建)
   // ================================================================
+  // 前庭車道採南北平行矩形輪廓：東西 x = 70.2 ~ 114.6 (長 44.4 m)，南北 z = -7.80 ~ +4.80 (寬 12.6 m)
+  // 車道中軸線 z = -1.50，北界筆直對齊大門伸縮門北端止擋 (-7.80) 並與東棟前紅磚步道成 90° 交角
+  const plazaMinX = 70.2, plazaMaxX = 114.6, plazaMinZ = -7.80, plazaMaxZ = 4.80;
+  const plazaLenX = plazaMaxX - plazaMinX; // 44.4 m
+  const plazaWidZ = plazaMaxZ - plazaMinZ; // 12.6 m
+  const plazaMidZ = (plazaMinZ + plazaMaxZ) / 2; // -1.50 m
+
   function makeForecourtCentralPlazaTexture() {
     const c = document.createElement('canvas');
     c.width = 2048; c.height = 1024;
     const ctx = c.getContext('2d');
     const W = 2048, H = 1024;
-    // 基底：灰色連鎖磚鋪面
-    ctx.fillStyle = '#8b8e92';
+
+    // 世界座標 (wx, wz) → 畫布座標 (cx, cy)：左 = 東棟 (70.2)、右 = 校門 (114.6)、上 = 北 (-7.80)、下 = 南 (+4.80)
+    const wxToCx = wx => ((wx - plazaMinX) / plazaLenX) * W;
+    const wzToCy = wz => ((wz - plazaMinZ) / plazaWidZ) * H;
+
+    // 基底灰縫底色
+    ctx.fillStyle = '#5c6066';
     ctx.fillRect(0, 0, W, H);
 
-    // v2.11.4 依 2026 東棟 2F 俯拍照片重繪（畫布上 = 北、左 = 東棟、右 = 校門；1 m ≈ 46 px 寬 × 59 px 深）
-    // 細密灰色連鎖磚（錯縫小長方磚，每片微幅色差）
-    {
-      let sd = 7; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-      for (let y = 0; y < H; y += 12) {
-        const off = ((y / 12) % 2) * 11;
-        for (let x = -22; x < W; x += 22) {
-          const v = 128 + Math.floor(rnd() * 22);
-          ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
-          ctx.fillRect(x + off + 1, y + 1, 20, 10);
+    // 1) 依磚格砌築連鎖磚鋪面（含南北全長暖磚紅帶、南側淡米黃滾邊、北車道等距階梯狀菱形列、花台西側米黃導引帶、西南隅米黃實心方塊）
+    const northRedMaxZ = -5.95;          // 北側紅磚帶南緣（寬 1.85 m，全長貫穿並銜接東棟前粉紅帶）
+    const southRedMinZ = 3.25;           // 南側紅磚帶北緣（寬 1.55 m，全長貫穿）
+    const southBeigeTrimMinZ = 2.88;     // 南側紅磚帶內緣之淡米黃分隔磚滾邊（寬 0.37 m）
+
+    // 北車道等距淡米黃菱形拼花中心 X（z ≈ -3.55）與南車道呼應菱形
+    const northDiamondsX = [76.2, 83.8, 91.6, 99.4, 107.2];
+    const northDiamondZ = -3.55;
+    const diamondRx = 1.25, diamondRz = 0.92;
+
+    const southDiamondsX = [91.6];
+    const southDiamondZ = 0.95;
+
+    let sd = 17;
+    const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+
+    const bw = 12, bh = 10; // 每塊連鎖磚畫布尺寸（帶 1px 暗縫，呈現真實磚砌階梯邊緣）
+    for (let row = 0; row * bh < H; row++) {
+      const py = row * bh;
+      const off = (row % 2) * (bw / 2);
+      const wz = plazaMinZ + ((py + bh * 0.5) / H) * plazaWidZ;
+
+      for (let px = -bw; px < W; px += bw) {
+        const bx = px + off;
+        const wx = plazaMinX + ((bx + bw * 0.5) / W) * plazaLenX;
+
+        // 判定該磚塊所屬色系：'red' | 'beige' | 'grey'
+        let kind = 'grey';
+        if (wz <= northRedMaxZ || wz >= southRedMinZ) {
+          kind = 'red';
+        } else if (wz >= southBeigeTrimMinZ && wz < southRedMinZ) {
+          kind = 'beige';
+        } else {
+          // 花台西側中央直向淡米黃導引帶 (wx: 70.2 ~ 84.0, wz: -1.88 ~ -1.12)
+          if (wx <= 84.0 && Math.abs(wz - plazaMidZ) <= 0.38) {
+            kind = 'beige';
+          }
+          // 西南隅（花台右下方／東棟前南側）大型實心淡米黃方塊 (wx: 72.8 ~ 77.6, wz: 0.35 ~ 2.45)
+          else if (wx >= 72.8 && wx <= 77.6 && wz >= 0.35 && wz <= 2.45) {
+            kind = 'beige';
+          }
+          // 北車道等距階梯狀菱形列
+          else {
+            for (let i = 0; i < northDiamondsX.length; i++) {
+              const d = Math.abs(wx - northDiamondsX[i]) / diamondRx + Math.abs(wz - northDiamondZ) / diamondRz;
+              if (d <= 1.0) { kind = 'beige'; break; }
+            }
+            // 南車道呼應淡米黃菱形
+            if (kind === 'grey') {
+              for (let i = 0; i < southDiamondsX.length; i++) {
+                const d = Math.abs(wx - southDiamondsX[i]) / diamondRx + Math.abs(wz - southDiamondZ) / diamondRz;
+                if (d <= 1.0) { kind = 'beige'; break; }
+              }
+            }
+          }
         }
+
+        const n = rnd();
+        let r, g, b;
+        if (kind === 'red') {
+          // 暖磚紅／暗粉紅連鎖磚（自然微幅色差，對應實景與東棟步道色調）
+          r = 152 + Math.floor(n * 24);
+          g = 96 + Math.floor(n * 18);
+          b = 94 + Math.floor(n * 16);
+        } else if (kind === 'beige') {
+          // 淡米黃／暖沙色拼花磚（低飽和自然石質感，不刺眼）
+          r = 168 + Math.floor(n * 20);
+          g = 154 + Math.floor(n * 18);
+          b = 118 + Math.floor(n * 16);
+        } else {
+          // 中央冷灰連鎖磚（帶自然色差與微幅胎痕風化）
+          const v = 128 + Math.floor(n * 22);
+          r = v;
+          g = v + 2;
+          b = v + 5;
+        }
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.fillRect(bx + 1, py + 1, bw - 1, bh - 1);
       }
     }
-    // 淡米黃色菱形拼花磚塊（照片：填色淡黃褐色方塊，非框線）
-    ctx.fillStyle = 'rgba(196,170,112,0.55)';
-    [[300, 520], [620, 360], [620, 700], [980, 520], [1300, 360], [1300, 700], [1640, 470], [420, 800], [1000, 830]].forEach(([dx, dy]) => {
-      ctx.beginPath(); ctx.moveTo(dx, dy - 70); ctx.lineTo(dx + 90, dy); ctx.lineTo(dx, dy + 70); ctx.lineTo(dx - 90, dy); ctx.closePath(); ctx.fill();
-    });
-    // 北側（臨北草坪）紅磚帶 2.2 m，南側（臨南草坪）紅磚帶 1.6 m，皆全長
-    const brick = (x, y, w, h, base) => {
-      ctx.fillStyle = base; ctx.fillRect(x, y, w, h);
-      ctx.strokeStyle = 'rgba(60,30,28,0.25)'; ctx.lineWidth = 1.5;
-      for (let yy = y; yy < y + h; yy += 12) { ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w, yy); ctx.stroke(); }
-    };
-    brick(0, 0, W * 0.72, 118, '#7e7670');
-    brick(0, H - 94, W, 94, '#827670');
-    // 中央偏南導引雙線（依 2024 街景調淡為低對比暖棕標線，避免刺眼亮黃條干擾前庭觀感）
-    ctx.fillStyle = 'rgba(182, 156, 98, 0.42)';
-    ctx.fillRect(W * 0.52, 588, W * 0.48, 7);
-    ctx.fillRect(W * 0.52, 604, W * 0.48, 7);
 
-    ctx.strokeStyle = '#f4f6f8';
-    ctx.lineWidth = 9;
-    // 北側垂直停車格：前緣長白線，分隔線橫跨紅磚帶至草坪緣；中段一格為斜線禁停格
-    const nStallY = 198, nX0 = W * 0.04, nX1 = W * 0.72, nCount = 9, nW = (nX1 - nX0) / nCount;
-    ctx.beginPath(); ctx.moveTo(nX0, nStallY); ctx.lineTo(nX1, nStallY); ctx.stroke();
-    for (let i = 0; i <= nCount; i++) { ctx.beginPath(); ctx.moveTo(nX0 + i * nW, 4); ctx.lineTo(nX0 + i * nW, nStallY); ctx.stroke(); }
+    // 輕微車道風化與花台周圍陰影髒汙（增加實景寫實層次）
+    const grdPlanter = ctx.createRadialGradient(wxToCx(84.8), wzToCy(plazaMidZ), 20, wxToCx(84.8), wzToCy(plazaMidZ), 155);
+    grdPlanter.addColorStop(0, 'rgba(42,40,36,0.28)');
+    grdPlanter.addColorStop(1, 'rgba(42,40,36,0)');
+    ctx.fillStyle = grdPlanter;
+    ctx.fillRect(wxToCx(80), wzToCy(-4.5), wxToCx(90) - wxToCx(80), wzToCy(1.5) - wzToCy(-4.5));
+
+    // 2) 中央淡黃導引雙線（自大門伸縮門筆直延伸至九重葛花台東緣，沿車道中軸 z = -1.50）
     {
-      const hx = nX0 + 4 * nW;   // 照片中的白色斜線格
-      ctx.beginPath(); ctx.moveTo(hx, 130); ctx.lineTo(hx + nW, nStallY); ctx.moveTo(hx + nW, 130); ctx.lineTo(hx, nStallY);
-      ctx.moveTo(hx + nW * 0.5, 130); ctx.lineTo(hx, nStallY); ctx.moveTo(hx + nW * 0.5, 130); ctx.lineTo(hx + nW, nStallY); ctx.stroke();
+      const cLineX0 = wxToCx(86.2);
+      const cLineX1 = wxToCx(114.2);
+      const midCy = wzToCy(plazaMidZ);
+      ctx.fillStyle = 'rgba(196, 162, 86, 0.56)';
+      ctx.fillRect(cLineX0, midCy - 10, cLineX1 - cLineX0, 6);
+      ctx.fillRect(cLineX0, midCy + 4, cLineX1 - cLineX0, 6);
     }
-    // 南側近校門 5 格垂直停車格（灰磚上，南緣接紅磚帶）
-    const sX0 = W * 0.70, sX1 = W * 0.93, sCount = 5, sW = (sX1 - sX0) / sCount, sY0 = H - 94 - 250;
-    ctx.beginPath(); ctx.moveTo(sX0, sY0); ctx.lineTo(sX0, H - 94); ctx.stroke();
-    for (let i = 0; i <= sCount; i++) { ctx.beginPath(); ctx.moveTo(sX0 + i * sW, sY0 + (i === 0 ? 0 : 0)); ctx.lineTo(sX0 + i * sW, H - 94); ctx.stroke(); }
-    ctx.beginPath(); ctx.moveTo(sX0, sY0); ctx.lineTo(sX1, sY0); ctx.stroke();
-    // 白色方向箭頭：北車道 ← 往東棟、南側 ↰ 轉向與直行箭頭
-    ctx.fillStyle = '#f4f6f8';
-    const arrow = (x, y, dir) => {
-      ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
-      ctx.fillRect(0, -7, 80, 14);
-      ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(4, -26); ctx.lineTo(4, 26); ctx.closePath(); ctx.fill();
+
+    // 3) 白色停車格標線
+    ctx.strokeStyle = '#f2f4f7';
+    ctx.lineCap = 'butt';
+    ctx.lineWidth = 8;
+
+    // 3a. 北側路邊縱向（平行）停車格：4 格縱向車位 ＋ 中段 1 格白色打叉「X」禁停緩衝格
+    //     橫跨北側紅磚帶並延伸至灰磚區（z = -7.80 ~ -5.35，深約 2.45 m）
+    {
+      const nLineY = wzToCy(-5.35);
+      const nStartX = 72.4, nEndX = 111.6;
+      // 連續前緣白線（車道側）
+      ctx.beginPath();
+      ctx.moveTo(wxToCx(nStartX), nLineY);
+      ctx.lineTo(wxToCx(nEndX), nLineY);
+      ctx.stroke();
+
+      // 各格分界線：格1 (72.4~81.2) | 格2 (81.2~90.0) | X禁停格 (90.0~92.8) | 格3 (92.8~102.2) | 格4 (102.2~111.6)
+      const nDivs = [72.4, 81.2, 90.0, 92.8, 102.2, 111.6];
+      nDivs.forEach(wx => {
+        const cx = wxToCx(wx);
+        ctx.beginPath();
+        ctx.moveTo(cx, 3);
+        ctx.lineTo(cx, nLineY);
+        ctx.stroke();
+      });
+
+      // 中段白色打叉「X」禁停緩衝格 (90.0 ~ 92.8)
+      const x0 = wxToCx(90.0), x1 = wxToCx(92.8), y0 = 14, y1 = nLineY;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      ctx.moveTo(x1, y0); ctx.lineTo(x0, y1);
+      // 外側加強雙斜折（呼應實拍中多道白線交叉感）
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y0);
+      ctx.stroke();
+      ctx.lineWidth = 8;
+    }
+
+    // 3b. 南側近校門 4 格垂直停車格（5 條分隔線，車道側連續白線，南緣貼齊淡米黃滾邊與南紅磚帶）
+    {
+      const sX0 = 99.2, sX1 = 111.2, sCount = 4;
+      const sTopY = wzToCy(-0.45);              // 車道側連續白線（深約 3.33 m）
+      const sBotY = wzToCy(southBeigeTrimMinZ); // 貼齊淡米黃分隔磚緣
+      // 北緣連續白線
+      ctx.beginPath();
+      ctx.moveTo(wxToCx(sX0), sTopY);
+      ctx.lineTo(wxToCx(sX1), sTopY);
+      ctx.stroke();
+      // 5 條垂直分隔線
+      for (let i = 0; i <= sCount; i++) {
+        const cx = wxToCx(sX0 + (sX1 - sX0) * (i / sCount));
+        ctx.beginPath();
+        ctx.moveTo(cx, sTopY);
+        ctx.lineTo(cx, sBotY);
+        ctx.stroke();
+      }
+    }
+
+    // 4) 單向循環白色方向箭頭（北車道直行入校 → 東棟前轉南 → 南車道轉東出校）
+    ctx.fillStyle = '#f2f4f7';
+    ctx.strokeStyle = '#f2f4f7';
+
+    // 4a. 北車道直行箭頭（← 往東棟方向，位於大門與花台之間）
+    {
+      const ax = wxToCx(101.2), ay = wzToCy(-3.55);
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.fillRect(-10, -7, 68, 14);
+      ctx.beginPath();
+      ctx.moveTo(-44, 0); ctx.lineTo(-4, -22); ctx.lineTo(-4, 22);
+      ctx.closePath(); ctx.fill();
       ctx.restore();
-    };
-    arrow(W * 0.50, 310, 1);
-    arrow(W * 0.30, 700, -1);
-    arrow(W * 0.78, 470, -1);
+    }
+
+    // 4b. 東棟前北側複合箭頭（往南直行＋往西／東棟前分岔轉向，還原 Photo 1 右下角標線）
+    {
+      const ax = wxToCx(74.8), ay = wzToCy(-3.45);
+      ctx.save();
+      ctx.translate(ax, ay);
+      // 往南（向下 +Y）主箭桿與箭頭
+      ctx.fillRect(-6, -42, 12, 74);
+      ctx.beginPath();
+      ctx.moveTo(0, 56); ctx.lineTo(-20, 22); ctx.lineTo(20, 22);
+      ctx.closePath(); ctx.fill();
+      // 往西側彎出之副箭頭
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-4, -12);
+      ctx.quadraticCurveTo(-26, -10, -34, 14);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-40, 32); ctx.lineTo(-46, 6); ctx.lineTo(-20, 14);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // 4c. 東棟前南側轉向出校箭頭（由東棟前彎向東往大門，還原 Photo 1 右上方彎箭頭）
+    {
+      const ax = wxToCx(76.2), ay = wzToCy(1.65);
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.lineWidth = 11;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-22, -26);
+      ctx.quadraticCurveTo(-22, 6, 18, 6);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(42, 6); ctx.lineTo(12, -13); ctx.lineTo(12, 25);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
 
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
@@ -21053,9 +21218,7 @@ function buildMainGateLayer() {
     return t;
   }
 
-  // 鋪設前庭中央大廣場地坪 (斜切北界 (70.2,-12.2)→(114.6,-7.80)，使 FU-SHING 牆後順接北側草坪而非柏油地)
-  const plazaMinX = 70.2, plazaMaxX = 114.6, plazaMaxZ = 4.8;
-  const plazaNorthZLeft = -12.2, plazaNorthZRight = -7.80;
+  // 鋪設前庭中央大廣場地坪（南北平行矩形：(70.2, -7.80) ~ (114.6, 4.80)）
   const centralPlazaMat = new THREE.MeshStandardMaterial({
     map: makeForecourtCentralPlazaTexture(),
     roughness: 0.84
@@ -21063,10 +21226,10 @@ function buildMainGateLayer() {
   {
     const topY = 0.11;
     const pos = new Float32Array([
-      plazaMinX, topY, plazaNorthZLeft,   // 0: NW
-      plazaMinX, topY, plazaMaxZ,         // 1: SW
-      plazaMaxX, topY, plazaMaxZ,         // 2: SE
-      plazaMaxX, topY, plazaNorthZRight   // 3: NE
+      plazaMinX, topY, plazaMinZ,   // 0: NW
+      plazaMinX, topY, plazaMaxZ,   // 1: SW
+      plazaMaxX, topY, plazaMaxZ,   // 2: SE
+      plazaMaxX, topY, plazaMinZ    // 3: NE
     ]);
     const uv = new Float32Array([
       0, 1,
@@ -21083,13 +21246,10 @@ function buildMainGateLayer() {
     plazaMesh.receiveShadow = true;
     mg.add(plazaMesh);
 
-    // 北緣混凝土路緣收邊（沿 (70.2,-12.2)→(114.6,-7.80) 分隔車道與北草坪）
-    const dxN = plazaMaxX - plazaMinX, dzN = plazaNorthZRight - plazaNorthZLeft;
-    const lenN = Math.hypot(dxN, dzN);
-    const curbMesh = addBox(mg, lenN, 0.13, 0.22,
+    // 北緣混凝土路緣收邊（沿平行直線 z = -7.80 分隔車道與北草坪）
+    addBox(mg, plazaLenX, 0.13, 0.20,
       new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.82 }),
-      (plazaMinX + plazaMaxX) / 2, 0.065, (plazaNorthZLeft + plazaNorthZRight) / 2, false);
-    curbMesh.rotation.y = -Math.atan2(dzN, dxN);
+      (plazaMinX + plazaMaxX) / 2, 0.065, plazaMinZ, false);
   }
 
   // 小工具：建立實景藍色圓管「訪客停車位」鐵牌架 (照片 2、4、5 皆清晰可見)
@@ -21132,13 +21292,13 @@ function buildMainGateLayer() {
     mg.add(sg);
   }
 
-  // 配置南側 5 格白線停車格旁之 2 座藍色「訪客停車位」鐵牌架與停放機車 (照片 4、5)
-  addVisitorParkingStand(104.0, 4.6, -0.2, false);   // v2.12.2 依俯拍照片：位於 5 格車位中段的草坪緣
-  addVisitorParkingStand(106.3, 4.6, -0.2, false);
+  // 配置南側 4 格白線停車格旁之 2 座藍色「訪客停車位」鐵牌架與停放機車（對齊新 4 格車位）
+  addVisitorParkingStand(103.6, 4.65, 0, false);
+  addVisitorParkingStand(105.9, 4.65, 0, false);
   {
-    // 停放於南側第 1 格車位旁之黑色重機/機車 (照片 4、5)
+    // 停放於南側第 1 格車位西緣紅磚帶旁之黑色重機/機車
     const motoGrp = new THREE.Group();
-    motoGrp.position.set(100.2, 0.11, 3.6);          // 停在 5 格車位西端、紅磚帶緣
+    motoGrp.position.set(98.4, 0.11, 3.55);
     motoGrp.rotation.y = 1.2;
     const motoBlack = new THREE.MeshStandardMaterial({ color: 0x1e2228, roughness: 0.35, metalness: 0.45 });
     const motoSilver = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.8 });
@@ -21171,9 +21331,7 @@ function buildMainGateLayer() {
   }
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  // 前庭中央九重葛花台（v2.12.2 依 2026 東棟 2F 俯拍照片：廣場中央偏西的低矮長方形花台，
-  //   灰褐粗面磚石砌、高約 0.4 m、南北長約 3.2 m × 東西寬約 1.8 m，內鋪草皮；
-  //   一株老幹九重葛，西側基部為粗壯扭曲老幹，枝條疏朗開展，零星桃紅苞片）
+  // 前庭中央九重葛花台（對齊新平行車道正中軸 z = -1.50，並還原實拍西牆兩端略凸出的磚石雙端柱收頭）
   {
     function makeRubbleStoneTexture() {
       const c = document.createElement('canvas');
@@ -21203,7 +21361,7 @@ function buildMainGateLayer() {
     const rubbleTexShort = rubbleTex.clone(); rubbleTexShort.repeat.set(0.56, 1); rubbleTexShort.needsUpdate = true;
     const rubbleMatShort = new THREE.MeshStandardMaterial({ map: rubbleTexShort, roughness: 0.92 });
     const capMat = new THREE.MeshStandardMaterial({ color: 0x8a8478, roughness: 0.9 });
-    const px = 83.4, pz = -3.9, pw = 1.8, pd = 3.2, ph = 0.42, t = 0.24;   // pw：東西寬、pd：南北長
+    const px = 84.8, pz = plazaMidZ, pw = 1.8, pd = 3.2, ph = 0.42, t = 0.24;   // pw：東西寬、pd：南北長，對齊車道正中線
     const y0 = 0.11;
     addBox(mg, pw, ph, t, rubbleMatShort, px, y0 + ph / 2, pz - pd / 2 + t / 2);
     addBox(mg, pw, ph, t, rubbleMatShort, px, y0 + ph / 2, pz + pd / 2 - t / 2);
@@ -21214,6 +21372,14 @@ function buildMainGateLayer() {
     addBox(mg, pw + 0.04, 0.05, t + 0.04, capMat, px, y0 + ph + 0.025, pz + pd / 2 - t / 2);
     addBox(mg, t + 0.04, 0.05, pd - 2 * t, capMat, px - pw / 2 + t / 2, y0 + ph + 0.025, pz);
     addBox(mg, t + 0.04, 0.05, pd - 2 * t, capMat, px + pw / 2 - t / 2, y0 + ph + 0.025, pz);
+    // 西牆南北兩端略高起的磚石雙端柱收頭（依 20261031_162247.jpg 實景）
+    const pierH = 0.11, pierW = 0.34, pierD = 0.62;
+    [-1, 1].forEach(sgn => {
+      const pierZ = pz + sgn * (pd / 2 - pierD / 2);
+      const pierX = px - pw / 2 + pierW / 2 - 0.02;
+      addBox(mg, pierW, pierH, pierD, rubbleMatShort, pierX, y0 + ph + pierH / 2, pierZ);
+      addBox(mg, pierW + 0.04, 0.04, pierD + 0.04, capMat, pierX, y0 + ph + pierH + 0.02, pierZ);
+    });
     addBox(mg, pw - 2 * t, ph - 0.06, pd - 2 * t, bedGrassMat, px, y0 + (ph - 0.06) / 2, pz, false);
 
     // 九重葛：西側基部扭曲老幹（深褐瘤狀）→ 斜向東上之數支主枝 → 細枝末端疏散葉團與桃紅苞片
@@ -21275,11 +21441,11 @@ function buildMainGateLayer() {
 
   {
     // A. 前庭北側翠綠大草坪地坪
-    const nLawnMinX = 70.2, nLawnMaxX = 113.8, nLawnMinZ = -39.6, nLawnMaxZ = -12.2;
+    const nLawnMinX = 70.2, nLawnMaxX = 113.8, nLawnMinZ = -39.6, nLawnMaxZ = plazaMinZ;
     const nLawnW = nLawnMaxX - nLawnMinX, nLawnD = nLawnMaxZ - nLawnMinZ;
     const nLawnCx = (nLawnMinX + nLawnMaxX) / 2, nLawnCz = (nLawnMinZ + nLawnMaxZ) / 2;
-    // 依《學校前庭綠籬規劃平面圖》與實景街景：臨復興路一側為向草坪內凹之大圓弧（FU-SHING 矮牆北端 → 老榕樹後方 → 東側門），
-    // 南緣緊貼 FU-SHING 矮牆南端 (114.48, -7.80) 斜接東棟穿堂北緣 (70.2, -12.2)，使矮牆後方全為自然草坪
+    // 依《學校前庭綠籬規劃平面圖》與實景照片：臨復興路一側為向草坪內凹之大圓弧（FU-SHING 矮牆北端 → 老榕樹後方 → 東側門），
+    // 南緣沿 z = -7.80 筆直平行貼齊前庭車道北緣，於東棟前紅磚步道交會成 90° 直角
     const northLawnTex = makeForecourtLawnTexture(); northLawnTex.repeat.set(0.6, 0.6);
     const northTurfMat = new THREE.MeshStandardMaterial({ map: northLawnTex, roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     registerLawnMat(northTurfMat);
@@ -21561,16 +21727,16 @@ function buildMainGateLayer() {
       addPhenoGround(mg, '緬梔', 86.8, 0.1, -22.4, 2.6);
     }
 
-    // 草坪南緣自然景觀巨石與訪客車位立牌（對齊實景斜向草坪邊界）
+    // 草坪南緣自然景觀巨石、訪客車位立牌與西南 90° 轉角交通錐（對齊平行草坪邊界 z = -7.80）
     {
-      const naturalBoulderMat = new THREE.MeshStandardMaterial({ color: 0x4b4741, roughness: 0.78, metalness: 0.05 });
-      const boulder = addMesh(mg, new THREE.DodecahedronGeometry(0.66, 1), naturalBoulderMat, 88.2, 0.48, -12.6);
+      const naturalBoulderMat = new THREE.MeshStandardMaterial({ color: 0x262422, roughness: 0.72, metalness: 0.08 });
+      const boulder = addMesh(mg, new THREE.DodecahedronGeometry(0.66, 1), naturalBoulderMat, 85.6, 0.48, -9.65);
       boulder.scale.set(1.26, 0.86, 1.05);
       boulder.rotation.set(0.12, 0.45, 0.08);
-      addVisitorParkingStand(90.5, -10.85, 0.35, false);
-      addVisitorParkingStand(103.5, -9.55, 0.42, false);
-      addVisitorParkingStand(113.3, -7.85, 0.22, true);
-      addMesh(mg, new THREE.ConeGeometry(0.16, 0.68, 14), new THREE.MeshStandardMaterial({ color: 0x8c583a, roughness: 0.65 }), 71.2, 0.38, -13.0);
+      addVisitorParkingStand(82.4, -8.35, 0, false);
+      addVisitorParkingStand(100.2, -8.35, 0, false);
+      addVisitorParkingStand(112.4, -8.25, 0, true);
+      addMesh(mg, new THREE.ConeGeometry(0.16, 0.68, 14), new THREE.MeshStandardMaterial({ color: 0x8c583a, roughness: 0.65 }), 70.65, 0.38, -8.25);
     }
 
     // ----------------------------------------------------------------
@@ -23912,7 +24078,7 @@ function buildLandscapeAndLighting() {
   { x: 110.0, z: -20.8, r: 2.4, species: 'flowering' },// 綠籬帶藍花楹 2
   { x: 109.6, z: -25.6, r: 2.6, species: 'flowering' },// 綠籬帶藍花楹 3
   { x: 108.8, z: -29.4, r: 2.2, species: 'flowering' },// 綠籬帶藍花楹 4
-  { x: 83.1, z: -3.6, r: 1.6, species: 'flowering' },  // 前庭中央粗石低花台九重葛
+  { x: 84.8, z: -1.5, r: 1.6, species: 'flowering' },  // 前庭中央粗石低花台九重葛
   { x: 80.5, z: 10.2, r: 3.2, species: 'broad' },      // 前庭南草坪附生鳥巢蕨小葉欖仁
   { x: 58.5, z: -50.2, r: 2.2, species: 'broad' },     // 有機農場西端果樹與甘蔗叢
   ...((() => {
