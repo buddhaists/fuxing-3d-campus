@@ -1406,8 +1406,8 @@ const CAMPUS_PERIMETER_PX = [
 const WEST_WALL_PX = [[65.7, -67.6], [51.4, 149.4], [39.2, 158.8], [45, 193.7], [76.2, 245.3], [105.2, 308.8], [134.6, 381.8], [152.9, 437.2], [180, 480]];
 const NORTH_WALL_PX = [[65.7, -67.6], [955, 22]];
 const northWallZAt = x => { const [a, b] = NORTH_WALL_PX; const t = (x - X(a[0])) / (X(b[0]) - X(a[0])); return Z(a[1]) + t * (Z(b[1]) - Z(a[1])); };
-const WEST_ROAD_PTS = [[113.5, -45.0], [57.6, -51.8], [-29.5, -59.5], [-36.0, -61.5], [-50.5, -66.6], [-89.8, -72.7], [-102.8, -73.9], [-114.4, -67.5]];   // v2.12.117 北側車道（寬 5.1m 緊鄰北棟坡道與 5.1m 停車棚）：東側門→北棟北側→學校後門
-const NORTH_SPUR_PTS = [[-36.0, -61.5], [-36.0, -43.5]];   // 北棟西端往南支線   // v2.12.33 北棟西端以西：沿北牆內側步道通往學校後門（依航照）
+const WEST_ROAD_PTS = [[113.5, -42.8], NORTH_XF.toWorld(49.79, -44.055), NORTH_XF.toWorld(-36.91, -44.055), [-36.0, -53.2], [-50.5, -66.6], [-89.8, -72.7], [-102.8, -73.9], [-114.4, -67.5]];   // 北側車道（寬 5.1m，透過 NORTH_XF 鎖定於北棟坡道與 5.1m 停車棚之間）：東側門→北棟北側→學校後門
+const NORTH_SPUR_PTS = [[-36.0, -53.2], [-36.0, -43.5]];   // 北棟西端往南支線   // v2.12.33 北棟西端以西：沿北牆內側步道通往學校後門（依航照）
 const TRACK_CFG = { cx: -58.15, cz: -9.5, rx: 19.5, straight: 52, th: 5.074 };   // v2.12.33 PU 跑道（依對位航照）；v2.12.54 依航照與西棟同轉 5.07°，東緣距西棟西牆 3.3 m（使用者實測）
 const trackToWorld = (lx, lz) => { const t = TRACK_CFG.th * Math.PI / 180, c = Math.cos(t), s = Math.sin(t), dx = lx - TRACK_CFG.cx, dz = lz - TRACK_CFG.cz; return [TRACK_CFG.cx + dx * c - dz * s, TRACK_CFG.cz + dx * s + dz * c]; };
 const westWallXAtPy = py => { for (let i = 0; i < WEST_WALL_PX.length - 1; i++) { const [x1, y1] = WEST_WALL_PX[i], [x2, y2] = WEST_WALL_PX[i + 1]; if (py >= Math.min(y1, y2) && py <= Math.max(y1, y2)) return x1 + (x2 - x1) * (py - y1) / ((y2 - y1) || 1); } return WEST_WALL_PX[0][0]; };
@@ -23495,11 +23495,12 @@ function buildOrganicFarm() {
   }
 
   ofg.traverse(o => { if (o.isMesh) o.userData.landmarkId = 'organic-farm'; });
-  {   // v2.12.117 對齊更新後之 5.1m 北側車道北緣（[57.6,-51.8]→[113.5,-45.0]），西端紅磚花台與橘色三角錐緊接 5.1m 停車棚東端
+  {   // 對齊 5.1m 北側車道北緣（WEST_ROAD_PTS[1]→WEST_ROAD_PTS[0]），西端紅磚花台與橘色三角錐緊接 5.1m 停車棚東端
+    const [rx0, rz0] = WEST_ROAD_PTS[0], [rx1, rz1] = WEST_ROAD_PTS[1];
     const cx = 74.5, cz = -51.3, halfD = 4.9;
-    const dx = 113.5 - 57.6, dz = -45.0 - (-51.8);
+    const dx = rx0 - rx1, dz = rz0 - rz1;
     const th = -Math.atan2(dz, dx), cs = Math.cos(th), sn = Math.sin(th);
-    const roadZ = -51.8 + (cx - 57.6) * (dz / dx);
+    const roadZ = rz1 + (cx - rx1) * (dz / dx);
     const tz = roadZ - 2.55 - 0.30 - halfD;
     ofg.rotation.y = th;
     ofg.position.set(cx - (cx * cs + cz * sn), 0, tz - (-cx * sn + cz * cs));
@@ -23787,10 +23788,11 @@ function buildRecyclingDepot() {
 
   rdg.traverse(o => { if (o.isMesh) o.userData.landmarkId = 'recycling-depot'; });
   {   // 與 buildOrganicFarm() 完全共用相同北側車道對齊變換，確保「變電箱鐵網區 → 堆肥區 → 有機農場」無縫銜接
+    const [rx0, rz0] = WEST_ROAD_PTS[0], [rx1, rz1] = WEST_ROAD_PTS[1];
     const cx = 74.5, cz = -51.3, halfD = 4.9;
-    const dx = 113.5 - 57.6, dz = -45.0 - (-51.8);
+    const dx = rx0 - rx1, dz = rz0 - rz1;
     const th = -Math.atan2(dz, dx), cs = Math.cos(th), sn = Math.sin(th);
-    const roadZ = -51.8 + (cx - 57.6) * (dz / dx);
+    const roadZ = rz1 + (cx - rx1) * (dz / dx);
     const tz = roadZ - 2.55 - 0.30 - halfD;
     rdg.rotation.y = th;
     rdg.position.set(cx - (cx * cs + cz * sn), 0, tz - (-cx * sn + cz * cs));
