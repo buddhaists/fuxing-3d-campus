@@ -5652,15 +5652,34 @@ function buildNorthBuilding() {
     const elevPentH = baseH + 3 * FH + 2.75;               // ~ 14.80m (頂部挑高機房)
 
     // 主體白色二丁掛井體 (包含機房頂部女兒牆壓頂)
-    // v2.12.43 依操場實景照片 5375：北半部為細高電梯井塔，南半部梯廳量體較低（約 3F 女兒牆高）
-    // v2.12.44 依實景照片 5141／5143／5147：北側為較低之 3 層開敞梯廳（西面每層方形開口），南側為細高電梯井塔（頂部通風小窗、1F 西面電梯門）
+    // v2.13.4 依實景照片 20261021_073354／20261104_071742／從南方看向北棟廁所大樓：
+    //   北側為微退縮之 3 層實際開敞梯廳（西面與北面大面積挑空開口＋白磁磚矮牆與轉角方柱），
+    //   南側為細高電梯井塔（頂部通風小窗、1F 西面電梯門＋一階水泥踏步＋左側白底「1」標牌＋右側黃色告示與外召按鈕）
     const elevLowH = baseH + 3 * FH;
     const loggiaD = 2.0, shaftD = elevD - loggiaD;
     const loggiaCz = elevNorthZ + loggiaD / 2, shaftCz = elevNorthZ + loggiaD + shaftD / 2;
-    // v2.12.47 依照片 78／5375：梯廳西面較電梯井西面退縮約 1.2 m（自西南方被井塔遮住，僅見米黃山牆凹口）
-    const loggiaX1 = elevWestX + 0.3,   /* v2.12.50 照片 84：梯廳西面幾乎與電梯井齊平 */ loggiaW = elevEastX - loggiaX1, loggiaCx = (loggiaX1 + elevEastX) / 2;
-    addBox(g, loggiaW, elevLowH, loggiaD, whiteTileFine, loggiaCx, elevLowH / 2, loggiaCz);
+    const loggiaX1 = elevWestX + 0.50, loggiaW = elevEastX - loggiaX1, loggiaCx = (loggiaX1 + elevEastX) / 2;
+    // 北側 3 層實際開敞梯廳：基座、各層樓板、矮牆女兒牆與轉角柱（西面與北面實際貫通透視）
+    addBox(g, loggiaW, baseH, loggiaD, whiteTileFine, loggiaCx, baseH / 2, loggiaCz);
+    for (let fl = 0; fl <= 2; fl++) {
+      const fy = baseH + fl * FH;
+      const paraH = fl === 0 ? 1.15 : 1.05;
+      if (fl > 0) addBox(g, loggiaW, 0.22, loggiaD, whiteTileFine, loggiaCx, fy - 0.11, loggiaCz);
+      // 西側與北側白磁磚矮牆＋壓頂
+      addBox(g, 0.22, paraH, loggiaD, whiteTileFine, loggiaX1 + 0.11, fy + paraH / 2, loggiaCz);
+      addBox(g, loggiaW, paraH, 0.22, whiteTileFine, loggiaCx, fy + paraH / 2, elevNorthZ + 0.11);
+      // 西側與北側過樑
+      addBox(g, 0.24, 0.36, loggiaD, whiteTileFine, loggiaX1 + 0.12, fy + FH - 0.18, loggiaCz);
+      addBox(g, loggiaW, 0.36, 0.24, whiteTileFine, loggiaCx, fy + FH - 0.18, elevNorthZ + 0.12);
+    }
+    // 梯廳轉角方柱（西北角、西南接井柱、北中柱）與屋頂壓頂
+    addBox(g, 0.36, elevLowH, 0.36, columnTileFine, loggiaX1 + 0.18, elevLowH / 2, elevNorthZ + 0.18);
+    addBox(g, 0.34, elevLowH, 0.34, columnTileFine, loggiaX1 + 0.17, elevLowH / 2, elevNorthZ + loggiaD - 0.17);
+    addBox(g, 0.34, elevLowH, 0.34, columnTileFine, loggiaCx, elevLowH / 2, elevNorthZ + 0.17);
+    addBox(g, loggiaW, 0.28, loggiaD, whiteTileFine, loggiaCx, elevLowH - 0.14, loggiaCz);
     addBox(g, loggiaW + 0.12, 0.14, loggiaD + 0.08, columnTileFine, loggiaCx, elevLowH + 0.07, loggiaCz);
+
+    // 南側電梯井塔與頂部挑高機房
     addBox(g, elevW, elevMainH, shaftD, whiteTileFine, elevCx, elevMainH / 2, shaftCz);
     const shaftW = 3.6, shaftCx = elevWestX + shaftW / 2;
     addBox(g, shaftW, elevPentH - elevMainH, shaftD, whiteTileFine, shaftCx, elevMainH + (elevPentH - elevMainH) / 2, shaftCz);
@@ -5669,35 +5688,31 @@ function buildNorthBuilding() {
     addBox(g, 0.85, 0.75, 0.10, ironGrilleMat, shaftCx, elevPentH - 0.75, elevNorthZ + elevD + 0.05);
     addBox(g, 0.10, 0.75, 0.85, ironGrilleMat, elevWestX - 0.04, elevPentH - 0.75, shaftCz);
 
-    // 北側梯廳西面 1F～3F 方形開敞洞口（內部深色梯廳、下緣白磁磚矮牆）
+    // 1F 電梯門廳 (西牆面向銀色遮雨棚平台 · 依 20261021_071945 & 從南方看向北棟廁所大樓 實景)
     {
-      const openMat = new THREE.MeshStandardMaterial({ color: 0x5d5f5c, roughness: 0.9 });
-      for (let fl = 0; fl <= 2; fl++) {
-        const fy = baseH + fl * FH;
-        const oW = loggiaD - 0.70, oH = 2.25, sill = fl === 0 ? 0.45 : 0.95;
-        addBox(g, 0.06, oH, oW, openMat, loggiaX1 - 0.02, fy + sill + oH / 2 - 0.2, loggiaCz);
-        addBox(g, 0.08, 0.06, oW + 0.06, columnTileFine, loggiaX1 - 0.05, fy + sill - 0.23, loggiaCz);
-      }
-    }
-
-    // 1F 電梯門廳 (西牆面向遮雨棚觀景平台通道 · Photo 2 & Image 4 實景)
-    {
-      const doorW_z = 1.35, doorH = 2.25;
+      const stepH = 0.16;
+      const doorW_z = 1.25, doorH = 2.15;
       const doorX = elevWestX - 0.02;
-      // 西向門扇與門套
-      addBox(g, 0.08, doorH + 0.12, doorW_z + 0.24, steelPostMat, doorX + 0.02, (doorH + 0.12) / 2, shaftCz);
-      addBox(g, 0.04, doorH, doorW_z, stainlessMat, doorX - 0.01, doorH / 2, shaftCz);
-      addBox(g, 0.05, doorH, 0.02, ironGrilleMat, doorX - 0.02, doorH / 2, shaftCz);
-      // 電梯樓層標牌「1」（黃底黑字 per Photo 2 / Image 4）
-      const signZ = shaftCz + doorW_z / 2 + 0.28;
-      addBox(g, 0.03, 0.32, 0.26, new THREE.MeshStandardMaterial({ color: 0xf5c914, roughness: 0.35 }), doorX - 0.02, 1.72, signZ);
-      addBox(g, 0.035, 0.20, 0.06, new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.2 }), doorX - 0.025, 1.72, signZ);
-      // 電梯外召按鈕盒
-      addBox(g, 0.03, 0.22, 0.10, stainlessMat, doorX - 0.02, 1.35, shaftCz - doorW_z / 2 - 0.22);
+      const weatheredDoorMat = new THREE.MeshStandardMaterial({ color: 0x7b6a56, roughness: 0.78, metalness: 0.25 });
+      // 門前抬高一階水泥踏階平台（高出排水溝約 16 cm）
+      addBox(g, 0.50, stepH, shaftD - 0.10, stTreadMat, elevWestX - 0.25, stepH / 2, shaftCz);
+      // 西向門套與略帶鏽蝕質感門扇
+      addBox(g, 0.10, doorH + 0.12, doorW_z + 0.24, steelPostMat, doorX + 0.02, stepH + (doorH + 0.12) / 2, shaftCz);
+      addBox(g, 0.04, doorH, doorW_z, weatheredDoorMat, doorX - 0.01, stepH + doorH / 2, shaftCz);
+      addBox(g, 0.05, doorH, 0.025, ironGrilleMat, doorX - 0.02, stepH + doorH / 2, shaftCz);
+      // 左側（北側）白底黑字樓層標牌「1」
+      const signNorthZ = shaftCz - doorW_z / 2 - 0.24;
+      addBox(g, 0.025, 0.22, 0.20, panelPureWhite, doorX - 0.015, stepH + 1.55, signNorthZ);
+      addBox(g, 0.030, 0.14, 0.045, ironGrilleMat, doorX - 0.020, stepH + 1.55, signNorthZ);
+      // 右側（南側）黃底告示牌、電梯外召按鈕盒與禁菸小貼紙
+      const ctrlSouthZ = shaftCz + doorW_z / 2 + 0.22;
+      addBox(g, 0.025, 0.28, 0.22, new THREE.MeshStandardMaterial({ color: 0xf2c830, roughness: 0.38 }), doorX - 0.015, stepH + 1.62, ctrlSouthZ);
+      addBox(g, 0.030, 0.22, 0.10, stainlessMat, doorX - 0.020, stepH + 1.22, ctrlSouthZ);
+      addBox(g, 0.025, 0.12, 0.12, new THREE.MeshStandardMaterial({ color: 0xd93025, roughness: 0.4 }), doorX - 0.015, stepH + 0.96, ctrlSouthZ);
 
       // 南立面備用門扇
       const sDoorZ = elevSouthZ - 0.02;
-      addBox(g, 1.35, doorH, 0.04, stainlessMat, elevCx, doorH / 2, sDoorZ + 0.02);
+      addBox(g, 1.35, doorH, 0.04, stainlessMat, elevCx, stepH + doorH / 2, sDoorZ + 0.02);
     }
 
     // (已依指示移除北棟西側外露樓板)
@@ -6023,13 +6038,11 @@ function buildNorthBuilding() {
         addBox(g, 0.035, 0.88, 0.035, stainlessRailMat, rx, baseH + 0.44, stStairZ);
       }
 
-      // 庭院洗石子地坪與圓形花台/古井
-      addBox(g, b2W + 0.60, 0.16, courtDepth + 0.80, stTreadMat, b2Cx, 0.08, courtCz);
-      const pedestalR = 0.48, pedestalH = 0.65;
-      const pedestalX = b2Cx - 0.35, pedestalZ = courtCz;
-      addMesh(g, new THREE.CylinderGeometry(pedestalR, pedestalR + 0.04, pedestalH, 24), outdoorConcreteMat, pedestalX, pedestalH / 2, pedestalZ);
-      addMesh(g, new THREE.CylinderGeometry(pedestalR - 0.08, pedestalR - 0.08, 0.05, 24), soilMat, pedestalX, pedestalH - 0.02, pedestalZ);
-      addBox(g, 0.08, 0.04, 0.12, ironGrilleMat, pedestalX, pedestalH + 0.02, pedestalZ);
+      // 庭院水泥地坪與低矮方形混凝土基座（依實景照片 20261104_071742 / 20261021_071945，非圓形花台）
+      addBox(g, b2W + 0.60, 0.10, courtDepth + 0.80, stTreadMat, b2Cx, 0.05, courtCz);
+      const pedW = 0.85, pedH = 0.68, pedD = 0.85;
+      const pedX = b2L - 0.15, pedZ = courtZ2 + 0.65;
+      addBox(g, pedW, pedH, pedD, outdoorConcreteMat, pedX, pedH / 2, pedZ);
     }
 
     // ==========================================================================
@@ -14966,294 +14979,337 @@ function buildWestBuilding() {
     }
 
     // ------------------------------------------------------------------------
-    // 【第二部分】西棟北翼 L 型 2 層白磁磚廚房增建物 (z = -17.85m ~ -23.35m)
     // ------------------------------------------------------------------------
-    const kWestX = xWest;                             // -38.11m (西向跑道立面齊平線)
-    const kEastX = xEast;                             // -24.31m (東向中庭立面齊平線)
-    const kW = kEastX - kWestX;                       // 13.80m
-    const kCx = (kWestX + kEastX) / 2;                // -31.21m
-    const kSouthZ = zStairNorth;                      // -17.85m (緊接 3 層樓梯與連通通道北牆)
-    const kNorthZ = -20.00;                           // -20.00m (主廚房北牆線，無縫對接東面遮雨棚與西北突出翼)
-    const kD = Math.abs(kSouthZ - kNorthZ);           // 2.15m
-    const kCz = (kSouthZ + kNorthZ) / 2;              // -18.925m
+    // 【第二部分】西棟北翼 L 型 2 層白磁磚廚房增建物 ＋ 銀色圓弧遮雨棚 ＋ 青綠色採光罩長巷
+    // v2.13.4 依 8 張現場實景照片與北棟電梯塔實際座標精準重建（消除新舊重疊與 7.8m 南北錯位）：
+    //   北棟電梯塔換算至西棟局部座標：X = [-33.01, -25.64], Z = [-28.49, -23.89]（南牆 -23.89、西牆 -33.01）
+    //   北棟廁所大樓換算至西棟局部座標：X = [-36.01, -30.02], Z = [-39.62, -31.82]（南牆 -31.82）
+    //   空間序列（由北而南）：
+    //     1) 銀色圓弧遮雨棚＋不銹鋼直欞欄杆：X=[-38.11, -33.00], Z=[-27.45, -23.48]（西緣切齊西棟外牆、東緣緊貼電梯西牆）
+    //     2) 青綠色採光罩長巷＋電梯南牆腳排水溝：X=[-33.65, -25.64], Z=[-23.89, -20.20]
+    //     3) 西北側凸出部（1F 開放穿廊＋2F 房間）：X=[-38.11, -33.65], Z=[-23.48, -20.20]
+    //     4) 主廚房 2 層實體量體：X=[-38.11, -24.31], Z=[-20.20, -17.85]（南接西棟 3F 樓梯通道區）
+    // ------------------------------------------------------------------------
+    const kWestX   = xWest;                           // -38.11m (西向操場跑道立面齊平線)
+    const kEastX   = xEast;                           // -24.31m (東向中庭立面齊平線)
+    const kW       = kEastX - kWestX;                 // 13.80m
+    const kCx      = (kWestX + kEastX) / 2;           // -31.21m
+    const kSouthZ  = zStairNorth;                     // -17.85m (緊接 3 層樓梯與連通通道北牆)
+    const kNorthZ  = -20.20;                          // -20.20m (主廚房北牆＝長巷南緣)
+    const kD       = Math.abs(kSouthZ - kNorthZ);     // 2.35m
+    const kCz      = (kSouthZ + kNorthZ) / 2;         // -19.025m
+    const kMainH   = 7.80;                            // 主廚房屋頂標高（略低於西北凸出部，依 20261021_073354）
 
-    // 紅色框線範圍：西北側突出建物區 (Red-Boxed NW Wing: x = -38.11m ~ -33.60m, z = -20.00m ~ -23.35m)
-    const nwWestX  = kWestX;                          // -38.11m
-    const nwEastX  = -33.60;                          // -33.60m (東面銜接綠色採光罩東面遮雨棚)
-    const nwW      = nwEastX - nwWestX;               // 4.51m
-    const nwCx     = (nwWestX + nwEastX) / 2;         // -35.855m
-    const nwSouthZ = kNorthZ;                         // -20.00m (南接主廚房北牆)
-    const nwNorthZ = -23.35;                          // -23.35m (北面銜接圓弧收邊北面遮雨棚)
-    const nwD      = Math.abs(nwNorthZ - nwSouthZ);   // 3.35m
-    const nwCz     = (nwSouthZ + nwNorthZ) / 2;       // -21.675m
-    const nwRoofH  = 8.40;                            // 突出建物屋頂微高於東側退縮部
+    const pX1      = kWestX;                          // -38.11m (西緣與主廚房、1F 圓柱、銀色遮雨棚、欄杆切齊)
+    const pX2      = -33.65;                          // -33.65m (東緣位於電梯西牆 -33.01 以西 0.64m，自穿廊北望可見電梯門)
+    const pW       = pX2 - pX1;                       // 4.46m
+    const pCx      = (pX1 + pX2) / 2;                 // -35.88m
+    const zB1      = kNorthZ;                         // -20.20m (1F 穿廊南牆／鐵捲門線)
+    const zP1      = -23.48;                          // -23.48m (凸出部北牆，緊鄰東西向排水溝與銀色遮雨棚南緣)
+    const pD       = Math.abs(zB1 - zP1);             // 3.28m
+    const pCz      = (zB1 + zP1) / 2;                 // -21.84m
+    const nwRoofH  = 8.28;                            // 西北凸出部 2F 屋頂標高
+    const zAlleyN  = -23.89;                          // -23.89m (長巷北緣緊貼北棟電梯塔南牆)
+    const yGround  = 0.08;                            // 1F 穿廊防滑方磚地坪標高（以操場地坪 y=0 為基準，避免負值穿地）
 
-    // A. 主廚房雙層實體量體 (1F 廚房 + 2F 辦公室，z = -17.85m ~ -20.00m；補齊下延至 -0.70m 之基座以平接中庭)
-    addBox(g, kW, kH, kD, kitchenTileMat, kCx, kH / 2, kCz);
-    addBox(g, kW, 0.70, kD, corridorSlabMat, kCx, -0.35, kCz);
-    addBox(g, kW + 0.24, 0.22, kD + 0.24, whiteTileMat, kCx, kH + 0.05, kCz);
-    addBox(g, kW + 0.12, 0.14, kD + 0.12, colTileMat,   kCx, kH + 0.20, kCz);
-    // 西向操場立面延續 0.90m 高紅褐色磁磚踢腳 (依據 20261110_160152.jpg 連續外觀)
+    const box = (x1, x2, y1, y2, z1, z2, m, cast = true) =>
+      addBox(g, x2 - x1, y2 - y1, z2 - z1, m, (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2, cast);
+    const roofCap = (x1, x2, z1, z2, top) => {
+      box(x1 - 0.12, x2 + 0.12, top - 0.04, top + 0.18, z1 - 0.12, z2 + 0.12, whiteTileMat);
+      box(x1 - 0.06, x2 + 0.06, top + 0.18, top + 0.30, z1 - 0.06, z2 + 0.06, colTileMat);
+    };
+    const frameMat0     = new THREE.MeshStandardMaterial({ color: 0x8e8676, roughness: 0.42, metalness: 0.48 }); // 香檳灰鋁框／支架
+    const frameSteelMat = new THREE.MeshStandardMaterial({ color: 0x8a9096, roughness: 0.40, metalness: 0.58 }); // 遮雨棚鋼構骨架
+    const winGlassBright = new THREE.MeshBasicMaterial({ color: 0xdfe7ec });                                    // 霧面白玻璃
+    const stTileMat     = new THREE.MeshStandardMaterial({ color: 0xb9b6ae, roughness: 0.85 });                 // 室外水泥地坪
+    const passageTileMat = new THREE.MeshStandardMaterial({ color: 0xbcc4bc, roughness: 0.55 });                // 1F 穿廊淺灰綠方磚地坪
+    const silverRoofMat = new THREE.MeshStandardMaterial({ color: 0xc8cfd4, roughness: 0.32, metalness: 0.52, side: THREE.DoubleSide });
+    const canopyUnderMat = new THREE.MeshStandardMaterial({ color: 0xebeeef, roughness: 0.45, side: THREE.DoubleSide });
+    const canopyGreenMat = new THREE.MeshStandardMaterial({ color: 0x62a88c, roughness: 0.38, metalness: 0.10, transparent: true, opacity: 0.80, depthWrite: false, side: THREE.DoubleSide });
 
-    // B. 紅色框線範圍：【西北側突出建物區】 (Red-Boxed NW Wing · 1F 穿廊 + 2F 實體房間)
-    const nw2FH = nwRoofH - y2F;
-    addBox(g, nwW, nw2FH, nwD, kitchenTileMat, nwCx, y2F + nw2FH / 2, nwCz);
-    addBox(g, nwW + 0.24, 0.22, nwD + 0.24, whiteTileMat, nwCx, nwRoofH + 0.05, nwCz);
-    addBox(g, nwW + 0.12, 0.14, nwD + 0.12, colTileMat,   nwCx, nwRoofH + 0.20, nwCz);
-    addBox(g, nwW + 0.06, 0.24, nwD + 0.06, mats.slab, nwCx, y2F - 0.12, nwCz);
-    addBox(g, nwW - 0.30, 0.06, nwD - 0.30, passageCeilingMat, nwCx, y2F - 0.24, nwCz);
+    // ------------------------------------------------------------------------
+    // A. 主廚房 2 層實體量體 (1F 廚房 + 2F 辦公室，z = -20.20m ~ -17.85m；下延至 -0.70m 平接中庭)
+    // ------------------------------------------------------------------------
+    box(kWestX, kEastX, 0, kMainH, kNorthZ, kSouthZ, kitchenTileMat);
+    box(kWestX, kEastX, -0.70, 0, kNorthZ, kSouthZ, corridorSlabMat);
+    roofCap(kWestX, kEastX, kNorthZ, kSouthZ, kMainH);
 
-    // 1F 穿廊防滑方磚地坪與分格縫
-    addBox(g, nwW + 0.20, 0.16, nwD + 0.20, passageFloorMat, nwCx, 0.08, nwCz);
-    for (let gx = 1; gx <= 4; gx++) {
-      const lx = nwWestX + gx * (nwW / 5);
-      addBox(g, 0.03, 0.01, nwD - 0.20, new THREE.MeshStandardMaterial({ color: 0x8a867e, roughness: 0.85 }), lx, 0.165, nwCz, false);
-    }
-
-    // 1F 穿廊支撐柱與門楣過樑
-    const colH = y2F - 0.24;
-    const nwColSize = 0.54;
-    addBox(g, nwColSize, colH, nwColSize, colTileMat, nwWestX + nwColSize / 2, colH / 2 + 0.08, nwNorthZ + nwColSize / 2);
-
-    const roundColR = 0.27;
-    const roundColX = nwEastX - roundColR - 0.04;
-    const roundColZ = nwNorthZ + roundColR + 0.04;
-    addMesh(g, new THREE.CylinderGeometry(roundColR, roundColR, colH, 28), colTileMat, roundColX, colH / 2 + 0.08, roundColZ);
-
-    addBox(g, 0.44, 0.48, nwD, colTileMat, nwWestX + 0.22, y2F - 0.40, nwCz);
-    addBox(g, nwW, 0.48, 0.44, colTileMat, nwCx, y2F - 0.40, nwNorthZ + 0.22);
-    addBox(g, 0.44, 0.48, nwD, colTileMat, nwEastX - 0.22, y2F - 0.40, nwCz);
-    addBox(g, 1.20, 0.05, 0.20, passageLightMat, nwCx, y2F - 0.27, nwCz);
-
-    // 1F 穿廊內南側牆面 (z = -20.00m)：大型商業金屬防盜鐵捲門與不銹鋼捲門箱
+    // 主廚房西向立面（沿操場跑道側 · 20261019_135322 & 20261104_071742：1F 橫排小高窗、黑色捲管、垂直鍍鋅管；2F 橫窗）
     {
-      const shutterW = 2.85, shutterH = 2.65;
-      const shutterCx = nwWestX + 0.45 + shutterW / 2;
-      const shutterZ  = nwSouthZ - 0.04;
-      addBox(g, shutterW, shutterH, 0.06, shutterMat, shutterCx, shutterH / 2 + 0.12, shutterZ);
-      addBox(g, shutterW + 0.16, 0.46, 0.44, stainlessMat, shutterCx, shutterH + 0.35, shutterZ - 0.18);
-      addBox(g, 0.14, 0.36, 0.46, darkMetalMat, shutterCx - shutterW / 2 - 0.06, shutterH + 0.30, shutterZ - 0.18);
-      addBox(g, 0.08, shutterH, 0.08, darkMetalMat, shutterCx - shutterW / 2 - 0.04, shutterH / 2 + 0.12, shutterZ - 0.02);
-      addBox(g, 0.08, shutterH, 0.08, darkMetalMat, shutterCx + shutterW / 2 + 0.04, shutterH / 2 + 0.12, shutterZ - 0.02);
-      const signX = nwEastX - 0.38;
-      addBox(g, 0.24, 0.32, 0.02, new THREE.MeshStandardMaterial({ color: 0xf0c420, roughness: 0.4 }), signX, 1.82, shutterZ - 0.01, false);
-      addBox(g, 0.18, 0.28, 0.02, new THREE.MeshStandardMaterial({ color: 0xd62820, roughness: 0.4 }), signX, 1.45, shutterZ - 0.01, false);
-      addBox(g, 0.48, 0.72, 0.42, new THREE.MeshStandardMaterial({ color: 0xe6e9ec, roughness: 0.35, transparent: true, opacity: 0.78 }), signX - 0.05, 0.16 + 0.36, shutterZ - 0.36, false);
-    }
-
-    // 突出建物 2F 【北面】大型 2×2 四格方窗
-    {
-      const winW = 2.45, winH = 2.15;
-      const winY = y2F + 1.95;
-      const winZ = nwNorthZ - 0.02;
-      addBox(g, winW + 0.12, winH + 0.12, 0.08, darkMetalMat, nwCx, winY, winZ);
-      addBox(g, 0.06, winH, 0.09, darkMetalMat, nwCx, winY, winZ);
-      addBox(g, winW, 0.06, 0.09, darkMetalMat, nwCx, winY, winZ);
-      addBox(g, winW * 0.48, 0.04, 0.08, darkMetalMat, nwCx - winW * 0.25, winY + winH * 0.25, winZ);
-      addBox(g, winW * 0.48, 0.04, 0.08, darkMetalMat, nwCx + winW * 0.25, winY + winH * 0.25, winZ);
-      const paneMat = new THREE.MeshStandardMaterial({ color: 0xd0d8de, roughness: 0.25, metalness: 0.15 });
-      addBox(g, winW, winH, 0.04, paneMat, nwCx, winY, winZ + 0.01);
-    }
-
-    // 突出建物 2F 【西面】四格橫向鋁窗與斜撐投光燈架
-    {
-      const wWinLen = 2.35, wWinH = 1.15;
-      const wWinY = y2F + 2.15;
-      const wWinX = nwWestX - 0.02;
-      addBox(g, 0.08, wWinH + 0.10, wWinLen + 0.10, darkMetalMat, wWinX, wWinY, nwCz);
-      for (let m = -1; m <= 1; m++) {
-        addBox(g, 0.09, wWinH, 0.05, darkMetalMat, wWinX, wWinY, nwCz + m * (wWinLen / 4));
+      for (let i = 0; i < 2; i++) {
+        const wz = kNorthZ + 0.55 + i * 1.15;
+        const sw = addMesh(g, new THREE.PlaneGeometry(0.95, 0.52), winStripMat, kWestX - 0.06, 2.20, wz, false);
+        sw.rotation.y = -Math.PI / 2;
+        addBox(g, 0.08, 0.58, 1.02, darkMetalMat, kWestX - 0.02, 2.20, wz);
       }
-      { const gl = addMesh(g, new THREE.PlaneGeometry(wWinLen, wWinH), winFrost4Mat, wWinX - 0.065, wWinY, nwCz, false); gl.rotation.y = -Math.PI / 2; }   // v2.12.60 玻璃置於窗框外（原被窗框遮住呈黑色）
+      addBox(g, 0.04, 3.80, 0.04, stainlessMat, kWestX - 0.04, 1.90, kSouthZ - 0.55);
+      const hoseReel = addMesh(g, new THREE.TorusGeometry(0.28, 0.055, 10, 24), darkMetalMat, kWestX - 0.06, 0.72, kNorthZ + 0.85);
+      hoseReel.rotation.y = Math.PI / 2;
 
-      const flZ = nwNorthZ + 0.48, flY = y2F + 0.65;
-      addBox(g, 0.65, 0.04, 0.04, darkMetalMat, nwWestX - 0.32, flY, flZ);
-      const brace = addBox(g, 0.72, 0.035, 0.035, darkMetalMat, nwWestX - 0.28, flY - 0.22, flZ);
-      brace.rotation.z = 0.58;
-      addBox(g, 0.22, 0.12, 0.28, darkMetalMat, nwWestX - 0.62, flY + 0.08, flZ);
+      const w2F_Main = addMesh(g, new THREE.PlaneGeometry(1.70, 1.15), winFrost4Mat, kWestX - 0.06, y2F + 1.85, kCz, false);
+      w2F_Main.rotation.y = -Math.PI / 2;
+      addBox(g, 0.08, 1.24, 1.78, darkMetalMat, kWestX - 0.02, y2F + 1.85, kCz);
     }
 
-    // C. 主廚房西向立面沿操場跑道側 (z = -17.85m ~ -20.00m)
-    const sWin = addMesh(g, new THREE.PlaneGeometry(1.55, 0.62), winStripMat, kWestX - 0.08, y1F + 2.15, kCz, false);
-    sWin.rotation.y = -Math.PI / 2;
-    addBox(g, 0.08, 0.70, 1.62, darkMetalMat, kWestX - 0.02, y1F + 2.15, kCz);
-    addBox(g, 0.04, 3.80, 0.04, stainlessMat, kWestX - 0.04, 1.90, -18.55);
-    const hoseReel = addMesh(g, new THREE.TorusGeometry(0.28, 0.06, 10, 24), darkMetalMat, kWestX - 0.06, 0.72, -19.10);
-    hoseReel.rotation.y = Math.PI / 2;
-
-    const w2F_Main = addMesh(g, new THREE.PlaneGeometry(1.65, 1.20), winFrost4Mat, kWestX - 0.08, y2F + 1.85, kCz, false);
-    w2F_Main.rotation.y = -Math.PI / 2;
-    addBox(g, 0.08, 1.28, 1.72, darkMetalMat, kWestX - 0.02, y2F + 1.85, kCz);
-
-    // D. 主廚房北向退縮立面 (z = -20.00m, x = -33.60m ~ -24.31m)
-    [-31.40, -28.40].forEach(wx => {
-      const f6North = addMesh(g, new THREE.PlaneGeometry(1.85, 1.35), winFrost6Mat, wx, y2F + 1.65, kNorthZ - 0.04, false);
+    // 主廚房北向退縮立面（2F 多格霧面窗 · 20261021_073354；1F 排油煙罩、立管與防鼠儲物櫃 · 20261104_071806）
+    [-31.60, -28.60, -26.10].forEach(wx => {
+      const f6North = addMesh(g, new THREE.PlaneGeometry(1.85, 1.30), winFrost6Mat, wx, y2F + 1.55, kNorthZ - 0.06, false);
       f6North.rotation.y = Math.PI;
-      addBox(g, 1.92, 1.42, 0.08, darkMetalMat, wx, y2F + 1.65, kNorthZ - 0.02);
+      addBox(g, 1.92, 1.38, 0.08, darkMetalMat, wx, y2F + 1.55, kNorthZ - 0.02);
+    });
+    // 廚房北牆 1F：兩座大型圓弧不銹鋼排油煙罩、角落垂直排煙方管（高出屋頂）、不銹鋼防鼠儲物櫃
+    [-31.40, -29.10].forEach(hx => {
+      box(hx - 0.72, hx + 0.72, 2.48, 3.02, kNorthZ - 0.88, kNorthZ, stainlessMat);
+      const hood = addMesh(g, new THREE.CylinderGeometry(0.42, 0.42, 1.44, 14, 1, false, 0, Math.PI), stainlessMat, hx, 2.48, kNorthZ - 0.44, false);
+      hood.rotation.z = Math.PI / 2;
+    });
+    box(pX2 + 0.15, pX2 + 0.75, 2.20, kMainH + 1.80, kNorthZ - 0.55, kNorthZ - 0.04, stainlessMat);
+    box(pX2 + 0.05, pX2 + 0.85, kMainH + 1.80, kMainH + 2.20, kNorthZ - 0.65, kNorthZ + 0.04, stainlessMat);
+    [-32.10, -30.20, -28.30].forEach(cxm => box(cxm - 0.80, cxm + 0.80, 0.08, 1.78, kNorthZ - 0.78, kNorthZ - 0.04, stainlessMat));
+
+    // ------------------------------------------------------------------------
+    // B. 西北側凸出部 (1F 開放穿廊 + 2F 實體房間，x = -38.11m ~ -33.65m, z = -23.48m ~ -20.20m)
+    // ------------------------------------------------------------------------
+    box(pX1, pX2, y2F, nwRoofH, zP1, zB1, kitchenTileMat);
+    roofCap(pX1, pX2, zP1, zB1, nwRoofH);
+    // 1F 過樑壓簷與平頂天花＋吸頂燈
+    box(pX1 - 0.08, pX2 + 0.08, y2F - 0.28, y2F, zP1 - 0.08, zB1, whiteTileMat);
+    box(pX1 + 0.10, pX2 - 0.10, y2F - 0.34, y2F - 0.28, zP1 + 0.10, zB1 - 0.10, passageCeilingMat, false);
+    addBox(g, 1.20, 0.05, 0.20, passageLightMat, pCx, y2F - 0.36, pCz);
+
+    // 1F 穿廊淺灰綠方磚地坪與分格縫（y = 0 ~ 0.08m）
+    box(pX1, pX2, 0, yGround, zP1, zB1, passageTileMat, false);
+    for (let gx = 1; gx <= 4; gx++) {
+      const lx = pX1 + gx * (pW / 5);
+      addBox(g, 0.025, 0.008, pD - 0.16, new THREE.MeshStandardMaterial({ color: 0x868c84, roughness: 0.85 }), lx, yGround + 0.004, pCz, false);
+    }
+
+    // 1F 穿廊西北角與東北角白磁磚圓柱（西緣完全切齊 pX1 = -38.11m · 依照片 5, 7, 8）
+    const rCol = 0.28, rColH = y2F - 0.28 - yGround;
+    [[pX1 + rCol, zP1 + rCol], [pX2 - rCol, zP1 + rCol]].forEach(([px, pz]) => {
+      addMesh(g, new THREE.CylinderGeometry(rCol, rCol, rColH, 24), colTileMat, px, yGround + rColH / 2, pz);
     });
 
-    // v2.12.41 廚房增建與遮雨棚（依航照 ③ 與使用者實景照片 5162/5164/5166/5167/4958）
-    //   由北而南：北棟電梯塔（北棟群組）→ 青綠色採光罩長巷（電梯南面與廚房北牆之間）→ 廚房 2 層主體；
-    //   西端「北側凸出部」2F 為房間、1F 為東西向穿廊（向西通往操場）；電梯西門前另有銀色圓弧遮雨棚與不銹鋼欄杆。
-    //   座標為西棟局部座標（世界 z − 6.02）；世界座標：凸出部北緣 z −40.7、廚房北牆 z −36.2、東緣 x −17.6
+    // 1F 穿廊南牆 (z = zB1 = -20.20m)：大型不銹鋼商業鐵捲門、捲門箱、黃／紅告示牌與垃圾袋架（照片 5）
     {
-      const kxP2 = -31.0, kxB2 = -23.22;   // v2.12.49 東翼東緣維持世界 x −17.6（中庭西緣）                      // 凸出部／西翼東緣、東翼東緣
-      const zP1 = -31.68, zB1 = -27.18;   // v2.12.58 局部座標 +3 m（世界位置不變，緊鄰電梯）                      // 凸出部北緣、廚房北牆（＝長巷南緣）
-      // v2.12.45 依實景照片 5149／5147：凸出部（穿廊）位於銀色遮雨棚正南、電梯塔西南角，向東移至 x −33.0～−27.9
-      const pX1 = kWestX, pX2 = -33.52;   // v2.12.49 東緣維持世界 x −27.9（電梯塔西南角）   // v2.12.48 依照片 5166／5167：凸出部西牆與西棟、廚房西側外牆同一平面（x −38.11）
-      const zAlleyN = -32.30;   // v2.12.51 旋轉後長巷北緣接電梯塔南面                                // 長巷北緣（電梯南面，世界 z ≈ −40.4）
-      const stTileMat = new THREE.MeshStandardMaterial({ color: 0xb9b6ae, roughness: 0.85 });   // 穿廊與長巷地坪
-      const frameMat0 = new THREE.MeshStandardMaterial({ color: 0x8e8676, roughness: 0.4, metalness: 0.5 });   // 香檳色鋁框   // 路燈支架
-      const box = (x1, x2, y1, y2, z1, z2, m, cast = true) => addBox(g, x2 - x1, y2 - y1, z2 - z1, m, (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2, cast);
-      const roofCap = (x1, x2, z1, z2, top) => {
-        box(x1 - 0.12, x2 + 0.12, top - 0.06, top + 0.16, z1 - 0.12, z2 + 0.12, whiteTileMat);
-        box(x1 - 0.06, x2 + 0.06, top + 0.16, top + 0.30, z1 - 0.06, z2 + 0.06, colTileMat);
-      };
-      // 1) 2 層實體量體：西翼南段、補塊、東翼（廚房主體）；原 NW 翼 1F 穿廊改為室內
-      [[kWestX, kxP2, zB1, nwNorthZ], [-33.6, kxP2, nwNorthZ, kNorthZ], [kxP2, kxB2, zB1, kNorthZ]].forEach(([x1, x2, z1, z2]) => {
-        box(x1, x2, 0, kH, z1, z2, kitchenTileMat); roofCap(x1, x2, z1, z2, kH);
-      });
-      box(kWestX + 0.02, -33.62, 0, y2F - 0.02, nwNorthZ + 0.02, kNorthZ - 0.02, kitchenTileMat);
-      // 2) 北側凸出部：2F 房間、1F 東西向穿廊（四角與中間白磁磚方柱、磨石地坪、平頂天花）
-      box(pX1, pX2, y2F, kH, zP1, zB1, kitchenTileMat); roofCap(pX1, pX2, zP1, zB1, kH);
-      box(pX1 - 0.05, pX2 + 0.05, y2F - 0.30, y2F, zP1 - 0.05, zB1, mats.slab);
-      box(pX1 + 0.1, pX2 - 0.1, y2F - 0.36, y2F - 0.30, zP1 + 0.1, zB1 - 0.1, passageCeilingMat, false);
-      box(pX1, pX2, 0, y1F, zP1, zB1, stTileMat, false);
-      // v2.12.44 依實景照片 5149／5148／5147：西北角與東北角白磁磚圓柱，穿廊向西、北（銀色遮雨棚）、東（綠色長巷）三面開敞
-      [[pX1 + 0.36, zP1 + 0.36], [pX2 - 0.36, zP1 + 0.36]].forEach(([px, pz]) => addMesh(g, new THREE.CylinderGeometry(0.32, 0.32, y2F - 0.30, 20), colTileMat, px, (y2F - 0.30) / 2, pz));
-      // 穿廊南側為廚房西翼外牆：不銹鋼鐵捲門
-      box(pX1 + 0.8, pX1 + 3.6, y1F, y1F + 2.6, zB1 - 0.06, zB1 - 0.02, stainlessMat, false);
-      for (let k = 0; k < 13; k++) box(pX1 + 0.8, pX1 + 3.6, y1F + 0.1 + k * 0.2, y1F + 0.12 + k * 0.2, zB1 - 0.08, zB1 - 0.06, darkMetalMat, false);
-      // 3) 窗戶（霧面多格鋁窗）
-      const winN = (x1, x2, zFace, ys, n0) => {
-        const n = n0 || Math.max(1, Math.floor((x2 - x1) / 2.6));
-        for (let i = 0; i < n; i++) {
-          const wx = x1 + (x2 - x1) * (i + 0.5) / n;
-          ys.forEach(([wy, wh]) => {
-            const wm = addMesh(g, new THREE.PlaneGeometry(1.85, wh), winFrost6Mat, wx, wy, zFace - 0.08, false); wm.rotation.y = Math.PI;   // 玻璃面置於窗框外側
-            box(wx - 0.96, wx + 0.96, wy - wh / 2 - 0.04, wy + wh / 2 + 0.04, zFace - 0.06, zFace + 0.02, darkMetalMat, false);
-          });
-        }
-      };
-      const winX = (xFace, z1, z2, ys, sign, n0) => {
-        const n = n0 || Math.max(1, Math.floor((z2 - z1) / 2.6));
-        for (let i = 0; i < n; i++) {
-          const wz = z1 + (z2 - z1) * (i + 0.5) / n;
-          ys.forEach(([wy, wh]) => {
-            const wm = addMesh(g, new THREE.PlaneGeometry(1.85, wh), winFrost6Mat, xFace + sign * 0.08, wy, wz, false); wm.rotation.y = sign * Math.PI / 2;
-            box(xFace + (sign > 0 ? -0.02 : -0.06), xFace + (sign > 0 ? 0.06 : 0.02), wy - wh / 2 - 0.04, wy + wh / 2 + 0.04, wz - 0.96, wz + 0.96, darkMetalMat, false);
-          });
-        }
-      };
-      const F2 = [[y2F + 1.65, 1.35]], F12 = [[y1F + 1.75, 1.10], [y2F + 1.65, 1.35]];
-      const winGlassBright = new THREE.MeshBasicMaterial({ color: 0xdfe7ec });   /* v2.12.52 霧面白玻璃（不受背光陰影影響） */   // v2.12.51 明亮霧面玻璃
-      // v2.12.50 照片 82／84：凸出部 2F 北面為一排橫向長窗、西面為 2×2 田字轉角大窗
-      { const wy = y2F + 2.15, wh = 1.05, n = 3, L = (pX2 - pX1) - 0.6;
-        for (let i = 0; i < n; i++) { const wx = pX1 + 0.3 + L * (i + 0.5) / n;
-          const wm = addMesh(g, new THREE.PlaneGeometry(L / n - 0.12, wh), winGlassBright, wx, wy, zP1 - 0.08, false); wm.rotation.y = Math.PI;
-          box(wx - L / n / 2, wx + L / n / 2, wy - wh / 2 - 0.05, wy + wh / 2 + 0.05, zP1 - 0.06, zP1 + 0.02, frameMat0, false); } }
-      { const wz = (zP1 + zB1) / 2, wy = y2F + 1.95, W2 = 3.0, H2 = 2.5;
-        const wm = addMesh(g, new THREE.PlaneGeometry(W2, H2), winGlassBright, pX1 - 0.115, wy, wz, false);   /* 玻璃面置於窗框外 */ wm.rotation.y = -Math.PI / 2;
-        box(pX1 - 0.10, pX1, wy - H2 / 2 - 0.06, wy + H2 / 2 + 0.06, wz - W2 / 2 - 0.06, wz + W2 / 2 + 0.06, frameMat0, false);
-        box(pX1 - 0.16, pX1 - 0.06, wy - H2 / 2, wy + H2 / 2, wz - 0.06, wz + 0.06, frameMat0, false);
-        box(pX1 - 0.16, pX1 - 0.06, wy - 0.06, wy + 0.06, wz - W2 / 2, wz + W2 / 2, frameMat0, false);
-        // 每格再分上下兩扇（照片 82／84 田字窗各格內有橫向分割）
-        [-1, 1].forEach(sz => box(pX1 - 0.14, pX1 - 0.08, wy + H2 * 0.27 - 0.03, wy + H2 * 0.27 + 0.03, wz + sz * W2 / 4 - W2 / 4 + 0.05, wz + sz * W2 / 4 + W2 / 4 - 0.05, frameMat0, false)); }
-      // v2.12.46 照片 5147：凸出部西面 2F 斜臂太陽能路燈（燈頭朝外、上方太陽能板）
-      { const lz = zP1 + 0.9, ly = y2F + 1.2;
-        box(pX1 - 0.06, pX1, ly - 0.35, ly + 0.35, lz - 0.08, lz + 0.08, frameMat0, false);
-        const arm = addBox(g, 1.1, 0.06, 0.06, frameMat0, pX1 - 0.5, ly + 0.45, lz); arm.rotation.z = -0.55;
-        box(pX1 - 1.15, pX1 - 0.75, ly + 0.72, ly + 0.80, lz - 0.30, lz + 0.30, darkMetalMat, false);
-        box(pX1 - 0.95, pX1 - 0.35, ly + 0.95, ly + 0.99, lz - 0.32, lz + 0.32, darkMetalMat, false); }
-      // v2.12.53 照片 81：廚房西翼面向操場 1F 為一排小橫窗、2F 僅一扇窗
-      winX(kWestX, zB1, nwNorthZ, [[y1F + 2.35, 0.55]], -1, 3);
-      winX(kWestX, zB1, nwNorthZ, [[y2F + 1.65, 1.20]], -1, 1);
-      winN(pX2, kxB2, zB1, F2);                             // 廚房北牆 2F（照片 5162）
-      // 東翼東面（面向中庭，照片 4928）：2F 素牆；1F 一扇鐵窗與一具排風扇
-      winX(kxB2, zB1, kNorthZ, [[y1F + 2.05, 0.75]], 1, 1);
-      for (let k = 0; k < 7; k++) box(kxB2 + 0.07, kxB2 + 0.10, y1F + 1.70, y1F + 2.42, (zB1 + kNorthZ) / 2 - 0.85 + k * 0.28, (zB1 + kNorthZ) / 2 - 0.82 + k * 0.28, darkMetalMat, false);
-      { const fz = zB1 + 1.6; box(kxB2, kxB2 + 0.12, y1F + 1.55, y1F + 2.35, fz - 0.4, fz + 0.4, stainlessMat, false);
-        const fan = addMesh(g, new THREE.CylinderGeometry(0.32, 0.32, 0.05, 16), darkMetalMat, kxB2 + 0.14, y1F + 1.95, fz, false); fan.rotation.z = Math.PI / 2; }
-      box(kxB2 - 0.02, kxB2 + 0.06, y1F, y1F + 2.3, (zB1 + kNorthZ) / 2 + 1.0, (zB1 + kNorthZ) / 2 + 2.8, stainlessMat, false);   // 東面進貨門
-      // 4) 長巷：青綠色半透明採光罩（方格鋁框、北緣圓弧下垂收邊、北側一列方鋼立柱）＋混凝土地坪與水溝格柵
-      const canopyGreen = new THREE.MeshStandardMaterial({ color: 0x62a88c, roughness: 0.42, metalness: 0.1, transparent: true, opacity: 0.82, depthWrite: false, side: THREE.DoubleSide });
-      const frameMat = new THREE.MeshStandardMaterial({ color: 0x8a9096, roughness: 0.4, metalness: 0.6 });
-      const silverRoof = new THREE.MeshStandardMaterial({ color: 0xc3c9ce, roughness: 0.32, metalness: 0.55, side: THREE.DoubleSide });
-      const cx1 = pX2, cx2 = -26.62, cH = 3.25;
-      box(cx1, cx2, cH, cH + 0.04, zAlleyN + 0.35, zB1, canopyGreen, false);
-      { const edge = addMesh(g, new THREE.CylinderGeometry(0.42, 0.42, cx2 - cx1, 16, 1, true, 0, Math.PI / 2), canopyGreen, (cx1 + cx2) / 2, cH - 0.42, zAlleyN + 0.35, false); edge.rotation.z = Math.PI / 2; edge.rotation.y = Math.PI; }
-      for (let x = cx1; x <= cx2 + 0.01; x += (cx2 - cx1) / 6) box(x - 0.04, x + 0.04, cH + 0.04, cH + 0.10, zAlleyN + 0.35, zB1, frameMat, false);
-      for (let z = zAlleyN + 0.35; z <= zB1 + 0.01; z += (zB1 - zAlleyN - 0.35) / 3) box(cx1, cx2, cH + 0.04, cH + 0.10, z - 0.04, z + 0.04, frameMat, false);
-      for (let x = cx1 + 0.3; x <= cx2; x += 3.2) box(x - 0.06, x + 0.06, 0, cH - 0.3, zAlleyN + 0.05, zAlleyN + 0.17, frameMat);
-      box(cx1, cx2, 0, 0.05, zAlleyN, zB1, stTileMat, false);
-      box(cx1, cx2, 0.05, 0.07, zB1 - 0.75, zB1 - 0.45, darkMetalMat, false);
-      // 廚房北牆：兩座圓弧不銹鋼排油煙罩、角落直立排煙方管（高出屋頂）、不銹鋼儲物櫃
-      [-30.1, -27.7].forEach(hx => {
-        box(hx - 0.75, hx + 0.75, 2.45, 3.05, zB1 - 0.9, zB1, stainlessMat);
-        const hood = addMesh(g, new THREE.CylinderGeometry(0.45, 0.45, 1.5, 14, 1, false, 0, Math.PI), stainlessMat, hx, 2.45, zB1 - 0.45, false); hood.rotation.z = Math.PI / 2;
-      });
-      box(pX2 + 0.15, pX2 + 0.75, 2.2, kH + 2.2, zB1 - 0.55, zB1 - 0.05, stainlessMat);
-      box(pX2 + 0.05, pX2 + 0.85, kH + 2.2, kH + 2.6, zB1 - 0.65, zB1 + 0.05, stainlessMat);
-      [-25.9, -24.3].forEach(cxm => box(cxm - 0.85, cxm + 0.85, 0.1, 1.85, zB1 - 0.8, zB1 - 0.05, stainlessMat));
-      // 5) 電梯西門前銀色圓弧遮雨棚與不銹鋼欄杆（照片 4921 俯視：L 形，東緣貼電梯塔西牆，東南角缺口為落水管與水溝）
-      //    世界座標 x −33.6～−28.1、z −45.4～−40.7；東南缺口 x −30.1～−28.1、z −42.5～−40.7
-      const sx1 = kWestX, sx2 = -33.72,   /* v2.12.48 遮雨棚前緣切齊西棟與廚房西側外牆 */ sz1 = -36.38, sz2 = zP1, sH = 2.95, nx = -35.02, nz = -33.48;
-      const roofPart = (x1, x2, z1, z2) => box(x1, x2, sH, sH + 0.05, z1, z2, silverRoof, false);
-      roofPart(sx1, sx2, sz1, nz); roofPart(sx1, nx, nz, sz2);
-      const curl = (len, x, z, alongX, rotZ) => {                       // 圓弧下彎收邊
-        const e = addMesh(g, new THREE.CylinderGeometry(0.35, 0.35, len, 14, 1, true, 0, Math.PI / 2), silverRoof, x, sH - 0.35, z, false);
-        if (alongX) { e.rotation.z = Math.PI / 2; e.rotation.x = rotZ; } else { e.rotation.x = Math.PI / 2; e.rotation.z = rotZ; }
-      };
-      curl(sz2 - sz1, sx1, (sz1 + sz2) / 2, false, Math.PI);             // 西緣
-      curl(sx2 - sx1, (sx1 + sx2) / 2, sz1, true, Math.PI);              // 北緣
-      [[sx1 + 0.1, sz1 + 0.1], [sx1 + 0.1, sz2 - 0.1], [nx - 0.1, sz2 - 0.1], [nx - 0.1, nz - 0.1], [sx2 - 0.1, nz - 0.1], [sx2 - 0.1, sz1 + 0.1]].forEach(([px, pz]) => box(px - 0.05, px + 0.05, 0, sH, pz - 0.05, pz + 0.05, frameMat));
-      box(nx - 0.06, nx + 0.02, 0, sH, nz, sz2 - 0.2, whiteTileMat, false);   // 缺口處白色落水管
-      // v2.12.47 照片 79／5149：棚下西側欄杆旁木課桌兩張、小木椅兩張；棚邊與穿廊交界水溝格柵
-      { const woodMat = new THREE.MeshStandardMaterial({ color: 0x8a6440, roughness: 0.8 });
-        [[sx1 + 0.75, sz1 + 2.2], [sx1 + 0.75, sz1 + 3.0]].forEach(([dx, dz]) => {
-          box(dx - 0.30, dx + 0.30, 0.70, 0.75, dz - 0.38, dz + 0.38, woodMat);
-          [[-0.25, -0.33], [0.25, -0.33], [-0.25, 0.33], [0.25, 0.33]].forEach(([ox, oz]) => box(dx + ox - 0.03, dx + ox + 0.03, 0, 0.70, dz + oz - 0.03, dz + oz + 0.03, woodMat, false));
-        });
-        [[sx1 + 1.45, sz1 + 1.4], [sx1 + 1.75, sz1 + 1.0]].forEach(([cx0, cz0]) => {
-          box(cx0 - 0.18, cx0 + 0.18, 0.32, 0.36, cz0 - 0.18, cz0 + 0.18, woodMat);
-          box(cx0 - 0.18, cx0 + 0.18, 0.36, 0.70, cz0 - 0.20, cz0 - 0.17, woodMat, false);
-          [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]].forEach(([ox, oz]) => box(cx0 + ox - 0.02, cx0 + ox + 0.02, 0, 0.32, cz0 + oz - 0.02, cz0 + oz + 0.02, woodMat, false));
-        });
-        box(sx1 + 0.3, sx2, 0.05, 0.07, sz2 - 0.45, sz2 - 0.15, darkMetalMat, false);
-        box(sx2 - 0.1, sx2 + 4.5, 0.05, 0.07, sz2 - 0.45, sz2 - 0.15, darkMetalMat, false); }
-      const railH = 1.1;
-      box(sx1 + 0.05, sx1 + 0.10, railH, railH + 0.05, sz1 + 0.6, sz2 - 0.1, stainlessMat, false);
-      for (let z = sz1 + 0.6; z <= sz2 - 0.1; z += 0.12) box(sx1 + 0.06, sx1 + 0.09, 0, railH, z - 0.015, z + 0.015, stainlessMat, false);
-      box(sx1 + 0.05, sx2 - 0.6, railH, railH + 0.05, sz1 + 0.05, sz1 + 0.10, stainlessMat, false);
-      for (let x = sx1 + 0.1; x <= sx2 - 0.6; x += 0.12) box(x - 0.015, x + 0.015, 0, railH, sz1 + 0.06, sz1 + 0.09, stainlessMat, false);
-      box(sx1, sx2, 0, 0.05, sz1, sz2, stTileMat, false);
+      const shW = 2.90, shH = 2.60;
+      const shCx = pX1 + 0.55 + shW / 2;
+      const shZ = zB1 - 0.04;
+      addBox(g, shW, shH, 0.06, shutterMat, shCx, yGround + shH / 2, shZ);
+      for (let k = 0; k < 13; k++) {
+        box(shCx - shW / 2, shCx + shW / 2, yGround + 0.10 + k * 0.19, yGround + 0.12 + k * 0.19, shZ - 0.04, shZ - 0.02, darkMetalMat, false);
+      }
+      addBox(g, shW + 0.18, 0.44, 0.42, stainlessMat, shCx, yGround + shH + 0.22, shZ - 0.18);
+      addBox(g, 0.14, 0.34, 0.44, darkMetalMat, shCx - shW / 2 - 0.06, yGround + shH + 0.18, shZ - 0.18);
+      addBox(g, 0.08, shH, 0.08, darkMetalMat, shCx - shW / 2 - 0.04, yGround + shH / 2, shZ - 0.02);
+      addBox(g, 0.08, shH, 0.08, darkMetalMat, shCx + shW / 2 + 0.04, yGround + shH / 2, shZ - 0.02);
+      // 鐵捲門右側（東側）黃／紅告示牌與透明垃圾袋架
+      const signX = pX2 - 0.36;
+      addBox(g, 0.22, 0.30, 0.02, new THREE.MeshStandardMaterial({ color: 0xf0c420, roughness: 0.4 }), signX, yGround + 1.72, shZ - 0.01, false);
+      addBox(g, 0.18, 0.26, 0.02, new THREE.MeshStandardMaterial({ color: 0xd62820, roughness: 0.4 }), signX, yGround + 1.38, shZ - 0.01, false);
+      addBox(g, 0.46, 0.70, 0.40, new THREE.MeshStandardMaterial({ color: 0xe6e9ec, roughness: 0.35, transparent: true, opacity: 0.78 }), signX - 0.06, yGround + 0.35, shZ - 0.34, false);
     }
 
+    // 凸出部 2F 【北面】(z = zP1，面向銀色遮雨棚與電梯 · 依 20261021_073354 實景)：大型 2×2 田字分割霧面方窗
+    {
+      const W2 = 2.75, H2 = 2.35, wy = y2F + 2.05;
+      const wm = addMesh(g, new THREE.PlaneGeometry(W2, H2), winGlassBright, pCx, wy, zP1 - 0.085, false);
+      wm.rotation.y = Math.PI;
+      box(pCx - W2 / 2 - 0.06, pCx + W2 / 2 + 0.06, wy - H2 / 2 - 0.06, wy + H2 / 2 + 0.06, zP1 - 0.07, zP1 + 0.02, frameMat0, false);
+      box(pCx - 0.05, pCx + 0.05, wy - H2 / 2, wy + H2 / 2, zP1 - 0.11, zP1 - 0.04, frameMat0, false);
+      box(pCx - W2 / 2, pCx + W2 / 2, wy - 0.05, wy + 0.05, zP1 - 0.11, zP1 - 0.04, frameMat0, false);
+      // 上排每格橫向分隔條（與照片 6 田字窗細格一致）
+      [-1, 1].forEach(sx => box(pCx + sx * W2 / 4 - W2 / 4 + 0.05, pCx + sx * W2 / 4 + W2 / 4 - 0.05, wy + H2 * 0.25 - 0.025, wy + H2 * 0.25 + 0.025, zP1 - 0.10, zP1 - 0.05, frameMat0, false));
+    }
+
+    // 凸出部 2F 【西面】(x = pX1，面向操場跑道 · 依 20261021_073354 & 20261104_071742 實景)：高窗位橫向四格長窗
+    {
+      const L = pD - 0.50, wh = 0.85, wy = y2F + 2.35, n = 4;
+      for (let i = 0; i < n; i++) {
+        const wz = zP1 + 0.25 + L * (i + 0.5) / n;
+        const wm = addMesh(g, new THREE.PlaneGeometry(L / n - 0.10, wh), winGlassBright, pX1 - 0.085, wy, wz, false);
+        wm.rotation.y = -Math.PI / 2;
+        box(pX1 - 0.07, pX1 + 0.02, wy - wh / 2 - 0.05, wy + wh / 2 + 0.05, wz - L / n / 2, wz + L / n / 2, frameMat0, false);
+      }
+      // 西北轉角斜臂太陽能投光路燈（安裝於 1F 過樑上方偏西北角 · 照片 2, 3, 6, 7）
+      const lz = zP1 + 0.42, ly = y2F + 0.55;
+      box(pX1 - 0.06, pX1, ly - 0.30, ly + 0.30, lz - 0.07, lz + 0.07, frameMat0, false);
+      const arm = addBox(g, 0.95, 0.055, 0.055, frameMat0, pX1 - 0.44, ly + 0.38, lz);
+      arm.rotation.z = -0.58;
+      box(pX1 - 1.05, pX1 - 0.65, ly + 0.62, ly + 0.70, lz - 0.22, lz + 0.22, darkMetalMat, false);
+      box(pX1 - 0.88, pX1 - 0.32, ly + 0.82, ly + 0.86, lz - 0.26, lz + 0.26, darkMetalMat, false);
+    }
+
+    // ------------------------------------------------------------------------
+    // C. 北棟電梯門前【銀色圓弧遮雨棚與不銹鋼直欞欄杆】
+    //    西緣切齊西棟外牆與 1F 圓柱 (-38.11m)，東緣緊貼北棟電梯西牆 (-33.00m)，南緣緊接凸出部北牆 (-23.48m)
+    // ------------------------------------------------------------------------
+    {
+      const sx1 = pX1;                                 // -38.11m (西緣切齊廚房外牆與圓柱)
+      const sx2 = -33.00;                              // -33.00m (東緣緊貼北棟電梯西外牆)
+      const sz1 = -27.45;                              // -27.45m (北緣涵蓋電梯門前，距廁所南牆尚留 ~4.37m 開闊通道)
+      const sz2 = zP1;                                 // -23.48m (南緣銜接 1F 穿廊北界)
+      const sH  = 3.12;                                // 棚頂標高
+      const rC  = 0.36;                                // 西緣與北緣圓弧下彎收邊半徑
+
+      // 棚頂平頂＋下方白色板材底面
+      box(sx1 + rC, sx2, sH, sH + 0.05, sz1 + rC, sz2, silverRoofMat, false);
+      box(sx1 + rC, sx2, sH - 0.015, sH, sz1 + rC, sz2, canopyUnderMat, false);
+      // 西緣圓弧下彎收邊（CylinderGeometry 1/4 圓弧）
+      {
+        const eW = addMesh(g, new THREE.CylinderGeometry(rC, rC, sz2 - (sz1 + rC), 14, 1, true, 0, Math.PI / 2), silverRoofMat, sx1 + rC, sH - rC, (sz1 + rC + sz2) / 2, false);
+        eW.rotation.x = Math.PI / 2;
+        eW.rotation.z = Math.PI / 2;
+      }
+      // 北緣圓弧下彎收邊
+      {
+        const eN = addMesh(g, new THREE.CylinderGeometry(rC, rC, sx2 - (sx1 + rC), 14, 1, true, 0, Math.PI / 2), silverRoofMat, (sx1 + rC + sx2) / 2, sH - rC, sz1 + rC, false);
+        eN.rotation.z = Math.PI / 2;
+        eN.rotation.x = Math.PI;
+      }
+      // 西北轉角 1/8 球面圓弧收邊（補齊西緣與北緣圓弧轉角，消除缺口）
+      {
+        const cornerGeo = new THREE.SphereGeometry(rC, 12, 10, Math.PI, Math.PI / 2, 0, Math.PI / 2);
+        addMesh(g, cornerGeo, silverRoofMat, sx1 + rC, sH - rC, sz1 + rC, false);
+      }
+      // 棚下縱橫鋼構肋條（依照片 8 仰視結構）
+      for (let rx = sx1 + rC + 0.85; rx < sx2 - 0.2; rx += 1.05) {
+        box(rx - 0.025, rx + 0.025, sH - 0.06, sH - 0.01, sz1 + rC, sz2, frameSteelMat, false);
+      }
+      for (let rz = sz1 + rC + 0.85; rz < sz2 - 0.2; rz += 0.95) {
+        box(sx1 + rC, sx2, sH - 0.06, sH - 0.01, rz - 0.025, rz + 0.025, frameSteelMat, false);
+      }
+      // 四周外框橫樑與纖細香檳灰方鋼立柱
+      box(sx1 + 0.03, sx1 + 0.11, sH - rC - 0.06, sH - rC + 0.02, sz1 + 0.04, sz2 - 0.04, frameSteelMat, false);
+      box(sx1 + 0.04, sx2 - 0.04, sH - rC - 0.06, sH - rC + 0.02, sz1 + 0.03, sz1 + 0.11, frameSteelMat, false);
+      [
+        [sx1 + 0.07, sz1 + 0.07],
+        [(sx1 + sx2) / 2, sz1 + 0.07],
+        [sx2 - 0.08, sz1 + 0.07],
+        [sx1 + 0.07, sz2 - 0.07],
+        [pX2 + 0.08, sz2 - 0.07],
+        [pX2 + 0.08, sz1 + 1.55]
+      ].forEach(([px, pz]) => box(px - 0.045, px + 0.045, 0, sH - rC, pz - 0.045, pz + 0.045, frameSteelMat));
+
+      // 棚下素面水泥地坪（y = 0 ~ 0.06m，與穿廊方磚地坪留細伸縮縫）
+      box(sx1, sx2, 0, 0.06, sz1, sz2, stTileMat, false);
+
+      // 不銹鋼直欞欄杆（西側全長切齊 sx1，北側東端留 1.25m 電梯入口通道 · 依照片 7, 8）
+      const railH = 1.08;
+      // 西側欄杆（上下橫桿＋垂直圓管直欞）
+      box(sx1 + 0.04, sx1 + 0.09, railH, railH + 0.045, sz1 + 0.06, sz2 - 0.06, stainlessMat, false);
+      box(sx1 + 0.045, sx1 + 0.085, 0.12, 0.155, sz1 + 0.06, sz2 - 0.06, stainlessMat, false);
+      for (let z = sz1 + 0.12; z <= sz2 - 0.10; z += 0.12) {
+        box(sx1 + 0.055, sx1 + 0.08, 0.12, railH, z - 0.014, z + 0.014, stainlessMat, false);
+      }
+      // 北側欄杆（東端留出電梯通行口）
+      const northRailEndX = sx2 - 1.25;
+      box(sx1 + 0.06, northRailEndX, railH, railH + 0.045, sz1 + 0.04, sz1 + 0.09, stainlessMat, false);
+      box(sx1 + 0.06, northRailEndX, 0.12, 0.155, sz1 + 0.045, sz1 + 0.085, stainlessMat, false);
+      for (let x = sx1 + 0.12; x <= northRailEndX; x += 0.12) {
+        box(x - 0.014, x + 0.014, 0.12, railH, sz1 + 0.055, sz1 + 0.08, stainlessMat, false);
+      }
+
+      // 棚下實景擺設（照片 7, 8：西側欄杆旁 2 張木課桌＋2 張小木椅；北側欄杆旁白色編織袋與藍色箱體；圓柱旁金屬桶架）
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x8a6440, roughness: 0.80 });
+      [[sx1 + 0.52, sz2 - 0.72], [sx1 + 0.52, sz2 - 1.52]].forEach(([dx, dz]) => {
+        box(dx - 0.28, dx + 0.28, 0.70, 0.75, dz - 0.36, dz + 0.36, woodMat);
+        [[-0.23, -0.31], [0.23, -0.31], [-0.23, 0.31], [0.23, 0.31]].forEach(([ox, oz]) =>
+          box(dx + ox - 0.025, dx + ox + 0.025, 0.06, 0.70, dz + oz - 0.025, dz + oz + 0.025, woodMat, false)
+        );
+      });
+      [[sx1 + 1.08, sz2 - 1.78], [sx1 + 1.08, sz2 - 2.22]].forEach(([cx0, cz0]) => {
+        box(cx0 - 0.17, cx0 + 0.17, 0.34, 0.38, cz0 - 0.17, cz0 + 0.17, woodMat);
+        box(cx0 + 0.15, cx0 + 0.18, 0.38, 0.70, cz0 - 0.17, cz0 + 0.17, woodMat, false);
+        [[-0.14, -0.14], [0.14, -0.14], [-0.14, 0.14], [0.14, 0.14]].forEach(([ox, oz]) =>
+          box(cx0 + ox - 0.02, cx0 + ox + 0.02, 0.06, 0.34, cz0 + oz - 0.02, cz0 + oz + 0.02, woodMat, false)
+        );
+      });
+      const sackMat = new THREE.MeshStandardMaterial({ color: 0xe6e4dc, roughness: 0.90 });
+      const binBlueMat = new THREE.MeshStandardMaterial({ color: 0x2a5699, roughness: 0.55 });
+      box(sx1 + 2.35, sx1 + 3.05, 0.06, 0.62, sz1 + 0.14, sz1 + 0.58, binBlueMat);
+      [[sx1 + 2.25, sz1 + 0.62], [sx1 + 2.58, sz1 + 0.66], [sx1 + 2.95, sz1 + 0.62]].forEach(([bx, bz]) => {
+        const sack = addMesh(g, new THREE.SphereGeometry(0.24, 10, 8), sackMat, bx, 0.28, bz);
+        sack.scale.set(0.95, 1.15, 0.85);
+      });
+      // 穿廊東北圓柱旁小型不銹鋼圓環桶架（照片 8）
+      {
+        const ringX = pX2 + 0.26, ringZ = zP1 - 0.18;
+        const ring = addMesh(g, new THREE.TorusGeometry(0.20, 0.015, 8, 18), stainlessMat, ringX, 0.48, ringZ, false);
+        ring.rotation.x = Math.PI / 2;
+        for (let a = 0; a < 3; a++) {
+          const ang = (a / 3) * Math.PI * 2;
+          box(ringX + Math.cos(ang) * 0.19 - 0.012, ringX + Math.cos(ang) * 0.19 + 0.012, 0.05, 0.48, ringZ + Math.sin(ang) * 0.19 - 0.012, ringZ + Math.sin(ang) * 0.19 + 0.012, stainlessMat, false);
+        }
+      }
+
+      // 連續鍍鋅鋼格柵排水溝（一）南北向：緊貼銀色遮雨棚西側欄杆外緣（照片 2, 3, 7）
+      box(sx1 - 0.38, sx1 - 0.04, 0.01, 0.03, sz1 - 0.40, sz2 + 0.35, trenchGrateMat, false);
+    }
+
+    // ------------------------------------------------------------------------
+    // D. 青綠色半透明採光罩長巷 (x = -33.65m ~ -25.64m, z = -23.89m ~ -20.20m · 照片 3, 5, 8)
+    // ------------------------------------------------------------------------
+    {
+      const cx1 = pX2, cx2 = -25.64, cH = 3.18, rG = 0.38;
+      // 採光罩平頂與北緣圓弧下垂收邊
+      box(cx1, cx2, cH, cH + 0.035, zAlleyN + 0.55 + rG, zB1, canopyGreenMat, false);
+      {
+        const edge = addMesh(g, new THREE.CylinderGeometry(rG, rG, cx2 - cx1, 14, 1, true, 0, Math.PI / 2), canopyGreenMat, (cx1 + cx2) / 2, cH - rG, zAlleyN + 0.55 + rG, false);
+        edge.rotation.z = Math.PI / 2;
+        edge.rotation.x = Math.PI;
+      }
+      // 縱橫鋁骨方格框架
+      for (let x = cx1; x <= cx2 + 0.01; x += (cx2 - cx1) / 7) {
+        box(x - 0.035, x + 0.035, cH + 0.03, cH + 0.085, zAlleyN + 0.55 + rG, zB1, frameSteelMat, false);
+      }
+      for (let z = zAlleyN + 0.55 + rG; z <= zB1 + 0.01; z += (zB1 - (zAlleyN + 0.55 + rG)) / 3) {
+        box(cx1, cx2, cH + 0.03, cH + 0.085, z - 0.035, z + 0.035, frameSteelMat, false);
+      }
+      // 北側一列香檳灰方鋼立柱（位於排水溝南側，照片 5）
+      const postZ = zAlleyN + 0.55;
+      for (let x = cx1 + 0.35; x <= cx2 - 0.15; x += 2.40) {
+        box(x - 0.05, x + 0.05, 0, cH - rG, postZ - 0.05, postZ + 0.05, frameSteelMat);
+      }
+      // 長巷混凝土地坪
+      box(cx1, cx2, 0, 0.04, zAlleyN, zB1, stTileMat, false);
+      // 連續鍍鋅鋼格柵排水溝（二）東西向：緊貼北棟電梯塔南牆腳，自圓柱旁一路向東貫穿長巷（照片 5, 8）
+      box(pX2 - 0.45, cx2 + 0.20, 0.03, 0.055, zAlleyN + 0.04, zAlleyN + 0.40, trenchGrateMat, false);
+      // 東端低矮磚石／水泥屏牆（照片 5 背景遠端）
+      const lowWallMat = new THREE.MeshStandardMaterial({ color: 0x8f7f72, roughness: 0.88 });
+      box(cx2 - 0.18, cx2 + 0.12, 0, 1.35, zAlleyN + 0.85, zB1 - 0.55, lowWallMat);
+    }
+
+    // ------------------------------------------------------------------------
     // E. 廚房 2F 屋頂不銹鋼商業排油煙風管與防雨罩
+    // ------------------------------------------------------------------------
     const hoods = [
-      { hx: kWestX + 1.65, hz: -18.85, hw: 1.15, hh: 1.25, hd: 1.05, hy: kH },
-      { hx: -31.80,        hz: -19.10, hw: 1.10, hh: 1.15, hd: 1.05, hy: kH }
+      { hx: kWestX + 1.85, hz: -19.00, hw: 1.15, hh: 1.20, hd: 1.00, hy: kMainH },
+      { hx: -31.80,        hz: -19.10, hw: 1.10, hh: 1.15, hd: 1.00, hy: kMainH }
     ];
     hoods.forEach(({ hx, hz, hw, hh, hd, hy }) => {
       addBox(g, hw, hh, hd, stainlessMat, hx, hy + hh / 2, hz);
       addBox(g, 0.45, 0.52, hd * 0.85, stainlessMat, hx - hw / 2 - 0.20, hy + hh - 0.28, hz);
     });
 
-    // F. 主廚房東向中庭立面細節与轉角綠植 (Photo 2 右下角綠植與防盜鐵窗)
+    // ------------------------------------------------------------------------
+    // F. 主廚房東向中庭立面細節（防盜鐵窗、排風扇、進貨門與捲掛澆花軟管）
+    // ------------------------------------------------------------------------
     const kWinZ = kCz;
-    const kEastWin = addMesh(g, new THREE.PlaneGeometry(1.45, 1.25), win3x2Mat, kEastX + 0.04, y1F + 1.85, kWinZ, false);
+    const kEastWin = addMesh(g, new THREE.PlaneGeometry(1.45, 1.25), win3x2Mat, kEastX + 0.04, 1.85, kWinZ, false);
     kEastWin.rotation.y = Math.PI / 2;
-    addBox(g, 0.12, 1.32, 1.52, darkMetalMat, kEastX + 0.06, y1F + 1.85, kWinZ);
-    addBox(g, 0.02, 0.85, 1.35, rustPatinaMat, kEastX + 0.015, y1F + 0.65, kWinZ);
-    addBox(g, 0.24, 0.62, 0.62, stainlessMat, kEastX + 0.10, y1F + 2.15, -19.55);
-    addBox(g, 0.26, 0.48, 0.48, darkMetalMat, kEastX + 0.12, y1F + 2.15, -19.55);
+    addBox(g, 0.12, 1.32, 1.52, darkMetalMat, kEastX + 0.06, 1.85, kWinZ);
+    addBox(g, 0.02, 0.85, 1.35, rustPatinaMat, kEastX + 0.015, 0.65, kWinZ);
+    addBox(g, 0.24, 0.62, 0.62, stainlessMat, kEastX + 0.10, 2.15, -19.55);
+    addBox(g, 0.26, 0.48, 0.48, darkMetalMat, kEastX + 0.12, 2.15, -19.55);
+    box(kEastX - 0.02, kEastX + 0.06, 0, 2.30, kNorthZ + 0.15, kNorthZ + 1.55, stainlessMat, false);
 
-    // v2.12.106 原 3 顆簡易綠球改由中庭西棟北側草地植物區（nfg B）之靠牆茂密自然灌叢精緻呈現；此處補建廚房東牆捲掛澆花軟管（實景照片 3 & 4）
+    // 廚房東牆捲掛澆花軟管
     {
       const hoseMat = new THREE.MeshStandardMaterial({ color: 0xb7c2b0, roughness: 0.72 });
-      const hoseCoil = addMesh(g, new THREE.TorusGeometry(0.24, 0.032, 8, 18), hoseMat, -23.16, 0.78, -21.25, false);
+      const hoseCoil = addMesh(g, new THREE.TorusGeometry(0.24, 0.032, 8, 18), hoseMat, kEastX + 0.08, 0.78, kSouthZ - 0.60, false);
       hoseCoil.rotation.y = Math.PI / 2;
-      const hoseCoil2 = addMesh(g, new THREE.TorusGeometry(0.19, 0.028, 8, 18), hoseMat, -23.13, 0.78, -21.25, false);
+      const hoseCoil2 = addMesh(g, new THREE.TorusGeometry(0.19, 0.028, 8, 18), hoseMat, kEastX + 0.11, 0.78, kSouthZ - 0.60, false);
       hoseCoil2.rotation.y = Math.PI / 2;
     }
   }
@@ -15344,9 +15400,14 @@ function buildWestBuilding() {
     walkWorld.addRamp(-32.25, -26.70, -16.05, -14.19, 'x', y2F, y1F, xf, { label: '西棟（育樂樓）· 北側樓梯 1F→2F' });
     walkWorld.addRamp(-32.25, -26.70, -16.05, -14.19, 'x', y3F, y2F, xf, { label: '西棟（育樂樓）· 北側樓梯 2F→3F' });
 
-    // 北段新建電梯/廁所與北翼廚房實體碰撞
-    walkWorld.addSolid(xWest - 0.1, xEast + 0.1, 0, yRF, zNorthEnd - 0.2, zNorthCor - 0.05, xf, 'west-north-service-core');
-    walkWorld.addSolid(-38.2, -23.1, 0, y2F + 2.5, -27.2, zNorthEnd, xf, 'west-kitchen-core');
+    // 北段新建電梯/廁所與北翼廚房實體碰撞＋可通行穿廊／遮雨棚／長巷地坪（v2.13.4）
+    walkWorld.addSolid(xWest - 0.1, xEast + 0.1, 0, yRF, -17.95, zNorthCor - 0.05, xf, 'west-north-service-core');
+    walkWorld.addSolid(xWest - 0.1, xEast + 0.1, 0, y2F + 4.8, -20.20, -17.85, xf, 'west-kitchen-core');
+    walkWorld.addFloor(xWest, -33.65, -23.48, -20.20, 0.08, xf, { label: '西棟廚房 · 1F 開放穿廊' });
+    walkWorld.addFloor(xWest, -33.00, -27.45, -23.48, 0.06, xf, { label: '北棟電梯前 · 銀色遮雨棚平台' });
+    walkWorld.addFloor(-33.65, -25.64, -23.89, -20.20, 0.04, xf, { label: '西棟廚房北側 · 青綠色採光罩長巷' });
+    walkWorld.addSolid(xWest, xWest + 0.14, 0, 1.15, -27.45, -23.48, xf, 'silver-canopy-west-rail');
+    walkWorld.addSolid(xWest, -34.25, 0, 1.15, -27.45, -27.32, xf, 'silver-canopy-north-rail');
   }
 
     g.traverse(o => { if (o.isMesh) o.userData.landmarkId = 'west-building'; });
@@ -24529,7 +24590,7 @@ const CAMPUS_TREE_REGISTRY = [
   ["442030", "楓香", -39.7, -8.3, 0],
   ["442040", "印度紫檀", -38.2, -71.1, 0],
   ["442281", "雨豆樹", -33.9, 26.0, 0],
-  ["441981", "楓香", -33.9, -37.0, 0],
+  ["441981", "楓香", -34.8, -28.4, 0],
   ["442007", "波羅蜜", -30.7, -69.2, 0],   // v2.12.117 移至 5.1m 停車棚西端後方綠帶，讓出 5.1m 車道
   ["441997", "緬梔", -30.5, -69.0, 0],     // v2.12.117 移至 5.1m 停車棚西端後方綠帶
   ["441990", "苦楝", -29.2, -68.8, 0],     // v2.12.117 移至 5.1m 停車棚西端後方綠帶
