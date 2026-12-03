@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="day">
+<html lang="zh-Hant" data-theme="day" data-ui-theme="auto">
 <head>
 <meta charset="utf-8">
 <script>
@@ -2243,6 +2243,343 @@ document.addEventListener('click', function(e) {
     margin: 0 4px;
   }
 
+  /* ===== GSES 精簡介面整併 (v3.0) ===== */
+  .topbar {
+    pointer-events: none;
+    justify-content: flex-start !important;
+  }
+  .topbar .brand {
+    pointer-events: auto;
+  }
+  .gses-compass {
+    top: calc(14px + env(safe-area-inset-top, 0px));
+  }
+  body:has(#environment:not([hidden])) .gses-compass {
+    right: calc(320px + 20px + 12px);
+  }
+  .gses-dock {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  .gses-spot-card,
+  .detail,
+  .environment {
+    top: calc(14px + env(safe-area-inset-top, 0px));
+  }
+  .gses-spot-card {
+    background: var(--paper-glass);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  .gses-spot-desc,
+  .gses-spot-meta,
+  .gses-spot-adj-title {
+    color: var(--muted);
+  }
+  .catalog {
+    top: calc(68px + env(safe-area-inset-top, 0px));
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+  #dockMenuBtn {
+    display: none;
+  }
+  .dock-more-wrap {
+    position: relative;
+  }
+  .dock-more-menu {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    width: min(360px, calc(100vw - 24px));
+    background: var(--paper-glass);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 12px;
+    z-index: 950;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--ink);
+  }
+  .dock-more-menu[hidden] {
+    display: none !important;
+  }
+  .dock-more-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+  .dock-more-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .dock-more-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .dock-more-item:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--wash-hover);
+  }
+  .dock-more-item.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .dock-theme-seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: var(--wash);
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid var(--line-soft);
+  }
+  .dock-theme-btn {
+    border: 0;
+    background: none;
+    border-radius: 6px;
+    padding: 5px 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .dock-theme-btn.is-active {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+  .dock-more-footer {
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px solid var(--line-soft);
+    padding-top: 8px;
+    line-height: 1.45;
+  }
+
+  /* 3D 建築標籤：切換樓層時展開該層教室名單 */
+  .map-label.has-floor-rooms {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 4px 9px 5px;
+    border-radius: 8px;
+  }
+  .map-label .lm-lbl-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .lm-lbl-rooms {
+    display: block;
+    margin-top: 2px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--muted);
+    max-width: 195px;
+    white-space: normal;
+    line-height: 1.35;
+    text-align: left;
+  }
+  .lm-lbl-rooms[hidden] {
+    display: none !important;
+  }
+  .map-label.is-floor-dimmed,
+  .landmark-label.is-floor-dimmed {
+    opacity: 0.42 !important;
+  }
+
+  /* 散步模式自動隱藏非必要浮動 UI */
+  body.is-walking .gses-dock,
+  body.is-walking .gses-compass,
+  body.is-walking .dock-more-menu,
+  body.is-walking .topbar,
+  body.is-walking .catalog,
+  body.is-walking .catalog-restore,
+  body.is-walking .detail,
+  body.is-walking .gses-spot-card {
+    display: none !important;
+  }
+
+  /* 系統與手動深色模式 UI 支援（獨立於 3D 日夜時間） */
+  :root[data-ui-theme="dark"] {
+    --paper: #1a2320;
+    --paper-glass: rgba(24, 33, 30, 0.92);
+    --wash: #222e2a;
+    --wash-hover: #2a3a35;
+    --ink: #eaf0ec;
+    --muted: #9eb0a6;
+    --line: rgba(220, 238, 228, 0.16);
+    --line-soft: rgba(220, 238, 228, 0.08);
+    --accent: #68b891;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.42);
+    --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.55);
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-ui-theme="auto"] {
+      --paper: #1a2320;
+      --paper-glass: rgba(24, 33, 30, 0.92);
+      --wash: #222e2a;
+      --wash-hover: #2a3a35;
+      --ink: #eaf0ec;
+      --muted: #9eb0a6;
+      --line: rgba(220, 238, 228, 0.16);
+      --line-soft: rgba(220, 238, 228, 0.08);
+      --accent: #68b891;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.55);
+      color-scheme: dark;
+    }
+  }
+
+  /* 360° 環景畫面內 3D 方向箭頭與資訊熱點 (v3.0) */
+  .pano-hotspots {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 6;
+  }
+  .pano-hs-link {
+    position: absolute;
+    pointer-events: auto;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: #fff;
+    transition: transform 0.15s ease;
+  }
+  .pano-hs-link:hover {
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  .pano-hs-arrow {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    border: 2px solid rgba(47, 107, 79, 0.75);
+  }
+  .pano-hs-arrow svg {
+    width: 24px;
+    height: 24px;
+  }
+  .pano-hs-label {
+    background: rgba(15, 23, 20, 0.82);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+  .pano-hs-info {
+    position: absolute;
+    pointer-events: auto;
+    transform: translate(-50%, -50%);
+    z-index: 7;
+  }
+  .pano-hs-info-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(47, 107, 79, 0.92);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    padding: 4px 11px 4px 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+  }
+  .pano-hs-info-btn i {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.25);
+    display: grid;
+    place-items: center;
+    font-style: normal;
+    font-family: Georgia, serif;
+  }
+  .pano-hs-info-body {
+    display: none;
+    margin-top: 6px;
+    width: 220px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #1f2a24;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.55;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  }
+  .pano-hs-info.is-open .pano-hs-info-body {
+    display: block;
+  }
+
+  @media (max-width: 820px) {
+    #dockMenuBtn {
+      display: inline-flex;
+    }
+    .gses-dock {
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      padding: 5px 6px;
+      gap: 3px;
+    }
+    .dock-btn {
+      padding: 5px 7px;
+      font-size: 11.5px;
+    }
+    .gses-compass {
+      top: calc(64px + env(safe-area-inset-top, 0px));
+      right: max(12px, env(safe-area-inset-right, 0px));
+    }
+    .gses-spot-card,
+    .detail {
+      top: auto !important;
+      bottom: calc(102px + env(safe-area-inset-bottom, 0px)) !important;
+      left: max(12px, env(safe-area-inset-left, 0px)) !important;
+      right: max(12px, env(safe-area-inset-right, 0px)) !important;
+      width: auto !important;
+      max-height: 44vh !important;
+    }
+    .dock-more-menu {
+      bottom: calc(102px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
   /* 360 Panorama Viewer Overlay */
   .pano-wrap {
     position: fixed;
@@ -2874,30 +3211,15 @@ document.addEventListener('click', function(e) {
     <svg id="plan" viewBox="-135 -70 275 165" role="img" aria-label="屏東縣復興國小 115學年度平面配置圖" hidden></svg>
   </main>
 
-  <!-- PKU-3D Three Floating Top Surfaces -->
+  <!-- Minimal Floating Top-Left Brand Card (GSES Style) -->
   <header class="topbar">
     <button id="catalog-toggle" class="brand" type="button" aria-expanded="true" aria-controls="catalog" title="收合或展開左側校園空間目錄">
       <span class="brand-mark" aria-hidden="true">復</span>
-      <span class="brand-wordmark">復興</span>
+      <span class="brand-wordmark">復興國小</span>
       <span class="brand-divider" aria-hidden="true"></span>
-      <span class="brand-sub">FU SHING · A DIGITAL CAMPUS</span>
+      <span class="brand-sub">3D 數位校園</span>
       <span class="brand-chevron" aria-hidden="true">▾</span>
     </button>
-
-    <nav class="modes" id="modes" aria-label="視圖與圖資模式">
-      <button type="button" class="mode is-active" data-mode="3d">三維校園</button>
-      <button type="button" class="mode" data-mode="plan">平面布局</button>
-      <button type="button" class="mode" id="openPlanModalBtn">立面與實景圖庫</button>
-      <a class="mode-link" id="external-sat-link" href="https://www.google.com/maps/@22.6595,120.4858,280m/data=!3m1!1e3" target="_blank" rel="noreferrer">衛星地圖 ↗</a>
-      <a class="mode-link" id="external-map-link" href="https://www.openstreetmap.org/#map=18/22.6595/120.4858" target="_blank" rel="noreferrer">標準地圖 ↗</a>
-    </nav>
-
-    <div class="topbar-right-group">
-      <button id="environment-open" class="topbar-button" type="button" aria-expanded="false" aria-controls="environment">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span id="env-button-label">光影與生活 · 10:30</span>
-      </button>
-    </div>
   </header>
 
   <!-- PKU-3D Floating Restore Button when Catalog is Collapsed -->
@@ -3256,36 +3578,8 @@ document.addEventListener('click', function(e) {
     </div>
   </div>
 
-  <!-- Bottom-Right Map Controls (`#map-controls`, PKU-3D Style) -->
-  <div class="map-controls" id="map-controls" aria-label="地圖控制">
-    <button id="walk-start" type="button" title="第一人稱地面步行模式（按 WASD 也可直接進入）">步行</button>
-    <button id="fly-start" type="button" title="自由飛行鳥瞰模式（按 F 鍵切換）">飛行</button>
-    <button id="compassBtn" type="button" title="對齊正北視角 (N)">
-      <svg id="compassSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" style="transition:transform 0.08s linear">
-        <polygon points="12,3 16,13 12,11 8,13" fill="var(--seal)"/>
-        <polygon points="12,21 16,13 12,15 8,13" fill="var(--muted)" opacity="0.55"/>
-      </svg>
-    </button>
-    <button id="toggleTopBtn" type="button" title="垂直俯視">俯視</button>
-    <button id="toggleOrbitBtn" type="button" title="環繞旋轉">環繞</button>
-    <button id="zoomInBtn" type="button" title="放大視角 (+)">+</button>
-    <button id="zoomOutBtn" type="button" title="縮小視角 (-)">−</button>
-    <button id="resetHomeBtn" type="button" title="返回全校鳥瞰 (Home)">全校</button>
-    <button id="shareViewBtn" type="button" title="複製當前視角分享連結">連結</button>
-    <button id="exportPngBtn" type="button" title="匯出高畫質署名截圖">截圖</button>
-  </div>
-
-  <!-- Bottom Attribution & Help Footer (`#map-footer`) -->
-  <footer class="map-footer" id="map-footer">
-    <span>屏東縣屏東市復興國民小學 · 115學年度空間配置 · 屏東市復興路376號 (22.6595°N, 120.4858°E)</span>
-    <div class="footer-right">
-      <span id="view-hint">左鍵旋轉 · 右鍵平移 · 滾輪縮放 · 點擊建築查看立面與教室</span>
-      <button id="openHelpModalBtn" class="footer-help" type="button" aria-label="操作指南">
-        <span aria-hidden="true">?</span>
-        <strong>操作指南</strong>
-      </button>
-    </div>
-  </footer>
+  <!-- Status hint text sink (hidden; consolidated into Dock & Help Modal) -->
+  <span id="view-hint" hidden>左鍵旋轉 · 右鍵平移 · 滾輪縮放 · 點擊建築查看立面與教室</span>
 
   <!-- Toast -->
   <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
@@ -3587,22 +3881,61 @@ document.addEventListener('click', function(e) {
     <span id="walk360Text">進入 360° 實景：中庭花園（按 E）</span>
   </button>
 
-  <!-- GSES Floating Bottom Dock -->
+  <!-- Unified Floating Bottom Dock (GSES Minimal Style) -->
   <nav id="gses-dock" class="gses-dock" aria-label="校園快捷控制塢">
+    <button type="button" class="dock-btn" id="dockMenuBtn" title="開啟校園空間目錄">☰ 清單</button>
     <div class="dock-floors" role="group" aria-label="樓層切換">
-      <button type="button" class="dock-btn is-active" data-gses-floor="ALL" title="全校總覽 (完整建築與屋頂)">全部</button>
-      <button type="button" class="dock-btn" data-gses-floor="1F" title="1F 壹層平面剖切">1F</button>
-      <button type="button" class="dock-btn" data-gses-floor="2F" title="2F 貳層平面剖切">2F</button>
-      <button type="button" class="dock-btn" data-gses-floor="3F" title="3F 參層平面剖切">3F</button>
+      <button type="button" class="dock-btn is-active" data-gses-floor="ALL" title="全校總覽（完整建築與屋頂）">全部</button>
+      <button type="button" class="dock-btn" data-gses-floor="1F" title="1F 壹層剖切與教室標示">1F</button>
+      <button type="button" class="dock-btn" data-gses-floor="2F" title="2F 貳層剖切與教室標示">2F</button>
+      <button type="button" class="dock-btn" data-gses-floor="3F" title="3F 參層剖切與教室標示">3F</button>
       <button type="button" class="dock-btn" data-gses-floor="B1" title="BF 地下層防空避難室剖切">BF</button>
     </div>
     <div class="dock-sep"></div>
+    <button type="button" class="dock-btn" id="resetHomeBtn" title="返回全校鳥瞰 (Home)">鳥瞰</button>
+    <button type="button" class="dock-btn" id="toggleTopBtn" title="垂直俯視">俯視</button>
+    <button type="button" class="dock-btn" id="walk-start" title="第一人稱地面漫步（按 WASD 也可直接進入）">🚶 漫步</button>
     <button type="button" class="dock-btn" id="dockTourBtn" title="一鍵校園自動導覽巡禮">▶ 導覽</button>
-    <button type="button" class="dock-btn" id="dock360Btn" title="360° 沉浸式實景環景">🌐 360° 實景</button>
-    <button type="button" class="dock-btn" id="dockLightBtn" title="光影與生活">🌗 光影</button>
-    <button type="button" class="dock-btn" id="dockWalkBtn" title="第一人稱地面漫步">🚶 漫遊</button>
-    <button type="button" class="dock-btn" id="dockHomeBtn" title="返回全校鳥瞰">🏠 全景</button>
+    <button type="button" class="dock-btn" id="dock360Btn" title="360° 沉浸式實景環景">🌐 360°</button>
+    <button type="button" class="dock-btn" id="environment-open" aria-expanded="false" aria-controls="environment" title="光影、四季物候與畫質設定">🌗 光影<span id="env-button-label" hidden>光影與生活 · 10:30</span></button>
+    <button type="button" class="dock-btn" id="dockMoreBtn" aria-expanded="false" aria-controls="dockMoreMenu" title="更多檢視模式與工具">⋯ 更多</button>
   </nav>
+
+  <!-- Secondary Tools Popover (`#dockMoreMenu`) -->
+  <div id="dockMoreMenu" class="dock-more-menu" role="dialog" aria-label="更多檢視模式與工具" hidden>
+    <div>
+      <p class="dock-more-section-title">視圖模式</p>
+      <div class="dock-more-grid" id="modes">
+        <button type="button" class="dock-more-item mode is-active" data-mode="3d">🏫 三維校園</button>
+        <button type="button" class="dock-more-item mode" data-mode="plan">🗺️ 平面布局</button>
+      </div>
+    </div>
+    <div>
+      <p class="dock-more-section-title">檢視與工具</p>
+      <div class="dock-more-grid">
+        <button type="button" class="dock-more-item" id="fly-start" title="自由飛行鳥瞰模式（按 F 鍵切換）">🦅 自由飛行</button>
+        <button type="button" class="dock-more-item" id="toggleOrbitBtn" title="自動環繞旋轉">🔄 環繞旋轉</button>
+        <button type="button" class="dock-more-item" id="openPlanModalBtn">🖼️ 立面與實景圖庫</button>
+        <button type="button" class="dock-more-item" id="shareViewBtn">🔗 複製視角連結</button>
+        <button type="button" class="dock-more-item" id="exportPngBtn">📷 匯出高畫質截圖</button>
+        <button type="button" class="dock-more-item" id="openHelpModalBtn">❓ 操作指南</button>
+        <a class="dock-more-item" id="external-sat-link" href="https://www.google.com/maps/@22.6595,120.4858,280m/data=!3m1!1e3" target="_blank" rel="noreferrer">🛰️ 衛星地圖 ↗</a>
+        <a class="dock-more-item" id="external-map-link" href="https://www.openstreetmap.org/#map=18/22.6595/120.4858" target="_blank" rel="noreferrer">📍 標準地圖 ↗</a>
+      </div>
+    </div>
+    <div>
+      <p class="dock-more-section-title">介面外觀</p>
+      <div class="dock-theme-seg" role="group" aria-label="介面外觀主題">
+        <button type="button" class="dock-theme-btn is-active" data-ui-theme-set="auto">跟隨系統</button>
+        <button type="button" class="dock-theme-btn" data-ui-theme-set="light">淺色</button>
+        <button type="button" class="dock-theme-btn" data-ui-theme-set="dark">深色</button>
+      </div>
+    </div>
+    <div class="dock-more-footer">
+      屏東縣屏東市復興國民小學 · 115學年度空間配置<br>
+      屏東市復興路 376 號（22.6595°N, 120.4858°E）
+    </div>
+  </div>
 </div>
 
 <!-- GSES 360 Panorama Viewer Overlay -->
@@ -3621,6 +3954,7 @@ document.addEventListener('click', function(e) {
     </div>
   </div>
   <div id="panoHost" class="pano-host">
+    <div id="panoHotspots" class="pano-hotspots" aria-label="360° 實景方向箭頭與資訊熱點"></div>
     <div id="panoLoading" class="pano-loading">
       <div class="pano-spinner"></div>
       <p>正在串流加載 360° 高解析實景環景照片...</p>

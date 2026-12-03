@@ -487,8 +487,12 @@ function renderEditor() {
         </div>
       </div>
     </div>
+    <div class="field">
+      <label for="f_northOffset">360° 正北校準角：<span id="f_northOffsetVal">0°</span>（調整畫面內方向箭頭對齊實景方位）</label>
+      <input id="f_northOffset" type="range" min="-180" max="180" step="1" value="0">
+    </div>
     <div class="field"><label for="f_ext">Google 地圖連結（選填，照片無法載入時的備用按鈕）</label><input id="f_ext" type="url" placeholder="https://www.google.com/maps/…"></div>
-    <div class="field"><label>鄰近景點（360° 畫面下方的穿梭按鈕，依距離排序）</label><div class="adj" id="f_adj"></div></div>
+    <div class="field"><label>鄰近景點（360° 畫面內方向箭頭與下方穿梭按鈕，依距離排序）</label><div class="adj" id="f_adj"></div></div>
     <div class="actions">
       <button class="btn" type="button" id="f_revert">還原此景點</button>
       <button class="btn danger" type="button" id="f_delete">🗑 刪除景點</button>
@@ -499,6 +503,9 @@ function renderEditor() {
   $('groupList').querySelectorAll('option').forEach((o, i) => { o.value = groups[i]; });
   $('f_name').value = s.name; $('f_group').value = s.group; $('f_floor').value = s.floor;
   $('f_x').value = s.x; $('f_z').value = s.z; $('f_desc').value = s.desc || ''; $('f_ext').value = s.externalUrl || '';
+  const curOffset = Number(s.northOffset) || 0;
+  $('f_northOffset').value = curOffset;
+  $('f_northOffsetVal').textContent = `${curOffset}°`;
   const img = $('f_img'); const src = photoSrc(s);
   if (src) img.src = src; else img.removeAttribute('src');
   const meta = $('f_photoMeta');
@@ -512,6 +519,12 @@ function renderEditor() {
   bind('f_group', 'group');
   bind('f_desc', 'desc');
   bind('f_ext', 'externalUrl');
+  $('f_northOffset').addEventListener('input', e => {
+    const v = parseInt(e.target.value, 10) || 0;
+    s.northOffset = v;
+    $('f_northOffsetVal').textContent = `${v}°`;
+    refreshAfterEdit();
+  });
   $('f_floor').addEventListener('change', e => {
     s.floor = e.target.value; s.y = FLOOR_Y[s.floor];
     if (floorFilter !== 'ALL') setFloor(s.floor);   // 地圖跟著換到新樓層，確認位置是否正確

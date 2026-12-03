@@ -1750,6 +1750,26 @@ const planterHedgeMat = new THREE.MeshStandardMaterial({ color: 0x4b8546, roughn
     addBox(layerGroups.roads, roadW, 0.12, 1200 * S, asphaltMat, roadCx, 0.05, Z(220), false);
     addBox(layerGroups.roads, 0.8, 0.14, 1200 * S, lineYellowMat, X(1065), 0.07, Z(220), false);
     addBox(layerGroups.roads, 0.18, 0.13, 1200 * S, lineWhiteMat, X(955) + 3.42, 0.065, Z(220), false);
+
+    // 校門正前方黃色網狀線（禁止臨時停車區，寬 5.6 m × 長 11.6 m）
+    const hc = document.createElement('canvas');
+    hc.width = 256; hc.height = 512;
+    const hctx = hc.getContext('2d');
+    hctx.strokeStyle = '#f2c12e';
+    hctx.lineWidth = 10;
+    hctx.strokeRect(8, 8, 240, 496);
+    hctx.lineWidth = 7;
+    for (let y = -256; y < 768; y += 44) {
+      hctx.beginPath(); hctx.moveTo(8, y); hctx.lineTo(248, y + 240); hctx.stroke();
+      hctx.beginPath(); hctx.moveTo(248, y); hctx.lineTo(8, y + 240); hctx.stroke();
+    }
+    const hatchTex = new THREE.CanvasTexture(hc);
+    hatchTex.colorSpace = THREE.SRGBColorSpace;
+    const hatchMat = new THREE.MeshStandardMaterial({ map: hatchTex, transparent: true, roughness: 0.75, depthWrite: false });
+    const hatchMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 11.6), hatchMat);
+    hatchMesh.rotation.x = -Math.PI / 2;
+    hatchMesh.position.set(X(955) + 6.6, 0.125, -1.5);
+    layerGroups.roads.add(hatchMesh);
   }
   // (實景校門正前方無斑馬線，已依指示精確移除原先 9 條枕木紋白色斑馬線)
 
@@ -4175,16 +4195,76 @@ if (SHOW_NEIGHBOR_HOUSES) {
     [125, 520, 215, 610, 38.0],  // 南側高樓 C (12層高樓)
     // v2.12.6：北側圍牆外為國立屏東高工運動場與草地（非民宅），原 4 棟北側住宅量體移除，改於下方建置屏工運動場
   ];
+  // 復興路對街第一排透天店屋程序化立面貼圖（一樓騎樓／鐵捲門、樓上磁磚開窗與陽台欄杆）
+  function makeTaiwanShophouseMat(baseHex, floors) {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const g = c.getContext('2d');
+    g.fillStyle = baseHex;
+    g.fillRect(0, 0, 512, 512);
+    // 細緻磁磚橫向接縫
+    g.fillStyle = 'rgba(0,0,0,0.05)';
+    for (let y = 0; y < 512; y += 16) g.fillRect(0, y, 512, 1);
+    const flH = Math.floor(512 / Math.max(3, floors));
+    // 一樓騎樓與鐵捲門（底部）
+    const gY = 512 - flH;
+    g.fillStyle = '#3b4248';
+    g.fillRect(0, gY, 512, flH);
+    for (let x = 16; x < 512; x += 124) {
+      // 騎樓柱
+      g.fillStyle = baseHex;
+      g.fillRect(x - 16, gY, 16, flH);
+      // 銀灰色鐵捲門
+      g.fillStyle = '#aeb5ba';
+      g.fillRect(x + 4, gY + 14, 100, flH - 14);
+      g.fillStyle = 'rgba(0,0,0,0.14)';
+      for (let sy = gY + 20; sy < 512; sy += 7) g.fillRect(x + 4, sy, 100, 2);
+      // 低彩度小招牌條
+      g.fillStyle = (x % 248 === 16) ? '#2f6b4f' : '#9c523b';
+      g.fillRect(x + 6, gY - 12, 96, 16);
+    }
+    // 樓上窗戶、深色玻璃與陽台欄杆
+    for (let f = 1; f < floors; f++) {
+      const fy = 512 - (f + 1) * flH;
+      // 樓層裝飾線板
+      g.fillStyle = 'rgba(0,0,0,0.12)';
+      g.fillRect(0, fy + flH - 6, 512, 6);
+      for (let x = 22; x < 490; x += 124) {
+        g.fillStyle = '#43525b';
+        g.fillRect(x, fy + 20, 84, flH - 42);
+        g.fillStyle = 'rgba(220,238,248,0.28)';
+        g.fillRect(x + 5, fy + 24, 34, flH - 50);
+        g.fillRect(x + 45, fy + 24, 34, flH - 50);
+        // 鐵窗／陽台欄杆
+        g.fillStyle = '#343b3f';
+        g.fillRect(x - 4, fy + flH - 28, 92, 4);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.repeat.set(2, 1);
+    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.84 });
+  }
+  const shophouseMats = [
+    makeTaiwanShophouseMat('#dcd7cb', 4),
+    makeTaiwanShophouseMat('#d5cfc3', 3),
+    makeTaiwanShophouseMat('#e2dbd0', 4)
+  ];
+
   contextBlocks.forEach(([x1, y1, x2, y2, h], idx) => {
     const w = (x2 - x1) * S, d = (y2 - y1) * S, cx = X((x1 + x2) / 2), cz = Z((y1 + y2) / 2);
-    const bodyMat = [ctxMat1, ctxMat2, ctxMat3][idx % 3];
+    const isEastFirstRow = idx < 3;
+    const bodyMat = isEastFirstRow ? shophouseMats[idx % shophouseMats.length] : [ctxMat1, ctxMat2, ctxMat3][idx % 3];
     addBox(layerGroups.context, w, h, d, bodyMat, cx, h / 2, cz);
     addBox(layerGroups.context, w + 0.5, 0.32, d + 0.5, ctxRoof, cx, h + 0.16, cz);
-    const floors = Math.max(2, Math.floor(h / 3.4));
-    for (let f = 1; f <= floors; f++) {
-      const fy = f * 3.1 - 0.8;
-      if (fy < h - 0.8) {
-        addBox(layerGroups.context, w * 0.76, 0.85, d + 0.16, ctxWinBand, cx, fy, cz, false);
+    if (!isEastFirstRow) {
+      const floors = Math.max(2, Math.floor(h / 3.4));
+      for (let f = 1; f <= floors; f++) {
+        const fy = f * 3.1 - 0.8;
+        if (fy < h - 0.8) {
+          addBox(layerGroups.context, w * 0.76, 0.85, d + 0.16, ctxWinBand, cx, fy, cz, false);
+        }
       }
     }
     if (idx % 2 === 0) {
@@ -25742,49 +25822,72 @@ function initPanoViewer() {
   });
 }
 
+const _panoDomHotspots = [];
+const _panoProjVec = new THREE.Vector3();
+const _PANO_ARROW_SVG = '<svg viewBox="0 0 24 24"><path d="M12 4 L20 14 L15 14 L15 20 L9 20 L9 14 L4 14Z" fill="#2f6b4f"/></svg>';
+
 function updatePanoHotspots(currentSpot) {
   if (!panoHotspotsGroup) return;
   while (panoHotspotsGroup.children.length > 0) {
     const c = panoHotspotsGroup.children.pop();
     if (c.geometry) c.geometry.dispose();
   }
+  const hsRoot = document.getElementById('panoHotspots');
+  if (hsRoot) hsRoot.innerHTML = '';
+  _panoDomHotspots.length = 0;
 
+  const northOffsetRad = THREE.MathUtils.degToRad(Number(currentSpot.northOffset) || 0);
   const adjSpots = (currentSpot.adjacentSpotIds || []).map(id => (window.CAMPUS_360_SPOTS || []).find(s => s.id === id)).filter(Boolean);
-  const arrowGeo = new THREE.ConeGeometry(9, 22, 16);
-  arrowGeo.rotateX(Math.PI / 2);
 
   adjSpots.forEach(adj => {
     const dx = adj.x - currentSpot.x;
     const dz = adj.z - currentSpot.z;
-    const angle = Math.atan2(dz, dx);
+    const angle = Math.atan2(dz, dx) + northOffsetRad;
+    const dist = 220;
+    const pos3d = new THREE.Vector3(dist * Math.cos(angle), -42, dist * Math.sin(angle));
 
-    const dist = 180;
-    const x = dist * Math.cos(angle);
-    const z = dist * Math.sin(angle);
-    const y = -80;
-
-    const mat = new THREE.MeshBasicMaterial({
-      color: 0x10b981,
-      transparent: true,
-      opacity: 0.85,
-      depthTest: false
-    });
-    const arrow = new THREE.Mesh(arrowGeo, mat);
-    arrow.position.set(x, y, z);
-    arrow.lookAt(x * 1.5, y, z * 1.5);
-    arrow.userData = { isPanoHotspot: true, spotId: adj.id, spotName: adj.name };
-
-    // Ring base under arrow
-    const rGeo = new THREE.RingGeometry(6, 12, 16);
-    rGeo.rotateX(-Math.PI / 2);
-    const rMat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.6, depthTest: false, side: THREE.DoubleSide });
-    const ring = new THREE.Mesh(rGeo, rMat);
-    ring.position.set(x, y - 8, z);
-    ring.userData = { isPanoHotspot: true, spotId: adj.id };
-
-    panoHotspotsGroup.add(arrow);
-    panoHotspotsGroup.add(ring);
+    if (hsRoot) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pano-hs-link';
+      btn.title = `前往：${adj.name}`;
+      btn.innerHTML = `<span class="pano-hs-arrow">${_PANO_ARROW_SVG}</span><span class="pano-hs-label">${adj.name}</span>`;
+      btn.addEventListener('pointerdown', e => e.stopPropagation());
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        openPano(adj.id);
+      });
+      hsRoot.appendChild(btn);
+      _panoDomHotspots.push({ el: btn, pos: pos3d });
+    }
   });
+
+  // 資訊氣泡熱點（優先顯示自訂 infos，否則自動在前方顯示該景點導覽說明氣泡）
+  if (hsRoot) {
+    const infos = Array.isArray(currentSpot.infos) && currentSpot.infos.length
+      ? currentSpot.infos
+      : (currentSpot.desc ? [{ yaw: 90, pitch: 8, title: currentSpot.name, text: currentSpot.desc }] : []);
+    infos.forEach(info => {
+      const yawRad = THREE.MathUtils.degToRad((Number(info.yaw) || 0) + (Number(currentSpot.northOffset) || 0));
+      const pitchRad = THREE.MathUtils.degToRad(Number(info.pitch) || 5);
+      const r = 240;
+      const pos3d = new THREE.Vector3(
+        r * Math.cos(pitchRad) * Math.cos(yawRad),
+        r * Math.sin(pitchRad),
+        r * Math.cos(pitchRad) * Math.sin(yawRad)
+      );
+      const wrap = document.createElement('div');
+      wrap.className = 'pano-hs-info';
+      wrap.innerHTML = `<button type="button" class="pano-hs-info-btn"><i>i</i><span>${info.title || currentSpot.name}</span></button><div class="pano-hs-info-body">${info.text || ''}</div>`;
+      wrap.addEventListener('pointerdown', e => e.stopPropagation());
+      wrap.querySelector('.pano-hs-info-btn')?.addEventListener('click', e => {
+        e.stopPropagation();
+        wrap.classList.toggle('is-open');
+      });
+      hsRoot.appendChild(wrap);
+      _panoDomHotspots.push({ el: wrap, pos: pos3d });
+    });
+  }
 }
 
 function panoRenderLoop() {
@@ -25808,14 +25911,24 @@ function panoRenderLoop() {
   );
 
   panoCamera.lookAt(target);
+  panoCamera.updateMatrixWorld();
 
-  if (panoHotspotsGroup) {
-    const t = performance.now() * 0.003;
-    panoHotspotsGroup.children.forEach(c => {
-      if (c.geometry && c.geometry.type === 'ConeGeometry') {
-        c.position.y = -80 + Math.sin(t * 2) * 3;
+  // 投影 360° 畫面內方向箭頭與資訊氣泡熱點
+  if (_panoDomHotspots.length) {
+    const host = document.getElementById('panoHost');
+    const hw = (host ? host.clientWidth : window.innerWidth) * 0.5;
+    const hh = (host ? host.clientHeight : window.innerHeight) * 0.5;
+    for (let i = 0; i < _panoDomHotspots.length; i++) {
+      const hs = _panoDomHotspots[i];
+      _panoProjVec.copy(hs.pos).project(panoCamera);
+      if (_panoProjVec.z > 1 || _panoProjVec.x < -1.15 || _panoProjVec.x > 1.15 || _panoProjVec.y < -1.15 || _panoProjVec.y > 1.15) {
+        hs.el.style.display = 'none';
+      } else {
+        hs.el.style.display = '';
+        hs.el.style.left = `${(_panoProjVec.x * hw + hw).toFixed(1)}px`;
+        hs.el.style.top = `${(-_panoProjVec.y * hh + hh).toFixed(1)}px`;
       }
-    });
+    }
   }
 
   panoRenderer.render(panoScene, panoCamera);
@@ -26236,7 +26349,7 @@ function buildSceneLabels() {
   LANDMARKS.forEach(lm => {
     const btn = document.createElement('button');
     btn.className = 'map-label';
-    btn.innerHTML = `<span class="idx">${lm.index}</span><span class="lm-lbl-text">${lm.name}</span>`;
+    btn.innerHTML = `<span class="lm-lbl-head"><span class="idx">${lm.index}</span><span class="lm-lbl-text">${lm.name}</span></span><span class="lm-lbl-rooms" hidden></span>`;
     btn.addEventListener('click', e => {
       e.stopPropagation();
       selectLandmark(lm.id, 'manual', activePlanFloor === 'ALL' ? '1F' : activePlanFloor);
@@ -28280,6 +28393,101 @@ function buildPlanPaths3D() {
 }
 buildPlanPaths3D();
 
+// ===== 建築專屬局部剖切（保留完整樹木、路燈與校外街景） =====
+const _buildingClipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 999);
+let _bldgClipMats = null;
+let _lastBuildingClipY = null;
+
+function collectBuildingClipMaterials() {
+  if (_bldgClipMats) return _bldgClipMats;
+  const nonBldgMats = new Set();
+  Object.entries(layerGroups).forEach(([k, grp]) => {
+    if (k === 'buildings') return;
+    grp.traverse(o => {
+      if (!o.isMesh || !o.material) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(m => nonBldgMats.add(m));
+    });
+  });
+  const clonedMap = new Map();
+  const bldgSet = new Set();
+  layerGroups.buildings.traverse(o => {
+    if (!o.isMesh || !o.material) return;
+    const swap = m => {
+      if (nonBldgMats.has(m)) {
+        if (!clonedMap.has(m)) clonedMap.set(m, m.clone());
+        const c = clonedMap.get(m);
+        bldgSet.add(c);
+        return c;
+      }
+      bldgSet.add(m);
+      return m;
+    };
+    if (Array.isArray(o.material)) {
+      o.material = o.material.map(swap);
+    } else {
+      o.material = swap(o.material);
+    }
+  });
+  _bldgClipMats = bldgSet;
+  return _bldgClipMats;
+}
+
+function applyBuildingLocalClip(clipY) {
+  renderer.localClippingEnabled = true;
+  renderer.clippingPlanes = []; // 清除全域剖切，避免腰斬樹木與路燈
+  const mats = collectBuildingClipMaterials();
+  const active = clipY !== null && clipY !== undefined;
+  if (active) _buildingClipPlane.constant = clipY;
+  const planes = active ? [_buildingClipPlane] : [];
+  mats.forEach(m => {
+    m.clippingPlanes = planes;
+    m.clipShadows = active;
+  });
+  if (_lastBuildingClipY !== clipY) {
+    _lastBuildingClipY = clipY;
+    if (typeof markShadowsDirty === 'function') markShadowsDirty();
+  }
+}
+
+function updateFloorLabels3D(floorKey) {
+  const isFiltered = floorKey && floorKey !== 'ALL';
+  const cfg = OFFICIAL_PLAN_CONFIG[floorKey] || OFFICIAL_PLAN_CONFIG['1F'];
+  const fLabel = floorKey === 'B1' ? 'BF' : floorKey;
+  labelElements.forEach(({ el, lm, pos }) => {
+    el.classList.remove('plan-bldg-header');
+    const txtSpan = el.querySelector('.lm-lbl-text');
+    const roomsSpan = el.querySelector('.lm-lbl-rooms');
+    if (txtSpan) txtSpan.textContent = lm.name;
+    if (!isFiltered) {
+      el.classList.remove('has-floor-rooms', 'is-floor-dimmed');
+      if (roomsSpan) { roomsSpan.hidden = true; roomsSpan.textContent = ''; }
+      pos.set(...lm.center);
+      return;
+    }
+    const floorRooms = lm.rooms && lm.rooms[floorKey];
+    if (floorRooms && floorRooms.length) {
+      const names = floorRooms.map(r => r.name).filter(Boolean);
+      const preview = names.slice(0, 6).join('、') + (names.length > 6 ? ` 等${names.length}處` : '');
+      if (roomsSpan) {
+        roomsSpan.textContent = `${fLabel}：${preview}`;
+        roomsSpan.hidden = false;
+      }
+      el.classList.add('has-floor-rooms');
+      el.classList.remove('is-floor-dimmed');
+      const targetY = (cfg.clipY !== null && cfg.clipY !== undefined)
+        ? Math.min(lm.center[1], cfg.clipY + 2.2)
+        : lm.center[1];
+      pos.set(lm.center[0], targetY, lm.center[2]);
+    } else {
+      if (roomsSpan) { roomsSpan.hidden = true; roomsSpan.textContent = ''; }
+      el.classList.remove('has-floor-rooms');
+      el.classList.toggle('is-floor-dimmed', lm.category === 'building');
+      pos.set(...lm.center);
+    }
+  });
+}
+
 // Rebuild 3D Floor Cutaway Slabs & Official Image Plane whenever floor or checkboxes change
 function renderPlanSvg() {
   const isPlan = activeMode === 'plan';
@@ -28288,14 +28496,9 @@ function renderPlanSvg() {
   if (extCard) extCard.hidden = !(isPlan && planShowExt);
 
   if (!isPlan) {
-    renderer.clippingPlanes = [];
-    // Restore normal 3D landmark label text & positions
-    labelElements.forEach(({ el, lm, pos }) => {
-      el.classList.remove('plan-bldg-header');
-      const txtSpan = el.querySelector('.lm-lbl-text');
-      if (txtSpan) txtSpan.textContent = lm.name;
-      pos.set(...lm.center);
-    });
+    const cfg3d = OFFICIAL_PLAN_CONFIG[activePlanFloor];
+    applyBuildingLocalClip(activePlanFloor !== 'ALL' && cfg3d ? cfg3d.clipY : null);
+    updateFloorLabels3D(activePlanFloor);
     roomPinElements.forEach(pin => {
       pin.el.textContent = pin.el.dataset.fullText || `${pin.floorKey} ${pin.room.name}`;
     });
@@ -28304,13 +28507,8 @@ function renderPlanSvg() {
 
   const cfg = OFFICIAL_PLAN_CONFIG[activePlanFloor] || OFFICIAL_PLAN_CONFIG['1F'];
 
-  // 1) Apply GPU Horizontal Section Cut (`renderer.clippingPlanes`)
-  renderer.localClippingEnabled = true;
-  if (cfg.clipY !== null) {
-    renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), cfg.clipY)];
-  } else {
-    renderer.clippingPlanes = [];
-  }
+  // 1) Apply Building-Only Local Horizontal Section Cut (保留完整樹木)
+  applyBuildingLocalClip(cfg.clipY);
 
   // 2) Update 3D Tree Canopy Visibility (`☑ 樹冠綠帶`)
   if (!isIsolated) {
@@ -28510,12 +28708,8 @@ function setFloor(floorKey, options = {}) {
   // 1. 同步全站所有樓層切換按鈕高亮狀態（頂部工具列與底部 Dock）
   syncFloorButtons(targetFloor);
 
-  // 2. 若在 3D 校園視角且點擊特定樓層，平滑切換至 3D 剖切平面模式
-  if (activeMode !== 'plan' && targetFloor !== 'ALL') {
-    switchViewMode('plan');
-  } else {
-    renderPlanSvg();
-  }
+  // 2. 更新 3D 建築局部剖切與動態樓層標籤（在 3D 鳥瞰模式中直接保留立體視角，不強制切到垂直平面）
+  renderPlanSvg();
 
   // 3. 更新建築資訊卡片
   if (selectedId) {
@@ -28523,8 +28717,8 @@ function setFloor(floorKey, options = {}) {
     if (lm) renderDetailCard(lm, targetFloor === 'ALL' ? '1F' : targetFloor);
   }
 
-  // 4. 平滑飛行至該樓層鏡頭高度
-  if (!options.silentCamera) {
+  // 4. 僅於平面布局模式下自動調整垂直俯視鏡頭高度
+  if (!options.silentCamera && activeMode === 'plan') {
     const cfg = OFFICIAL_PLAN_CONFIG[targetFloor] || OFFICIAL_PLAN_CONFIG['1F'];
     const curTargetX = THREE.MathUtils.clamp(controls.target.x, -45, 55);
     const curTargetZ = THREE.MathUtils.clamp(controls.target.z, -25, 25);
@@ -28992,26 +29186,28 @@ document.getElementById('tourStopBtn').addEventListener('click', () => {
 });
 
 function updateToolButtons() {
-  document.getElementById('toggleOrbitBtn').classList.toggle('is-active', isOrbiting);
-  document.getElementById('toggleTopBtn').classList.toggle('is-active', isTopView);
+  document.getElementById('toggleOrbitBtn')?.classList.toggle('is-active', isOrbiting);
+  document.getElementById('toggleTopBtn')?.classList.toggle('is-active', isTopView);
 }
 
-document.getElementById('resetHomeBtn').addEventListener('click', resetOverview);
-document.getElementById('compassBtn').addEventListener('click', () => {
+document.getElementById('resetHomeBtn')?.addEventListener('click', resetOverview);
+function alignNorthUp() {
   const dist = camera.position.distanceTo(controls.target);
   const y = camera.position.y;
   flyTo([controls.target.x, y, controls.target.z + Math.max(30, Math.hypot(dist, 1) * 0.75)], controls.target.toArray(), 700);
   showToast('已對齊正北朝上視角 (North Up)');
-});
-document.getElementById('zoomInBtn').addEventListener('click', () => {
+}
+document.getElementById('gses-compass')?.addEventListener('click', alignNorthUp);
+document.getElementById('compassBtn')?.addEventListener('click', alignNorthUp);
+document.getElementById('zoomInBtn')?.addEventListener('click', () => {
   const dir = new THREE.Vector3().subVectors(controls.target, camera.position).multiplyScalar(0.24);
   flyTo(camera.position.clone().add(dir).toArray(), controls.target.toArray(), 320);
 });
-document.getElementById('zoomOutBtn').addEventListener('click', () => {
+document.getElementById('zoomOutBtn')?.addEventListener('click', () => {
   const dir = new THREE.Vector3().subVectors(camera.position, controls.target).multiplyScalar(0.28);
   flyTo(camera.position.clone().add(dir).toArray(), controls.target.toArray(), 320);
 });
-document.getElementById('toggleTopBtn').addEventListener('click', () => {
+document.getElementById('toggleTopBtn')?.addEventListener('click', () => {
   isTopView = !isTopView;
   updateToolButtons();
   if (isTopView) {
@@ -29025,7 +29221,7 @@ document.getElementById('toggleTopBtn').addEventListener('click', () => {
     }
   }
 });
-document.getElementById('toggleOrbitBtn').addEventListener('click', () => {
+document.getElementById('toggleOrbitBtn')?.addEventListener('click', () => {
   if (activeMode === 'plan') {
     switchViewMode('3d');
   }
@@ -29286,8 +29482,13 @@ window.addEventListener('keydown', e => {
   }
 
   // Browse Mode Keyboard Navigation (`PKU-3D app-v29.js` lines 331-332)
-  if (e.key === '+' || e.key === '=') document.getElementById('zoomInBtn').click();
-  else if (e.key === '-') document.getElementById('zoomOutBtn').click();
+  if (e.key === '+' || e.key === '=') {
+    const dir = new THREE.Vector3().subVectors(controls.target, camera.position).multiplyScalar(0.24);
+    flyTo(camera.position.clone().add(dir).toArray(), controls.target.toArray(), 320);
+  } else if (e.key === '-') {
+    const dir = new THREE.Vector3().subVectors(camera.position, controls.target).multiplyScalar(0.28);
+    flyTo(camera.position.clone().add(dir).toArray(), controls.target.toArray(), 320);
+  }
   else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
     e.preventDefault();
     const dx = e.key === 'ArrowLeft' ? -4.5 : (e.key === 'ArrowRight' ? 4.5 : 0);
@@ -30278,6 +30479,8 @@ function runStaticBatching(label) {
     const st = window.__batchStats;
     st.batches += r.batches; st.ms += r.ms;
     st.last = { label, ...r };
+    _bldgClipMats = null;
+    if (_lastBuildingClipY !== null) applyBuildingLocalClip(_lastBuildingClipY);
     markShadowsDirty();
   } catch (err) {
     console.warn('[Batch] static batching skipped:', err);
