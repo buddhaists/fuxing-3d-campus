@@ -561,74 +561,101 @@ export class WalkWorld {
     return { x, y, z };
   }
 
-  // ---- 10. 從飛行／鳥瞰直接精準降落至當前位置下方之地面、樓板或樓梯／坡道 ----
+  // ---- 10. 從飛行／鳥瞰定位至垂直距離最近之安全地面、樓層或樓梯／坡道 ----
   findSafeWalkDrop(wx, wy, wz) {
     const cx = clamp(wx, CAMPUS_BOUNDS.minX + 1, CAMPUS_BOUNDS.maxX - 1);
     const cz = clamp(wz, CAMPUS_BOUNDS.minZ + 1, CAMPUS_BOUNDS.maxZ - 1);
+    // wy 為飛行攝影機（眼睛）高度，換算目標腳底高度，使切換至步行後視角垂直位移最小
+    const targetFeetY = wy - PLAYER_EYE_H;
 
-    // 找出 (x, z) 處所有在 wy 以下的可站立高度（含地面、樓板與樓梯／斜坡，由高到低嘗試）
+    // 找出 (tx, tz) 處所有可站立高度（地面、各樓層樓板與樓梯／斜坡），依垂直距離由近到遠排序
     const candidateYs = (tx, tz) => {
       const ys = [this._groundFn(tx, tz, 0)];
-      const maxY = wy + 0.45;
       for (let i = 0; i < this.floors.length; i++) {
         const f = this.floors[i];
-        if (f.y > maxY) continue;
         let lx = tx, lz = tz;
         if (f.xf) { const p = f.xf.toLocal(tx, tz); lx = p[0]; lz = p[1]; }
         if (lx >= f.minX && lx <= f.maxX && lz >= f.minZ && lz <= f.maxZ) ys.push(f.y);
       }
       for (let i = 0; i < this.ramps.length; i++) {
         const r = this.ramps[i];
-        if (r.minY > maxY) continue;
         let lx = tx, lz = tz;
         if (r.xf) { const p = r.xf.toLocal(tx, tz); lx = p[0]; lz = p[1]; }
         if (lx >= r.minX && lx <= r.maxX && lz >= r.minZ && lz <= r.maxZ) {
           const t = r.axis === 'x'
             ? clamp((lx - r.minX) / Math.max(0.01, r.maxX - r.minX), 0, 1)
             : clamp((lz - r.minZ) / Math.max(0.01, r.maxZ - r.minZ), 0, 1);
-          const ry = lerp(r.yStart, r.yEnd, t);
-          if (ry <= maxY) ys.push(ry);
+          ys.push(lerp(r.yStart, r.yEnd, t));
         }
       }
-      ys.sort((a, b) => b - a);
-      return ys;
+      ys.sort((a, b) => {
+        const da = Math.abs(a - targetFeetY);
+        const db = Math.abs(b - targetFeetY);
+        if (Math.abs(da - db) > 1e-4) return da - db;
+        return a - b;
+      });
+      const unique = [];
+      for (let i = 0; i < ys.length; i++) {
+        if (!unique.some(u => Math.abs(u - ys[i]) <= 0.02)) {
+          unique.push(ys[i]);
+        }
+      }
+      return unique;
     };
 
-    // 1) 最優先：直接原地落點 (cx, cz)
+    const tryFloorSpot = (tx, tz, fy) => {
+      if (this.isBlockedAt(tx, fy, tz, PLAYER_RADIUS)) return null;
+      const sup = this.getSupport(tx, tz, fy);
+      if (Math.abs(sup.y - fy) > 0.65) return null;
+      if (this.isBlockedAt(tx, sup.y, tz, PLAYER_RADIUS)) return null;
+      return { x: tx, feetY: sup.y, eyeY: sup.y + PLAYER_EYE_H, z: tz };
+    };
+
+    // 1) 最優先：依垂直距離由近到遠逐層檢查 (cx, cz)；
+    //    若該層僅貼近牆面／欄杆，優先在同一樓層微幅推出（<= 0.9m）並確認有實際支撐，避免誤落至其他樓層
     const exactYs = candidateYs(cx, cz);
     for (const fy of exactYs) {
       if (!this.isBlockedAt(cx, fy, cz, PLAYER_RADIUS)) {
         return { x: cx, feetY: fy, eyeY: fy + PLAYER_EYE_H, z: cz };
       }
-    }
-
-    // 2) 次優先：若原地僅貼近牆面／欄杆，微幅推出至牆邊（<= 0.9m）即落點，不遠距傳送
-    for (const fy of exactYs) {
       const [rx, rz] = this.resolveHorizontal(cx, fy, cz, PLAYER_RADIUS + 0.02);
-      if (Math.hypot(rx - cx, rz - cz) <= 0.90 && !this.isBlockedAt(rx, fy, rz, PLAYER_RADIUS)) {
-        const sup = this.getSupport(rx, rz, fy);
-        const dropY = Math.abs(sup.y - fy) <= 0.65 ? sup.y : fy;
-        if (!this.isBlockedAt(rx, dropY, rz, PLAYER_RADIUS)) {
-          return { x: rx, feetY: dropY, eyeY: dropY + PLAYER_EYE_H, z: rz };
-        }
+      if (Math.hypot(rx - cx, rz - cz) <= 0.90) {
+        const hit = tryFloorSpot(rx, rz, fy);
+        if (hit) return hit;
+      }
+      // 若欄杆或薄外牆導致推出方向落空，嘗試向內微調 0.5m 尋找同樓層安全落點
+      for (let k = 0; k < 8; k++) {
+        const ang = (k / 8) * Math.PI * 2;
+        const nx = clamp(cx + Math.cos(ang) * 0.5, CAMPUS_BOUNDS.minX + 1, CAMPUS_BOUNDS.maxX - 1);
+        const nz = clamp(cz + Math.sin(ang) * 0.5, CAMPUS_BOUNDS.minZ + 1, CAMPUS_BOUNDS.maxZ - 1);
+        const hit = tryFloorSpot(nx, nz, fy);
+        if (hit) return hit;
       }
     }
 
-    // 3) 若正下方為完全封閉核心（如廁所實體量體），以細緻螺旋向外尋找最近安全點
+    // 2) 若正垂直位置各層皆被實體封閉（如廁所核心量體），以細緻螺旋向外尋找最近安全點；
+    //    同一半徑內優先選取垂直距離最近之地面或樓層
     const radii = [0.35, 0.7, 1.1, 1.6, 2.2, 3.0, 4.0, 5.2, 6.5, 8.0, 10.0, 12.0, 14.0];
     for (const r of radii) {
       const n = Math.max(8, Math.round(r * 6));
+      let best = null;
+      let bestDy = Infinity;
       for (let k = 0; k < n; k++) {
         const ang = (k / n) * Math.PI * 2;
         const tx = clamp(cx + Math.cos(ang) * r, CAMPUS_BOUNDS.minX + 1, CAMPUS_BOUNDS.maxX - 1);
         const tz = clamp(cz + Math.sin(ang) * r, CAMPUS_BOUNDS.minZ + 1, CAMPUS_BOUNDS.maxZ - 1);
         const ys = candidateYs(tx, tz);
         for (const fy of ys) {
+          const dy = Math.abs(fy - targetFeetY);
+          if (dy >= bestDy) break;
           if (!this.isBlockedAt(tx, fy, tz, PLAYER_RADIUS + 0.02)) {
-            return { x: tx, feetY: fy, eyeY: fy + PLAYER_EYE_H, z: tz };
+            bestDy = dy;
+            best = { x: tx, feetY: fy, eyeY: fy + PLAYER_EYE_H, z: tz };
+            break;
           }
         }
       }
+      if (best) return best;
     }
 
     // 保底：回傳校門中庭安全點
