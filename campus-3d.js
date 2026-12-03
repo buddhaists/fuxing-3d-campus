@@ -26401,7 +26401,24 @@ function buildSceneLabels() {
       });
     }
   });
+
+  // 校外主要道路浮動路名標籤（低彩度示意，四周民房維持關閉）
+  roadLabelElements.length = 0;
+  [
+    { name: '復興路（台27線）', pos: new THREE.Vector3(X(992), 0.8, Z(220)) },
+    { name: '建興南路42巷', pos: new THREE.Vector3(X(645), 0.8, Z(352)) },
+    { name: '興安街', pos: new THREE.Vector3(X(496), 0.8, Z(368)) },
+    { name: '建興南路50巷', pos: new THREE.Vector3(X(36), 0.8, Z(150)) },
+    { name: '建興南路', pos: new THREE.Vector3(X(195), 0.8, Z(500)) }
+  ].forEach(r => {
+    const rDiv = document.createElement('div');
+    rDiv.className = 'map-label road-label';
+    rDiv.textContent = r.name;
+    labelsRoot.appendChild(rDiv);
+    roadLabelElements.push({ el: rDiv, pos: r.pos, name: r.name });
+  });
 }
+const roadLabelElements = [];
 buildSceneLabels();
 
 function setHovered(id) {
@@ -28143,8 +28160,58 @@ function exitWalkMode() {
 
   // Smoothly lift camera back to a comfortable oblique view around current location
   const cur = camera.position.clone();
+  hideWalk360Prompt();
   flyTo([cur.x - 18, Math.max(cur.y + 18, 28), cur.z + 32], [cur.x, 3, cur.z], 750);
 }
+
+const walk360PromptEl = document.getElementById('walk360Prompt');
+let walkNearSpotId = null;
+let lastWalk360Check = 0;
+
+function hideWalk360Prompt() {
+  walkNearSpotId = null;
+  if (walk360PromptEl && !walk360PromptEl.hidden) walk360PromptEl.hidden = true;
+}
+
+function updateWalk360Prompt(now) {
+  if (!walk360PromptEl) return;
+  if (!walkState.active || !document.getElementById('pano-wrap')?.hidden) {
+    hideWalk360Prompt();
+    return;
+  }
+  if (now - lastWalk360Check < 140) return;
+  lastWalk360Check = now;
+
+  const spots = window.CAMPUS_360_SPOTS || [];
+  const px = camera.position.x, py = camera.position.y, pz = camera.position.z;
+  let best = null, bestD = 9.5;
+  for (let i = 0; i < spots.length; i++) {
+    const s = spots[i];
+    const dy = Math.abs((Number(s.y) || 2.2) - py);
+    if (dy > 3.2) continue;
+    const d = Math.hypot((Number(s.x) || 0) - px, (Number(s.z) || 0) - pz);
+    if (d < bestD) { bestD = d; best = s; }
+  }
+  if (best) {
+    if (walkNearSpotId !== best.id) {
+      walkNearSpotId = best.id;
+      walk360PromptEl.innerHTML = `<span class="w360-dot"></span><span>點此進入：</span><strong></strong><span>（360° 實景 ↗）</span>`;
+      walk360PromptEl.querySelector('strong').textContent = best.name;
+    }
+    walk360PromptEl.hidden = false;
+  } else {
+    hideWalk360Prompt();
+  }
+}
+
+walk360PromptEl?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!walkNearSpotId) return;
+  if (document.pointerLockElement) {
+    try { document.exitPointerLock(); } catch {}
+  }
+  openPano(walkNearSpotId);
+});
 
 function updateWalkCameraTarget() {
   const dirX = -Math.sin(walkState.yaw) * Math.cos(walkState.pitch);
@@ -29567,7 +29634,7 @@ renderer.domElement.addEventListener('pointerleave', () => {
   hideHoverTip();
 });
 
-// Double-click any 3D point or 3D Plan classroom slab (`Shift + DblClick` enters ground walk right there!)
+// 3D 地圖任意處點兩下立即從該位置開始第一人稱散步（平面布局模式雙擊教室直接切入 3D 該教室）
 renderer.domElement.addEventListener('dblclick', e => {
   if (walkState.active) return;
   pointer.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
@@ -29593,13 +29660,18 @@ renderer.domElement.addEventListener('dblclick', e => {
   const hits = raycaster.intersectObjects(Object.values(layerGroups), true);
   if (hits.length > 0) {
     const pt = hits[0].point;
-    if (e.shiftKey) {
-      if (activeMode === 'plan') switchViewMode('3d');
-      startWalkMode([pt.x, 1.72, pt.z + 4], [pt.x, 1.72, pt.z - 6]);
-    } else if (activeMode === 'plan') {
+    if (activeMode === 'plan' && !e.shiftKey) {
       flyTo([pt.x, 105, pt.z + 0.6], [pt.x, 2, pt.z], 650);
     } else {
-      flyTo([pt.x - 16, Math.max(12, pt.y + 18), pt.z + 26], [pt.x, Math.max(1.5, pt.y), pt.z], 720);
+      if (activeMode === 'plan') switchViewMode('3d');
+      const drop = walkWorld.findSafeWalkDrop(pt.x, Math.max(0.5, pt.y + 0.8), pt.z);
+      const vx = pt.x - camera.position.x;
+      const vz = pt.z - camera.position.z;
+      const vl = Math.hypot(vx, vz) || 1;
+      startWalkMode(
+        [drop.x, drop.eyeY, drop.z],
+        [drop.x + (vx / vl) * 10, drop.eyeY, drop.z + (vz / vl) * 10]
+      );
     }
   }
 });
@@ -30404,6 +30476,33 @@ renderer.setAnimationLoop(mainLoopFn = now => {
       pin.el.style.display = 'inline-flex';
       pin.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
     });
+
+    // 校外主要道路浮動路名標籤投影
+    roadLabelElements.forEach(rl => {
+      if (!layerState.labels || walkState.active || isIsolated) {
+        rl.el.style.display = 'none';
+        return;
+      }
+      tempV.copy(rl.pos).project(camera);
+      if (tempV.z > 1 || tempV.x < -1.05 || tempV.x > 1.05 || tempV.y < -1.05 || tempV.y > 1.05) {
+        rl.el.style.display = 'none';
+        return;
+      }
+      const sx = (tempV.x * 0.5 + 0.5) * w;
+      const sy = (-tempV.y * 0.5 + 0.5) * h;
+      const bw = rl.name.length * 11 + 20;
+      const bh = 22;
+      if (isLabelBlocked(sx, sy, bw, bh, panelRects, occupiedBoxes, false)) {
+        rl.el.style.display = 'none';
+        return;
+      }
+      occupiedBoxes.push({ x: sx - bw / 2, y: sy - bh, w: bw, h: bh });
+      rl.el.style.display = 'inline-flex';
+      rl.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+    });
+
+    // 散步模式靠近 360° 景點自動提示
+    if (walkState.active) updateWalk360Prompt(now);
 
     // 360 Beacon Ground Ring Pulsing
     if (panoBeaconMeshes && panoBeaconMeshes.length > 0) {
