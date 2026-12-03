@@ -25730,6 +25730,7 @@ function initPanoViewer() {
   let isPanoDrag = false;
 
   host.addEventListener('pointerdown', e => {
+    if (e.target.closest('.pano-hs-link, .pano-hs-info')) return;
     panoIsInteracting = true;
     isPanoDrag = false;
     panoDownX = e.clientX;
@@ -25749,21 +25750,6 @@ function initPanoViewer() {
   });
 
   window.addEventListener('pointerup', e => {
-    if (panoIsInteracting && !isPanoDrag && panoHotspotsGroup) {
-      // Hotspot click test inside panorama
-      const rect = host.getBoundingClientRect();
-      panoMouse.x = ((e.clientX - rect.left) / host.clientWidth) * 2 - 1;
-      panoMouse.y = -((e.clientY - rect.top) / host.clientHeight) * 2 + 1;
-      panoRaycaster.setFromCamera(panoMouse, panoCamera);
-      const hits = panoRaycaster.intersectObjects(panoHotspotsGroup.children, true);
-      if (hits.length > 0) {
-        let h = hits[0].object;
-        while (h && !h.userData?.spotId && h.parent) h = h.parent;
-        if (h && h.userData?.spotId) {
-          openPano(h.userData.spotId);
-        }
-      }
-    }
     panoIsInteracting = false;
   });
 
@@ -25803,48 +25789,90 @@ function initPanoViewer() {
   });
 }
 
+const _panoDomHotspots = [];
+const _panoProjVec = new THREE.Vector3();
+const _PANO_ARROW_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 L20 14 L15 14 L15 20 L9 20 L9 14 L4 14Z" fill="#2f6b4f"/></svg>';
+
+function panoYawPitchToVec3(yawDeg, pitchDeg, radius = 450) {
+  const phi = THREE.MathUtils.degToRad(90 - pitchDeg);
+  const theta = THREE.MathUtils.degToRad(yawDeg);
+  return new THREE.Vector3(
+    radius * Math.sin(phi) * Math.cos(theta),
+    radius * Math.cos(phi),
+    radius * Math.sin(phi) * Math.sin(theta)
+  );
+}
+
 function updatePanoHotspots(currentSpot) {
-  if (!panoHotspotsGroup) return;
-  while (panoHotspotsGroup.children.length > 0) {
-    const c = panoHotspotsGroup.children.pop();
-    if (c.geometry) c.geometry.dispose();
+  if (panoHotspotsGroup) {
+    while (panoHotspotsGroup.children.length > 0) {
+      const c = panoHotspotsGroup.children.pop();
+      if (c.geometry) c.geometry.dispose();
+    }
   }
+  const hsRoot = document.getElementById('panoHotspots');
+  if (!hsRoot) return;
+  hsRoot.innerHTML = '';
+  _panoDomHotspots.length = 0;
 
-  const adjSpots = (currentSpot.adjacentSpotIds || []).map(id => (window.CAMPUS_360_SPOTS || []).find(s => s.id === id)).filter(Boolean);
-  const arrowGeo = new THREE.ConeGeometry(9, 22, 16);
-  arrowGeo.rotateX(Math.PI / 2);
+  const northYaw = Number(currentSpot.northYaw) || 0;
+  const adjSpots = (currentSpot.adjacentSpotIds || [])
+    .map(id => (window.CAMPUS_360_SPOTS || []).find(s => s.id === id))
+    .filter(Boolean);
 
+  // 1) 相鄰景點方向箭頭（依 3D 座標與 northYaw 自動計算方位角與仰角）
   adjSpots.forEach(adj => {
-    const dx = adj.x - currentSpot.x;
-    const dz = adj.z - currentSpot.z;
-    const angle = Math.atan2(dz, dx);
+    const dx = (Number(adj.x) || 0) - (Number(currentSpot.x) || 0);
+    const dz = (Number(adj.z) || 0) - (Number(currentSpot.z) || 0);
+    const dy = (Number(adj.y) || 2.2) - (Number(currentSpot.y) || 2.2);
+    const horiz = Math.hypot(dx, dz) || 1;
+    const worldAngleDeg = Math.atan2(dz, dx) * 180 / Math.PI;
+    const yawDeg = northYaw + worldAngleDeg + 90;
+    const pitchDeg = Math.max(-28, Math.min(28, Math.atan2(dy, horiz) * 180 / Math.PI - 8));
 
-    const dist = 180;
-    const x = dist * Math.cos(angle);
-    const z = dist * Math.sin(angle);
-    const y = -80;
-
-    const mat = new THREE.MeshBasicMaterial({
-      color: 0x10b981,
-      transparent: true,
-      opacity: 0.85,
-      depthTest: false
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pano-hs-link';
+    btn.innerHTML = `<div class="hs-arrow">${_PANO_ARROW_SVG}</div><div class="hs-name"></div>`;
+    btn.querySelector('.hs-name').textContent = adj.name;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openPano(adj.id);
     });
-    const arrow = new THREE.Mesh(arrowGeo, mat);
-    arrow.position.set(x, y, z);
-    arrow.lookAt(x * 1.5, y, z * 1.5);
-    arrow.userData = { isPanoHotspot: true, spotId: adj.id, spotName: adj.name };
+    hsRoot.appendChild(btn);
+    _panoDomHotspots.push({ el: btn, vec: panoYawPitchToVec3(yawDeg, pitchDeg), anchor: 'center' });
+  });
 
-    // Ring base under arrow
-    const rGeo = new THREE.RingGeometry(6, 12, 16);
-    rGeo.rotateX(-Math.PI / 2);
-    const rMat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.6, depthTest: false, side: THREE.DoubleSide });
-    const ring = new THREE.Mesh(rGeo, rMat);
-    ring.position.set(x, y - 8, z);
-    ring.userData = { isPanoHotspot: true, spotId: adj.id };
+  // 2) 教室與處室資訊泡泡（由 spots.js 的 infos 陣列定義，於 admin.html 維護）
+  const infos = Array.isArray(currentSpot.infos) ? currentSpot.infos : [];
+  infos.forEach(info => {
+    if (!info || !info.title) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'pano-hs-info';
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'pano-hs-info-head';
+    const badge = document.createElement('i');
+    badge.textContent = 'i';
+    const titleSpan = document.createElement('span');
+    titleSpan.textContent = info.title;
+    head.append(badge, titleSpan);
 
-    panoHotspotsGroup.add(arrow);
-    panoHotspotsGroup.add(ring);
+    const body = document.createElement('div');
+    body.className = 'pano-hs-info-body';
+    body.textContent = info.text || '';
+
+    head.addEventListener('click', (e) => {
+      e.stopPropagation();
+      wrap.classList.toggle('is-open');
+    });
+    wrap.append(head, body);
+    hsRoot.appendChild(wrap);
+    _panoDomHotspots.push({
+      el: wrap,
+      vec: panoYawPitchToVec3(Number(info.yaw) || 0, Number(info.pitch) || 0),
+      anchor: 'top-center'
+    });
   });
 }
 
@@ -25869,14 +25897,27 @@ function panoRenderLoop() {
   );
 
   panoCamera.lookAt(target);
+  panoCamera.updateMatrixWorld();
 
-  if (panoHotspotsGroup) {
-    const t = performance.now() * 0.003;
-    panoHotspotsGroup.children.forEach(c => {
-      if (c.geometry && c.geometry.type === 'ConeGeometry') {
-        c.position.y = -80 + Math.sin(t * 2) * 3;
+  // 投影 360° 空間方向箭頭與教室資訊泡泡到畫面座標
+  if (_panoDomHotspots.length > 0 && panoRenderer) {
+    const host = document.getElementById('panoHost');
+    const w = host ? host.clientWidth : window.innerWidth;
+    const h = host ? host.clientHeight : window.innerHeight;
+    for (let i = 0; i < _panoDomHotspots.length; i++) {
+      const hs = _panoDomHotspots[i];
+      _panoProjVec.copy(hs.vec).project(panoCamera);
+      if (_panoProjVec.z > 1 || _panoProjVec.x < -1.15 || _panoProjVec.x > 1.15 || _panoProjVec.y < -1.15 || _panoProjVec.y > 1.15) {
+        hs.el.style.display = 'none';
+      } else {
+        const sx = (_panoProjVec.x * 0.5 + 0.5) * w;
+        const sy = (-_panoProjVec.y * 0.5 + 0.5) * h;
+        hs.el.style.display = hs.anchor === 'center' ? 'inline-flex' : 'block';
+        hs.el.style.transform = hs.anchor === 'center'
+          ? `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`
+          : `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -20px)`;
       }
-    });
+    }
   }
 
   panoRenderer.render(panoScene, panoCamera);

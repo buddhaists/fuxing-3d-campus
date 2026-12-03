@@ -2531,6 +2531,126 @@ document.addEventListener('click', function(e) {
   .pano-host:active {
     cursor: grabbing;
   }
+  /* 360° 環景空間方向箭頭與教室資訊泡泡（參考 360school） */
+  .pano-hotspots {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .pano-hs-link {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: auto;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    will-change: transform;
+    transform-origin: center center;
+  }
+  .pano-hs-link .hs-arrow {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(250, 248, 242, 0.92);
+    border: 2.5px solid #2f6b4f;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+    display: grid;
+    place-items: center;
+    transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+  .pano-hs-link .hs-arrow svg {
+    width: 22px;
+    height: 22px;
+  }
+  .pano-hs-link:hover .hs-arrow {
+    transform: scale(1.12);
+    background: #2f6b4f;
+    box-shadow: 0 8px 26px rgba(47, 107, 79, 0.55);
+  }
+  .pano-hs-link:hover .hs-arrow path {
+    fill: #faf8f2;
+  }
+  .pano-hs-link .hs-name {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(18, 28, 24, 0.84);
+    color: #faf8f2;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(6px);
+  }
+  .pano-hs-info {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: auto;
+    max-width: 240px;
+    will-change: transform;
+    z-index: 4;
+  }
+  .pano-hs-info-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px 5px 6px;
+    border-radius: 999px;
+    background: rgba(250, 248, 242, 0.95);
+    color: #1f332c;
+    border: 1.5px solid rgba(49, 91, 78, 0.55);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .pano-hs-info-head:hover {
+    transform: scale(1.04);
+    background: #ffffff;
+  }
+  .pano-hs-info-head i {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #255c8a;
+    color: #fff;
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .pano-hs-info-body {
+    display: none;
+    margin-top: 6px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(20, 28, 25, 0.92);
+    color: #f3f5f1;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.44);
+    backdrop-filter: blur(8px);
+    font-size: 12px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+  .pano-hs-info.is-open {
+    z-index: 8;
+  }
+  .pano-hs-info.is-open .pano-hs-info-body {
+    display: block;
+  }
   .pano-error {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5;
     width: min(440px, calc(100vw - 32px)); padding: 22px 24px; border-radius: 14px;
@@ -3819,6 +3939,7 @@ document.addEventListener('click', function(e) {
     </div>
   </div>
   <div id="panoHost" class="pano-host">
+    <div id="panoHotspots" class="pano-hotspots"></div>
     <div id="panoLoading" class="pano-loading">
       <div class="pano-spinner"></div>
       <p>正在串流加載 360° 高解析實景環景照片...</p>
