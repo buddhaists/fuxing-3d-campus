@@ -28703,16 +28703,68 @@ document.getElementById('minimapToggle').addEventListener('click', () => {
   document.getElementById('minimapChevron').textContent = card.classList.contains('minimized') ? '▴' : '▾';
 });
 
+// 校園方位雷達靜態幾何快取（直接對應 3D 場景之 CAMPUS_PERIMETER_PX、TRACK_CFG、各棟建築 *_XF 實測輪廓）
+const MINIMAP_TURF_PX = [
+  [68, -64.5], [412, -30], [412, 24], [412, 340], [367, 372], [180, 477],
+  [154, 434], [136.5, 380], [107.5, 306.5], [78.5, 243], [47.5, 193], [41.5, 159.5], [53.5, 149]
+];
+const _mmPoly = (xf, pts) => pts.map(([x, z]) => (xf ? xf.toWorld(x, z) : [x, z]).map(v => v.toFixed(1)).join(',')).join(' ');
+const _mmRect = (xf, x1, z1, x2, z2) => _mmPoly(xf, [[x1, z1], [x2, z1], [x2, z2], [x1, z2]]);
+const MINIMAP_PERIMETER_PTS = CAMPUS_PERIMETER_PX.map(([px, py]) => `${X(px).toFixed(1)},${Z(py).toFixed(1)}`).join(' ');
+const MINIMAP_TURF_PTS = MINIMAP_TURF_PX.map(([px, py]) => `${X(px).toFixed(1)},${Z(py).toFixed(1)}`).join(' ');
+const MINIMAP_ROAD_PTS = WEST_ROAD_PTS.map(([wx, wz]) => `${wx.toFixed(1)},${wz.toFixed(1)}`).join(' ');
+const MINIMAP_CARPORT_PTS = _mmRect(NORTH_XF, -36.91, Z(115) - 7.65 / 2 - 2.38 - 13.00, 49.79, Z(115) - 7.65 / 2 - 2.38 - 7.90);
+const MINIMAP_BUILDINGS = [
+  { id: 'north-building', pts: _mmRect(NORTH_XF, -36.91, Z(115) - 7.65 / 2 - 2.38, X(715), Z(115) + 7.65 / 2 + 2.50) },
+  { id: 'east-building',  pts: _mmRect(EAST_XF,  X(715), Z(88), X(762), Z(315)) },
+  { id: 'south-building', pts: _mmRect(SOUTH_XF, X(715) - 57.0, Z(318) + SOUTH_SHIFT - 11.50, X(715), Z(318) + SOUTH_SHIFT) },
+  { id: 'west-building',  pts: _mmRect(WEST_XF,  -38.11, -27.18, -24.31, 12.00) },
+  { id: 'new-building',   pts: _mmPoly(NEW_XF, [
+      [-37.83, 15.918], [-6.72, 15.918], [-6.72, SHARED_CORRIDOR_ZG],
+      [-4.22, SHARED_CORRIDOR_ZG], [-4.22, 28.203], [-37.83, 28.203]
+    ]) }
+];
+
 function updateMinimap() {
   const isNight = document.documentElement.dataset.theme === 'night';
+  const groundFill = isNight ? 'rgba(42,58,50,0.42)' : 'rgba(235,231,220,0.82)';
+  const wallStroke = isNight ? '#8bc7b0' : '#315b4e';
+  const turfFill = isNight ? 'rgba(54,94,68,0.42)' : 'rgba(165,208,148,0.48)';
+  const innerGrassFill = isNight ? '#3a6646' : '#8ac27a';
+  const roadStroke = isNight ? 'rgba(130,145,140,0.45)' : 'rgba(182,178,168,0.75)';
   const bFill = isNight ? '#3d5249' : '#b7c4b1';
   const bStroke = isNight ? '#768f80' : '#5c7563';
+  const canopyFill = isNight ? '#465852' : '#cfd6ce';
+  const selFill = '#923c32';
+  const selStroke = '#faf8f2';
+
+  const { cx: tcx, cz: tcz, rx: trx, straight: tStr, th: tTh } = TRACK_CFG;
+  const tHs = tStr / 2;
+  const tInR = trx - 6.95;
+  const chuteZ1 = -65.0, chuteZ2 = tcz - tHs;
+  const trackSel = selectedId === 'sports-track';
+  const courtSel = selectedId === 'ball-courts';
+  const stageSel = selectedId === 'command-stage';
+  const carportSel = selectedId === 'carport';
+  const courtRotDeg = (0.103 * 180 / Math.PI).toFixed(2);
 
   let svgHtml = `
-    <polygon points="${X(40)},${Z(8)} ${X(972)},${Z(8)} ${X(972)},${Z(336)} ${X(770)},${Z(330)} ${X(494)},${Z(328)} ${X(438)},${Z(384)} ${X(365)},${Z(384)} ${X(176)},${Z(498)} ${X(40)},${Z(334)}" fill="none" stroke="rgba(197,118,94,0.55)" stroke-width="1.2" stroke-dasharray="2 2"/>
-    <polygon points="${X(65.7)},${Z(-67.6)} ${X(955)},${Z(22)} ${X(955)},${Z(326)} ${X(772)},${Z(320)} ${X(715)},${Z(294.9)} ${X(496)},${Z(294.9)} ${X(438)},${Z(374)} ${X(367)},${Z(374)} ${X(180)},${Z(480)} ${X(152.9)},${Z(437.2)} ${X(134.6)},${Z(381.8)} ${X(105.2)},${Z(308.8)} ${X(76.2)},${Z(245.3)} ${X(45)},${Z(193.7)} ${X(39.2)},${Z(158.8)} ${X(51.4)},${Z(149.4)}" fill="none" stroke="${isNight ? '#8bc7b0' : '#315b4e'}" stroke-width="1.5" opacity="0.85"/>
-    <polygon points="${X(58)},${Z(24)} ${X(412)},${Z(24)} ${X(412)},${Z(386)} ${X(403)},${Z(390)} ${X(180)},${Z(477)} ${X(58)},${Z(327)}" fill="${isNight ? 'rgba(54,94,68,0.38)' : 'rgba(165,208,148,0.45)'}" stroke="none"/>
-    <rect x="${X(224)}" y="${Z(120)}" width="${128 * S}" height="${256 * S}" rx="${64 * S}" fill="none" stroke="#c85a40" stroke-width="3.2" opacity="0.85"/>
+    <polygon points="${MINIMAP_PERIMETER_PTS}" fill="${groundFill}" stroke="${wallStroke}" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="${MINIMAP_TURF_PTS}" fill="${turfFill}" stroke="none"/>
+    <polyline points="${MINIMAP_ROAD_PTS}" fill="none" stroke="${roadStroke}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <g data-mid="sports-track" transform="rotate(${tTh} ${tcx} ${tcz})">
+      <g opacity="0.88">
+        <rect x="${(tcx - trx).toFixed(1)}" y="${(tcz - tHs - trx).toFixed(1)}" width="${(trx * 2).toFixed(1)}" height="${(tStr + trx * 2).toFixed(1)}" rx="${trx.toFixed(1)}" fill="${trackSel ? selFill : '#c85a40'}" stroke="${trackSel ? selStroke : 'none'}" stroke-width="${trackSel ? 1.5 : 0}"/>
+        <rect x="${(tcx - trx).toFixed(1)}" y="${chuteZ1.toFixed(1)}" width="${(trx - tInR).toFixed(1)}" height="${(chuteZ2 - chuteZ1).toFixed(1)}" fill="${trackSel ? selFill : '#c85a40'}"/>
+      </g>
+      <rect x="${(tcx - tInR).toFixed(1)}" y="${(tcz - tHs - tInR).toFixed(1)}" width="${(tInR * 2).toFixed(1)}" height="${(tStr + tInR * 2).toFixed(1)}" rx="${tInR.toFixed(1)}" fill="${innerGrassFill}"/>
+    </g>
+    <g data-mid="ball-courts" transform="translate(-103.25 -35.8) rotate(${courtRotDeg}) translate(96.05 14.1)">
+      <rect x="${X(102).toFixed(1)}" y="${Z(112).toFixed(1)}" width="${(82 * S).toFixed(1)}" height="${(53 * S).toFixed(1)}" rx="1" fill="${courtSel ? selFill : '#5a869b'}" stroke="${courtSel ? selStroke : bStroke}" stroke-width="0.9" opacity="0.88"/>
+      <rect x="${X(112).toFixed(1)}" y="${Z(178).toFixed(1)}" width="${(60 * S).toFixed(1)}" height="${(110 * S).toFixed(1)}" rx="1" fill="${courtSel ? selFill : '#4d8263'}" stroke="${courtSel ? selStroke : bStroke}" stroke-width="0.9" opacity="0.88"/>
+    </g>
+    <rect data-mid="command-stage" x="${(-89.8 - 2.8).toFixed(1)}" y="${(-8.2 - 5.2).toFixed(1)}" width="5.6" height="10.4" rx="0.8" fill="${stageSel ? selFill : bFill}" stroke="${stageSel ? selStroke : bStroke}" stroke-width="0.9"/>
+    <polygon data-mid="carport" points="${MINIMAP_CARPORT_PTS}" fill="${carportSel ? selFill : canopyFill}" stroke="${carportSel ? selStroke : bStroke}" stroke-width="${carportSel ? 1.5 : 0.85}" opacity="0.92"/>
   `;
 
   if (activeRoutePoints3D.length > 1) {
@@ -28720,27 +28772,25 @@ function updateMinimap() {
     svgHtml += `<polyline points="${ptsStr}" fill="none" stroke="#923c32" stroke-width="2.2" />`;
   }
 
-  LANDMARKS.forEach(lm => {
-    if (!lm.pxBounds || lm.id === 'courtyard-plaza' || lm.id === 'sports-track') return;
-    const [x1, y1, x2, y2] = lm.pxBounds;
-    const isSel = selectedId === lm.id;
-    // v2.12.40 依建築定位轉換後以多邊形繪製
-    const pts = [[X(x1), Z(y1)], [X(x2), Z(y1)], [X(x2), Z(y2)], [X(x1), Z(y2)]].map(([px, pz]) => lmToWorld(lm, px, pz).map(v => v.toFixed(2)).join(',')).join(' ');
-    svgHtml += `<polygon data-mid="${lm.id}" points="${pts}" fill="${isSel ? '#923c32' : bFill}" stroke="${isSel ? '#faf8f2' : bStroke}" stroke-width="${isSel ? 1.8 : 1}"/>`;
+  MINIMAP_BUILDINGS.forEach(b => {
+    const isSel = selectedId === b.id;
+    svgHtml += `<polygon data-mid="${b.id}" points="${b.pts}" fill="${isSel ? selFill : bFill}" stroke="${isSel ? selStroke : bStroke}" stroke-width="${isSel ? 1.8 : 1.05}"/>`;
   });
 
-  const cx = THREE.MathUtils.clamp(camera.position.x, -120, 125);
-  const cz = THREE.MathUtils.clamp(camera.position.z, -60, 85);
-  const tx = controls.target.x, tz = controls.target.z;
+  const cx = THREE.MathUtils.clamp(camera.position.x, -128, 122);
+  const cz = THREE.MathUtils.clamp(camera.position.z, -84, 68);
+  const tx = THREE.MathUtils.clamp(controls.target.x, -128, 122);
+  const tz = THREE.MathUtils.clamp(controls.target.z, -84, 68);
   const ang = Math.atan2(tz - cz, tx - cx);
   const rCone = 28, spread = 0.45;
   const p1x = cx + Math.cos(ang - spread) * rCone, p1z = cz + Math.sin(ang - spread) * rCone;
   const p2x = cx + Math.cos(ang + spread) * rCone, p2z = cz + Math.sin(ang + spread) * rCone;
 
   svgHtml += `
-    <polygon points="${cx},${cz} ${p1x},${p1z} ${p2x},${p2z}" fill="rgba(146, 60, 50, 0.22)" stroke="rgba(146, 60, 50, 0.6)" stroke-width="1"/>
-    <circle cx="${tx}" cy="${tz}" r="3" fill="#315b4e" stroke="#faf8f2" stroke-width="1"/>
-    <circle cx="${cx}" cy="${cz}" r="3.8" fill="#923c32" stroke="#faf8f2" stroke-width="1.3"/>
+    <polygon points="${cx.toFixed(1)},${cz.toFixed(1)} ${p1x.toFixed(1)},${p1z.toFixed(1)} ${p2x.toFixed(1)},${p2z.toFixed(1)}" fill="rgba(146, 60, 50, 0.22)" stroke="rgba(146, 60, 50, 0.6)" stroke-width="1"/>
+    <circle cx="${tx.toFixed(1)}" cy="${tz.toFixed(1)}" r="3" fill="#315b4e" stroke="#faf8f2" stroke-width="1"/>
+    <circle cx="${cx.toFixed(1)}" cy="${cz.toFixed(1)}" r="3.8" fill="#923c32" stroke="#faf8f2" stroke-width="1.3"/>
+    <text x="116" y="-73" text-anchor="middle" font-size="11" font-weight="700" fill="${wallStroke}" opacity="0.72" style="pointer-events:none">N</text>
   `;
   minimapSvg.innerHTML = svgHtml;
 }
