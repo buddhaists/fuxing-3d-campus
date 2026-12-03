@@ -26297,7 +26297,7 @@ function buildSceneLabels() {
   LANDMARKS.forEach(lm => {
     const btn = document.createElement('button');
     btn.className = 'map-label';
-    btn.innerHTML = `<span class="idx">${lm.index}</span><span class="lm-lbl-text">${lm.name}</span>`;
+    btn.innerHTML = `<span class="lm-lbl-head"><span class="idx">${lm.index}</span><span class="lm-lbl-text">${lm.name}</span></span><span class="lm-lbl-rooms" hidden></span>`;
     btn.addEventListener('click', e => {
       e.stopPropagation();
       selectLandmark(lm.id, 'manual', activePlanFloor === 'ALL' ? '1F' : activePlanFloor);
@@ -28342,6 +28342,118 @@ function buildPlanPaths3D() {
 buildPlanPaths3D();
 
 // Rebuild 3D Floor Cutaway Slabs & Official Image Plane whenever floor or checkboxes change
+// ===== 建築專屬局部剖切（僅剖切校舍，保留完整樹木、路燈、操場與校外街道） =====
+const _buildingClipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 999);
+let _bldgClipMats = null;
+let _lastBuildingClipY = null;
+
+function collectBuildingClipMaterials() {
+  if (_bldgClipMats) return _bldgClipMats;
+  const nonBldgMats = new Set();
+  Object.entries(layerGroups).forEach(([k, grp]) => {
+    if (k === 'buildings' || !grp) return;
+    grp.traverse(o => {
+      if (!o.isMesh || !o.material) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(m => nonBldgMats.add(m));
+    });
+  });
+
+  const nightWinSet = typeof nightWindowMaterials !== 'undefined' ? new Set(nightWindowMaterials) : null;
+  const clonedMap = new Map();
+  const bldgSet = new Set();
+
+  if (layerGroups.buildings) {
+    layerGroups.buildings.traverse(o => {
+      if (!o.isMesh || !o.material) return;
+      const swap = (m) => {
+        if (!m) return m;
+        if (nonBldgMats.has(m)) {
+          let c = clonedMap.get(m);
+          if (!c) {
+            c = m.clone();
+            clonedMap.set(m, c);
+            if (nightWinSet && nightWinSet.has(m)) {
+              nightWindowMaterials.push(c);
+            }
+          }
+          bldgSet.add(c);
+          return c;
+        }
+        bldgSet.add(m);
+        return m;
+      };
+      if (Array.isArray(o.material)) {
+        o.material = o.material.map(swap);
+      } else {
+        o.material = swap(o.material);
+      }
+    });
+  }
+
+  _bldgClipMats = bldgSet;
+  return _bldgClipMats;
+}
+
+function applyBuildingLocalClip(clipY) {
+  renderer.localClippingEnabled = true;
+  renderer.clippingPlanes = []; // 清除全域剖切，避免腰斬樹木、路燈與操場設施
+  const mats = collectBuildingClipMaterials();
+  const active = clipY !== null && clipY !== undefined;
+  if (active) _buildingClipPlane.constant = clipY;
+  const planes = active ? [_buildingClipPlane] : [];
+  mats.forEach(m => {
+    m.clippingPlanes = planes;
+    m.clipShadows = active;
+  });
+  if (_lastBuildingClipY !== clipY) {
+    _lastBuildingClipY = clipY;
+    if (typeof markShadowsDirty === 'function') markShadowsDirty();
+  }
+}
+
+function updateFloorLabels3D(floorKey) {
+  const isFiltered = floorKey && floorKey !== 'ALL';
+  const cfg = OFFICIAL_PLAN_CONFIG[floorKey] || OFFICIAL_PLAN_CONFIG['1F'];
+  const fLabel = floorKey === 'B1' ? 'BF' : floorKey;
+
+  labelElements.forEach(({ el, lm, pos }) => {
+    el.classList.remove('plan-bldg-header');
+    const txtSpan = el.querySelector('.lm-lbl-text');
+    const roomsSpan = el.querySelector('.lm-lbl-rooms');
+    if (txtSpan) txtSpan.textContent = lm.name;
+
+    if (!isFiltered) {
+      if (roomsSpan) { roomsSpan.hidden = true; roomsSpan.textContent = ''; }
+      el.classList.remove('has-floor-rooms', 'is-floor-dimmed');
+      pos.set(...lm.center);
+      return;
+    }
+
+    const floorRooms = (lm.rooms && lm.rooms[floorKey]) || [];
+    const hasRoomsObj = !!(lm.rooms && Object.keys(lm.rooms).length > 0);
+    if (floorRooms.length > 0) {
+      const names = floorRooms.map(r => r.short || r.name).filter(Boolean);
+      const summary = names.slice(0, 5).join('、') + (names.length > 5 ? ` 等 ${names.length} 間` : '');
+      if (roomsSpan) {
+        roomsSpan.textContent = `${fLabel}：${summary}`;
+        roomsSpan.hidden = false;
+      }
+      el.classList.add('has-floor-rooms');
+      el.classList.remove('is-floor-dimmed');
+      const targetY = (cfg && cfg.clipY !== null && cfg.clipY !== undefined)
+        ? Math.min(lm.center[1], cfg.clipY + 1.4)
+        : lm.center[1];
+      pos.set(lm.center[0], Math.max(1.8, targetY), lm.center[2]);
+    } else {
+      if (roomsSpan) { roomsSpan.hidden = true; roomsSpan.textContent = ''; }
+      el.classList.remove('has-floor-rooms');
+      el.classList.toggle('is-floor-dimmed', hasRoomsObj);
+      pos.set(...lm.center);
+    }
+  });
+}
+
 function renderPlanSvg() {
   const isPlan = activeMode === 'plan';
   plan3DOverlayGroup.visible = isPlan;
@@ -28349,14 +28461,9 @@ function renderPlanSvg() {
   if (extCard) extCard.hidden = !(isPlan && planShowExt);
 
   if (!isPlan) {
-    renderer.clippingPlanes = [];
-    // Restore normal 3D landmark label text & positions
-    labelElements.forEach(({ el, lm, pos }) => {
-      el.classList.remove('plan-bldg-header');
-      const txtSpan = el.querySelector('.lm-lbl-text');
-      if (txtSpan) txtSpan.textContent = lm.name;
-      pos.set(...lm.center);
-    });
+    const cfg3d = OFFICIAL_PLAN_CONFIG[activePlanFloor];
+    applyBuildingLocalClip(activePlanFloor !== 'ALL' && cfg3d ? cfg3d.clipY : null);
+    updateFloorLabels3D(activePlanFloor);
     roomPinElements.forEach(pin => {
       pin.el.textContent = pin.el.dataset.fullText || `${pin.floorKey} ${pin.room.name}`;
     });
@@ -28365,13 +28472,8 @@ function renderPlanSvg() {
 
   const cfg = OFFICIAL_PLAN_CONFIG[activePlanFloor] || OFFICIAL_PLAN_CONFIG['1F'];
 
-  // 1) Apply GPU Horizontal Section Cut (`renderer.clippingPlanes`)
-  renderer.localClippingEnabled = true;
-  if (cfg.clipY !== null) {
-    renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), cfg.clipY)];
-  } else {
-    renderer.clippingPlanes = [];
-  }
+  // 1) Apply Building-Only Horizontal Section Cut (preserves trees & outdoor landmarks)
+  applyBuildingLocalClip(cfg.clipY);
 
   // 2) Update 3D Tree Canopy Visibility (`☑ 樹冠綠帶`)
   if (!isIsolated) {
@@ -28470,6 +28572,9 @@ function renderPlanSvg() {
   labelElements.forEach(({ el, lm, pos }) => {
     const customHeader = cfg.bldgHeaders[lm.id];
     const txtSpan = el.querySelector('.lm-lbl-text');
+    const roomsSpan = el.querySelector('.lm-lbl-rooms');
+    if (roomsSpan) { roomsSpan.hidden = true; roomsSpan.textContent = ''; }
+    el.classList.remove('has-floor-rooms', 'is-floor-dimmed');
     if (customHeader) {
       el.classList.add('plan-bldg-header');
       if (txtSpan) txtSpan.textContent = customHeader;
@@ -28522,7 +28627,16 @@ function switchViewMode(mode) {
   } else {
     isTopView = false;
     updateToolButtons();
+    activePlanFloor = 'ALL';
     syncFloorButtons('ALL');
+    if (window.__campusBridge) {
+      window.__campusBridge.activeFloor = 'ALL';
+      if (window.renderPlacesList) window.renderPlacesList();
+    }
+    if (typeof updateBeaconHighlight === 'function') {
+      const curSpot = (window.__campusBridge && window.__campusBridge.activeSpotId) || null;
+      updateBeaconHighlight(curSpot);
+    }
     if (!isIsolated) layerGroups.vegetation.visible = layerState.vegetation;
     renderPlanSvg();
     document.getElementById('view-hint').textContent = '左鍵旋轉 · 右鍵平移 · 滾輪縮放 · 雙擊建築快速對焦 · 點擊查看教室';
@@ -28571,12 +28685,8 @@ function setFloor(floorKey, options = {}) {
   // 1. 同步全站所有樓層切換按鈕高亮狀態（頂部工具列與底部 Dock）
   syncFloorButtons(targetFloor);
 
-  // 2. 若在 3D 校園視角且點擊特定樓層，平滑切換至 3D 剖切平面模式
-  if (activeMode !== 'plan' && targetFloor !== 'ALL') {
-    switchViewMode('plan');
-  } else {
-    renderPlanSvg();
-  }
+  // 2. 依目前模式更新剖切：3D 模式保留斜角鏡頭並僅剖切校舍；平面布局模式維持俯視剖切
+  renderPlanSvg();
 
   // 3. 更新建築資訊卡片
   if (selectedId) {
@@ -28584,8 +28694,8 @@ function setFloor(floorKey, options = {}) {
     if (lm) renderDetailCard(lm, targetFloor === 'ALL' ? '1F' : targetFloor);
   }
 
-  // 4. 平滑飛行至該樓層鏡頭高度
-  if (!options.silentCamera) {
+  // 4. 僅在「平面布局」模式時調整俯視鏡頭高度；3D 模式保留目前觀看視角
+  if (activeMode === 'plan' && !options.silentCamera) {
     const cfg = OFFICIAL_PLAN_CONFIG[targetFloor] || OFFICIAL_PLAN_CONFIG['1F'];
     const curTargetX = THREE.MathUtils.clamp(controls.target.x, -45, 55);
     const curTargetZ = THREE.MathUtils.clamp(controls.target.z, -25, 25);
@@ -28594,13 +28704,21 @@ function setFloor(floorKey, options = {}) {
 
   // 5. 提示訊息
   if (!options.silentToast) {
-    const floorLabel = {
-      'ALL': '全校總覽 (完整屋頂與各棟教室)',
-      '1F': '1F 壹層平面剖切',
-      '2F': '2F 貳層平面剖切',
-      '3F': '3F 參層平面剖切',
-      'B1': 'BF 地下層防空避難室剖切'
-    }[targetFloor] || targetFloor;
+    const floorLabel = activeMode === 'plan'
+      ? ({
+          'ALL': '全校總覽 (完整屋頂與各棟教室)',
+          '1F': '1F 壹層平面剖切',
+          '2F': '2F 貳層平面剖切',
+          '3F': '3F 參層平面剖切',
+          'B1': 'BF 地下層防空避難室剖切'
+        }[targetFloor] || targetFloor)
+      : ({
+          'ALL': '全校建築完整外觀',
+          '1F': '1F 校舍剖切（保留 3D 視角）',
+          '2F': '2F 校舍剖切（保留 3D 視角）',
+          '3F': '3F 校舍剖切（保留 3D 視角）',
+          'B1': 'BF 地下層校舍剖切（保留 3D 視角）'
+        }[targetFloor] || targetFloor);
     showToast(`已切換至：${floorLabel}`);
   }
 
@@ -29200,10 +29318,36 @@ document.getElementById('exportPngBtn').addEventListener('click', () => {
 // Raycast Picking & Double-Click Quick Frame on 3D Buildings
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
+const hoverTipEl = document.getElementById('hoverTip');
 let downXY = null;
+let hoverTipRaf = 0;
+
+function hideHoverTip() {
+  if (hoverTipEl && !hoverTipEl.hidden) hoverTipEl.hidden = true;
+  if (renderer.domElement.style.cursor === 'pointer') renderer.domElement.style.cursor = '';
+}
+
+function showHoverTip(clientX, clientY, title, subtitle) {
+  if (!hoverTipEl) return;
+  hoverTipEl.textContent = '';
+  hoverTipEl.appendChild(document.createTextNode(title));
+  if (subtitle) {
+    const sm = document.createElement('small');
+    sm.textContent = subtitle;
+    hoverTipEl.appendChild(sm);
+  }
+  const pad = 16;
+  const x = Math.max(pad, Math.min(window.innerWidth - pad, clientX));
+  const y = Math.max(48, clientY);
+  hoverTipEl.style.left = `${x}px`;
+  hoverTipEl.style.top = `${y}px`;
+  hoverTipEl.hidden = false;
+  renderer.domElement.style.cursor = 'pointer';
+}
 
 renderer.domElement.addEventListener('pointerdown', e => {
   downXY = [e.clientX, e.clientY];
+  hideHoverTip();
   followingPedestrianIdx = -1;
   if (tourRunning && !tourPaused) {
     tourPaused = true;
@@ -29253,6 +29397,87 @@ renderer.domElement.addEventListener('pointerup', e => {
       selectLandmark(obj.userData.landmarkId, 'manual');
     }
   }
+});
+
+// 3D 游標停駐提示（滑鼠移過校舍、360° 圖釘或平面教室方塊時即時顯示）
+renderer.domElement.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || hoverTipRaf) return;
+  if (walkState.active || e.buttons > 0 || !document.getElementById('pano-wrap')?.hidden) {
+    hideHoverTip();
+    return;
+  }
+  const cx = e.clientX, cy = e.clientY;
+  hoverTipRaf = requestAnimationFrame(() => {
+    hoverTipRaf = 0;
+    if (walkState.active || !document.getElementById('pano-wrap')?.hidden) {
+      hideHoverTip();
+      return;
+    }
+    pointer.set((cx / window.innerWidth) * 2 - 1, -(cy / window.innerHeight) * 2 + 1);
+    raycaster.setFromCamera(pointer, camera);
+
+    // 1) 平面布局模式優先檢查教室方塊
+    if (activeMode === 'plan' && planRooms3DGroup.children.length > 0) {
+      const roomHits = raycaster.intersectObjects(planRooms3DGroup.children, true);
+      if (roomHits.length > 0) {
+        let rObj = roomHits[0].object;
+        while (rObj && !rObj.userData?.roomCode && rObj.parent) rObj = rObj.parent;
+        if (rObj && rObj.userData?.landmarkId) {
+          const lm = LANDMARKS.find(l => l.id === rObj.userData.landmarkId);
+          const fKey = rObj.userData.floorKey;
+          const rm = lm?.rooms?.[fKey]?.find(r => r.code === rObj.userData.roomCode);
+          if (lm && rm) {
+            setHovered(lm.id);
+            showHoverTip(cx, cy, rm.name, `${lm.name} · ${fKey === 'B1' ? 'BF' : fKey}`);
+            return;
+          }
+        }
+      }
+    }
+
+    // 2) 檢查 360° 景點紅點與可點擊建築
+    const targetClickables = clickableGroups.concat([window.__panoBeaconsGroup, window.__panoBeaconGroup].filter(Boolean));
+    const hits = raycaster.intersectObjects(targetClickables, true);
+    if (hits.length > 0) {
+      let obj = hits[0].object;
+      let spotNode = obj;
+      while (spotNode && !spotNode.userData?.is360Spot && spotNode.parent) spotNode = spotNode.parent;
+      if (spotNode && spotNode.userData?.is360Spot) {
+        const sId = spotNode.userData.spotId;
+        const spot = (window.CAMPUS_360_SPOTS || []).find(s => s.id === sId);
+        if (spot) {
+          setHovered(null);
+          showHoverTip(cx, cy, spot.name, `360° 實景 · ${spot.group || ''} ${spot.floor || ''}`.trim());
+          return;
+        }
+      }
+      while (obj && !obj.userData.landmarkId) obj = obj.parent;
+      if (obj && obj.userData.landmarkId) {
+        const lm = LANDMARKS.find(l => l.id === obj.userData.landmarkId);
+        if (lm) {
+          setHovered(lm.id);
+          let sub = lm.category || '';
+          if (activePlanFloor !== 'ALL' && lm.rooms?.[activePlanFloor]?.length) {
+            const fl = activePlanFloor === 'B1' ? 'BF' : activePlanFloor;
+            sub = `${fl} · ${lm.rooms[activePlanFloor].length} 間空間`;
+          } else if (lm.rooms) {
+            const fls = Object.keys(lm.rooms).map(k => k === 'B1' ? 'BF' : k).join(' / ');
+            if (fls) sub = `樓層：${fls}`;
+          }
+          showHoverTip(cx, cy, lm.name, sub);
+          return;
+        }
+      }
+    }
+
+    setHovered(null);
+    hideHoverTip();
+  });
+});
+
+renderer.domElement.addEventListener('pointerleave', () => {
+  setHovered(null);
+  hideHoverTip();
 });
 
 // Double-click any 3D point or 3D Plan classroom slab (`Shift + DblClick` enters ground walk right there!)
@@ -30038,9 +30263,10 @@ renderer.setAnimationLoop(mainLoopFn = now => {
       }
       const sx = (tempV.x * 0.5 + 0.5) * w;
       const sy = (-tempV.y * 0.5 + 0.5) * h;
-      const bw = isPlan ? 130 : Math.min(210, lm.name.length * 12 + 38);
-      const bh = isPlan ? 24 : 28;
-      const isPriority = (id === selectedId || id === hoveredId || isPlan);
+      const hasFloorSub = el.classList.contains('has-floor-rooms');
+      const bw = isPlan ? 130 : (hasFloorSub ? 235 : Math.min(210, lm.name.length * 12 + 38));
+      const bh = isPlan ? 24 : (hasFloorSub ? 44 : 28);
+      const isPriority = (id === selectedId || id === hoveredId || isPlan || hasFloorSub);
       if (isLabelBlocked(sx, sy, bw, bh, panelRects, occupiedBoxes, isPriority)) {
         el.style.display = 'none';
         return;
@@ -30064,7 +30290,8 @@ renderer.setAnimationLoop(mainLoopFn = now => {
           }
         }
       } else {
-        showPin = !walkState.active && (layerState.rooms || isSelectedRoom) && (!isIsolated || pin.landmarkId === selectedId);
+        const floorOk = activePlanFloor === 'ALL' || pin.floorKey === activePlanFloor || isSelectedRoom;
+        showPin = !walkState.active && floorOk && (layerState.rooms || isSelectedRoom) && (!isIsolated || pin.landmarkId === selectedId);
       }
 
       if (!showPin) {
