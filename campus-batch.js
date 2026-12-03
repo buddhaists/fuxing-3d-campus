@@ -138,18 +138,14 @@ const batchedOutputs = new WeakSet();
 // 草坪、壁畫、PBR 延遲貼圖目標…）由呼叫端以 protect 傳入、或標記 userData.noDedupe，一律不合併。
 const _canonMats = new Map();
 const _MAP_KEYS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'bumpMap', 'emissiveMap', 'aoMap', 'envMap', 'lightMap', 'displacementMap'];
-const _DEDUPE_TYPES = new Set(['MeshStandardMaterial', 'MeshLambertMaterial', 'MeshBasicMaterial', 'MeshPhongMaterial']);
 function dedupeSignature(m, protect) {
-  if (!m || !_DEDUPE_TYPES.has(m.type) || protect.has(m)) return null;
+  if (!m || m.type !== 'MeshStandardMaterial' || protect.has(m)) return null;
   if (m.userData && Object.keys(m.userData).length) return null;       // 帶有 noDedupe / phenoRole 等標記者不動
-  if (m.alphaTest || !m.visible || m.wireframe || m.vertexColors || (m.clippingPlanes && m.clippingPlanes.length)) return null;
+  if (m.transparent || m.alphaTest || !m.visible || m.wireframe || m.vertexColors || m.clippingPlanes) return null;
   for (const k of _MAP_KEYS) if (m[k]) return null;
   if (m.emissive && m.emissive.getHex() !== 0) return null;
-  const r = m.roughness !== undefined ? Math.round(m.roughness * 100) : -1;
-  const mt = m.metalness !== undefined ? Math.round(m.metalness * 100) : -1;
-  const op = Math.round((m.opacity ?? 1) * 100);
-  return [m.type, m.color ? m.color.getHex() : 0, r, mt, m.side, m.transparent ? 1 : 0, op, m.depthWrite ? 1 : 0, m.depthTest ? 1 : 0, m.flatShading ? 1 : 0,
-    m.polygonOffset ? `${m.polygonOffsetFactor},${m.polygonOffsetUnits}` : '', Math.round((m.envMapIntensity ?? 1) * 100)].join('|');
+  return [m.color.getHex(), m.roughness, m.metalness, m.side, m.opacity, m.depthWrite, m.depthTest, m.flatShading,
+    m.polygonOffset ? `${m.polygonOffsetFactor},${m.polygonOffsetUnits}` : '', m.envMapIntensity, m.name].join('|');
 }
 function dedupeMaterials(roots, excluded, protect) {
   let replaced = 0;
@@ -238,6 +234,7 @@ export function batchStaticMeshes(roots, opts = {}) {
       if (batchedOutputs.has(o) || !isMergeable(o, excluded)) continue;
       const sig = attributeSignature(o.geometry);
       if (!sig) continue;
+      const flip = rel.determinant() < 0 ? 'f' : 'n';
       let ud = '';
       if (o.userData && Object.keys(o.userData).length) {
         try { ud = JSON.stringify(o.userData); } catch { continue; }
@@ -245,7 +242,7 @@ export function batchStaticMeshes(roots, opts = {}) {
       const e = rel.elements;
       const cell = cellSize > 0 ? `${Math.floor(e[12] / cellSize)}_${Math.floor(e[13] / cellY)}_${Math.floor(e[14] / cellSize)}` : '';
       const key = [cell, o.material.uuid, o.castShadow ? 1 : 0, o.receiveShadow ? 1 : 0, o.renderOrder,
-        o.frustumCulled ? 1 : 0, o.layers.mask, sig, ud].join('#');
+        o.frustumCulled ? 1 : 0, o.layers.mask, flip, sig, ud].join('#');
       let b = buckets.get(key);
       if (!b) buckets.set(key, (b = { sig, list: [] }));
       b.list.push({ mesh: o, matrix: rel });

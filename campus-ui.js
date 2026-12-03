@@ -1735,12 +1735,12 @@ function initImmediateUI() {
     });
   });
 
-  // GSES Floating Bottom Dock Handlers
-  document.getElementById('dockMenuBtn')?.addEventListener('click', () => {
-    const cat = document.getElementById('catalog');
-    if (cat) setCatalogOpen(cat.classList.contains('is-collapsed'), true);
+  // GSES Top-Right Dynamic Compass
+  document.getElementById('gses-compass')?.addEventListener('click', () => {
+    document.getElementById('compassBtn')?.click();
   });
 
+  // GSES Floating Bottom Dock Handlers
   document.querySelectorAll('#gses-dock [data-gses-floor]').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -1763,48 +1763,21 @@ function initImmediateUI() {
     hideSpotCard();
   });
 
-  // 「⋯ 更多」彈出工具選單
-  const dockMoreBtn = document.getElementById('dockMoreBtn');
-  const dockMoreMenu = document.getElementById('dockMoreMenu');
-  function setMoreMenuOpen(open) {
-    if (!dockMoreMenu || !dockMoreBtn) return;
-    dockMoreMenu.hidden = !open;
-    dockMoreBtn.setAttribute('aria-expanded', String(open));
-    dockMoreBtn.classList.toggle('is-active', open);
-  }
-  dockMoreBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    setMoreMenuOpen(dockMoreMenu.hidden);
-  });
-  dockMoreMenu?.addEventListener('click', (e) => {
-    if (e.target.closest('.dock-more-item')) setMoreMenuOpen(false);
-  });
-  document.addEventListener('click', (e) => {
-    if (dockMoreMenu && !dockMoreMenu.hidden && !dockMoreMenu.contains(e.target) && e.target !== dockMoreBtn) {
-      setMoreMenuOpen(false);
-    }
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && dockMoreMenu && !dockMoreMenu.hidden) setMoreMenuOpen(false);
+  document.getElementById('dockLightBtn')?.addEventListener('click', () => {
+    const envBtn = document.getElementById('environment-open');
+    if (envBtn) envBtn.click();
   });
 
-  // 介面外觀深色模式（淺色／深色／跟隨系統，獨立於 3D 日夜光影）
-  function applyUiTheme(mode) {
-    const m = ['auto', 'light', 'dark'].includes(mode) ? mode : 'auto';
-    document.documentElement.setAttribute('data-ui-theme', m);
-    try { localStorage.setItem('fuxing-ui-theme', m); } catch {}
-    document.querySelectorAll('[data-ui-theme-set]').forEach(b => {
-      b.classList.toggle('is-active', b.dataset.uiThemeSet === m);
-    });
-  }
-  try { applyUiTheme(localStorage.getItem('fuxing-ui-theme') || 'auto'); } catch { applyUiTheme('auto'); }
-  document.querySelectorAll('[data-ui-theme-set]').forEach(btn => {
-    btn.addEventListener('click', () => applyUiTheme(btn.dataset.uiThemeSet));
+  document.getElementById('dockWalkBtn')?.addEventListener('click', () => {
+    document.getElementById('walk-start')?.click();
   });
 
-  document.getElementById('walk360Prompt')?.addEventListener('click', (e) => {
-    const nearId = e.currentTarget?.dataset?.spotId || (window.__campusBridge && window.__campusBridge.activeSpotId) || 'spot-10';
-    window.__campusBridge.openPano(nearId);
+  document.getElementById('dockHomeBtn')?.addEventListener('click', () => {
+    document.getElementById('resetHomeBtn')?.click();
+  });
+
+  document.getElementById('walk360Prompt')?.addEventListener('click', () => {
+    window.__campusBridge.openPano('courtyard-360');
   });
 
   document.querySelectorAll('#category-filters .chip').forEach(chip => {
