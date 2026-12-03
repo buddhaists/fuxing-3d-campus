@@ -1010,14 +1010,22 @@ function getLandmarkCategories(lm) {
   return cats;
 }
 
+function setActiveGsesTab(tabName) {
+  activeGsesTab = tabName;
+  document.querySelectorAll('.gses-tab').forEach(t => {
+    t.classList.toggle('is-active', t.dataset.gsesTab === tabName);
+  });
+}
+
 function renderPlacesList() {
   const placesListEl = document.getElementById('placesList');
   const searchInputEl = document.getElementById('searchInput');
   if (!placesListEl || !searchInputEl) return;
   const q = searchInputEl.value.trim().toLowerCase();
+  const activeFl = (window.__campusBridge && window.__campusBridge.activeFloor) || 'ALL';
   placesListEl.innerHTML = '';
 
-  // 1. Tab: 360 Panorama Spots (GSES Style with 5 Collapsible Accordions)
+  // 1. Tab: 360 Panorama Spots (GSES Style with 5 Collapsible Accordions + Floor Filter)
   if (activeGsesTab === 'spots') {
     const filtersEl = document.getElementById('category-filters');
     const precinctEl = document.getElementById('precinct-bar');
@@ -1033,11 +1041,15 @@ function renderPlacesList() {
       '操場球場與遊戲區'
     ];
 
-    const spots = q ? CAMPUS_360_SPOTS.filter(s =>
+    const floorFiltered = (activeFl && activeFl !== 'ALL')
+      ? CAMPUS_360_SPOTS.filter(s => (s.floor || '1F') === activeFl)
+      : CAMPUS_360_SPOTS;
+
+    const spots = q ? floorFiltered.filter(s =>
       s.name.toLowerCase().includes(q) ||
       (s.desc && s.desc.toLowerCase().includes(q)) ||
       (s.group && s.group.toLowerCase().includes(q))
-    ) : CAMPUS_360_SPOTS;
+    ) : floorFiltered;
 
     SPOT_GROUPS.forEach(groupName => {
       const groupSpots = spots.filter(s => s.group === groupName);
@@ -1096,12 +1108,16 @@ function renderPlacesList() {
       placesListEl.appendChild(groupBlock);
     });
 
+    if (spots.length === 0) {
+      placesListEl.innerHTML = `<div style="padding:18px 12px;text-align:center;color:var(--muted);font-size:12.5px">目前${activeFl !== 'ALL' ? ` ${activeFl === 'B1' ? 'BF' : activeFl} ` : ''}無符合的 360° 景點。</div>`;
+    }
+
     const rc = document.getElementById('result-count');
-    if (rc) rc.textContent = `${spots.length} 處 360° 實景拍攝點`;
+    if (rc) rc.textContent = `${activeFl !== 'ALL' ? `${activeFl === 'B1' ? 'BF' : activeFl} · ` : ''}${spots.length} 處 360° 實景拍攝點`;
     return;
   }
 
-  // 2. Tab: Main Buildings (GSES Style)
+  // 2. Tab: Main Buildings (GSES Style + Inline Matched Rooms on Search)
   if (activeGsesTab === 'buildings') {
     const filtersEl = document.getElementById('category-filters');
     const precinctEl = document.getElementById('precinct-bar');
@@ -1109,8 +1125,22 @@ function renderPlacesList() {
     if (precinctEl) precinctEl.style.display = 'none';
 
     const mainBuildings = LANDMARKS.filter(l => ['north-building', 'south-building', 'west-building', 'east-building', 'new-building', 'courtyard-plaza'].includes(l.id));
-    const bldgs = q ? mainBuildings.filter(b => b.name.toLowerCase().includes(q) || b.enName.toLowerCase().includes(q)) : mainBuildings;
-    bldgs.forEach(lm => {
+    const entries = mainBuildings.map(lm => {
+      const matchedRooms = [];
+      if (q && lm.rooms) {
+        Object.entries(lm.rooms).forEach(([flKey, rms]) => {
+          rms.forEach(rm => {
+            if ((rm.name && rm.name.toLowerCase().includes(q)) || (rm.code && rm.code.toLowerCase().includes(q)) || (rm.short && rm.short.toLowerCase().includes(q))) {
+              matchedRooms.push({ flKey, rm });
+            }
+          });
+        });
+      }
+      const nameHit = !q || lm.name.toLowerCase().includes(q) || lm.enName.toLowerCase().includes(q);
+      return { lm, matchedRooms, hit: nameHit || matchedRooms.length > 0 };
+    }).filter(e => e.hit);
+
+    entries.forEach(({ lm, matchedRooms }) => {
       const roomCount = Object.values(lm.rooms || {}).flat().length;
       const btn = document.createElement('button');
       btn.className = 'place-item' + (selectedId === lm.id ? ' is-selected' : '');
@@ -1132,9 +1162,28 @@ function renderPlacesList() {
         }
       });
       placesListEl.appendChild(btn);
+
+      // 搜尋命中該棟樓內教室時，於建築列下方直接展開對應樓層與教室
+      matchedRooms.forEach(({ flKey, rm }) => {
+        const rBtn = document.createElement('button');
+        rBtn.type = 'button';
+        rBtn.className = 'building-matched-room';
+        rBtn.innerHTML = `<span class="bmr-fl">${flKey === 'B1' ? 'BF' : flKey}</span><span>${rm.name}</span>`;
+        rBtn.addEventListener('click', () => {
+          window.__campusBridge.setFloor(flKey);
+          selectLandmark(lm.id, 'manual', flKey, rm.code);
+          if (window.innerWidth <= 820 || window.innerHeight <= 640) {
+            setCatalogOpen(false);
+            const d = document.getElementById('detail');
+            if (d) d.hidden = false;
+          }
+        });
+        placesListEl.appendChild(rBtn);
+      });
     });
+
     const rc = document.getElementById('result-count');
-    if (rc) rc.textContent = `${bldgs.length} 棟主體建築大樓`;
+    if (rc) rc.textContent = `${entries.length} 棟主體建築大樓`;
     return;
   }
 
@@ -1555,6 +1604,63 @@ function showSpotCard(spotId) {
   if (descEl) descEl.textContent = spot.desc;
   if (mapsBtn && spot.externalUrl) mapsBtn.href = spot.externalUrl;
 
+  // 在這裡看得到：依 3D 座標推算鄰近同樓層教室與建築
+  const nearbyWrap = document.getElementById('gsesSpotNearby');
+  const nearbyList = document.getElementById('gsesSpotNearbyList');
+  if (nearbyWrap && nearbyList && typeof LANDMARKS !== 'undefined') {
+    nearbyList.innerHTML = '';
+    const sx = Number(spot.x) || 0;
+    const sz = Number(spot.z) || 0;
+    const spotFl = spot.floor || '1F';
+    const nearItems = [];
+
+    LANDMARKS.forEach(lm => {
+      if (!lm.center) return;
+      const distLm = Math.hypot((lm.center[0] || 0) - sx, (lm.center[2] || 0) - sz);
+      if (lm.pxBounds && lm.rooms && lm.rooms[spotFl] && distLm < 52) {
+        const [x1, y1, x2, y2] = lm.pxBounds;
+        const bw = (x2 - x1) * S;
+        const bd = (y2 - y1) * S;
+        const bx0 = X(x1);
+        const bz0 = Z((y1 + y2) / 2);
+        lm.rooms[spotFl].forEach(rm => {
+          const rx = bx0 + (rm.rx || 0) * bw;
+          const rz = bz0 + (rm.rz || 0) * bd;
+          const d = Math.hypot(rx - sx, rz - sz);
+          if (d < 28) {
+            nearItems.push({ dist: d, label: `${rm.short || rm.name}`, sub: spotFl, lmId: lm.id, floorKey: spotFl, roomCode: rm.code });
+          }
+        });
+      } else if (distLm < 34) {
+        nearItems.push({ dist: distLm, label: lm.name, sub: '', lmId: lm.id, floorKey: null, roomCode: null });
+      }
+    });
+
+    nearItems.sort((a, b) => a.dist - b.dist);
+    const topNear = nearItems.slice(0, 6);
+    if (topNear.length > 0) {
+      topNear.forEach(item => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'gses-nearby-chip';
+        chip.textContent = item.sub ? `${item.sub} ${item.label}` : item.label;
+        chip.addEventListener('click', (e) => {
+          e.stopPropagation();
+          hideSpotCard();
+          if (item.floorKey && item.roomCode) {
+            selectLandmark(item.lmId, 'manual', item.floorKey, item.roomCode);
+          } else {
+            selectLandmark(item.lmId, 'manual');
+          }
+        });
+        nearbyList.appendChild(chip);
+      });
+      nearbyWrap.hidden = false;
+    } else {
+      nearbyWrap.hidden = true;
+    }
+  }
+
   if (adjListEl) {
     adjListEl.innerHTML = '';
     const adjSpots = (spot.adjacentSpotIds || []).map(id => (window.CAMPUS_360_SPOTS || []).find(s => s.id === id)).filter(Boolean);
@@ -1723,14 +1829,61 @@ window.renderPlacesList = renderPlacesList;
 function initImmediateUI() {
   const searchInputEl = document.getElementById('searchInput');
   if (searchInputEl) {
-    searchInputEl.addEventListener('input', () => renderPlacesList());
+    searchInputEl.addEventListener('input', () => {
+      const q = searchInputEl.value.trim().toLowerCase();
+      if (q && activeGsesTab === 'spots') {
+        const spotHit = (window.CAMPUS_360_SPOTS || []).some(s =>
+          s.name.toLowerCase().includes(q) ||
+          (s.desc && s.desc.toLowerCase().includes(q)) ||
+          (s.group && s.group.toLowerCase().includes(q))
+        );
+        if (!spotHit && typeof LANDMARKS !== 'undefined') {
+          const roomOrLmHit = LANDMARKS.some(lm =>
+            lm.name.toLowerCase().includes(q) ||
+            (lm.enName && lm.enName.toLowerCase().includes(q)) ||
+            Object.values(lm.rooms || {}).flat().some(r =>
+              (r.name && r.name.toLowerCase().includes(q)) ||
+              (r.code && r.code.toLowerCase().includes(q)) ||
+              (r.short && r.short.toLowerCase().includes(q))
+            )
+          );
+          if (roomOrLmHit) setActiveGsesTab('classrooms');
+        }
+      }
+      renderPlacesList();
+    });
   }
+
+  // 頂部「更多工具」下拉選單開關
+  const moreBtn = document.getElementById('moreToolsBtn');
+  const moreMenu = document.getElementById('moreToolsMenu');
+  if (moreBtn && moreMenu) {
+    const closeMore = () => {
+      moreMenu.hidden = true;
+      moreBtn.setAttribute('aria-expanded', 'false');
+    };
+    moreBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = moreMenu.hidden;
+      moreMenu.hidden = !willOpen;
+      moreBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+    moreMenu.addEventListener('click', () => closeMore());
+    document.addEventListener('click', (e) => {
+      if (!moreMenu.hidden && !e.target.closest('.modes-more-wrap')) closeMore();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !moreMenu.hidden) closeMore();
+    });
+  }
+  document.getElementById('moreAboutBtn')?.addEventListener('click', () => {
+    document.getElementById('openAboutModalBtn')?.click();
+  });
 
   // GSES 3-Tab Switching
   document.querySelectorAll('.gses-tab').forEach(tab => {
     tab.addEventListener('click', () => {
-      activeGsesTab = tab.dataset.gsesTab;
-      document.querySelectorAll('.gses-tab').forEach(t => t.classList.toggle('is-active', t === tab));
+      setActiveGsesTab(tab.dataset.gsesTab);
       renderPlacesList();
     });
   });

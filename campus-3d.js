@@ -26987,7 +26987,26 @@ function renderDetailCard(lm, activeFloor = '1F') {
   document.getElementById('detail-summary').textContent = lm.summary;
 
   const roomCount = Object.values(lm.rooms || {}).flat().length;
-  const is360Related = ['north-building', 'courtyard-plaza', 'east-building', 'south-building'].includes(lm.id);
+  // 找出此建築／場域附近的 360° 實景點（依建築外框或中心點距離排序）
+  const nearbySpots = (() => {
+    const allSpots = window.CAMPUS_360_SPOTS || [];
+    if (!allSpots.length || !lm.center) return [];
+    let minX = lm.center[0], maxX = lm.center[0], minZ = lm.center[2], maxZ = lm.center[2];
+    if (lm.pxBounds) {
+      const [x1, y1, x2, y2] = lm.pxBounds;
+      const pts = [[x1, y1], [x2, y1], [x1, y2], [x2, y2]].map(([px, py]) => lmToWorld(lm, X(px), Z(py)));
+      minX = Math.min(...pts.map(p => p[0])); maxX = Math.max(...pts.map(p => p[0]));
+      minZ = Math.min(...pts.map(p => p[1])); maxZ = Math.max(...pts.map(p => p[1]));
+    }
+    return allSpots.map(sp => {
+      const sx = Number(sp.x) || 0, sz = Number(sp.z) || 0;
+      const dx = sx < minX ? minX - sx : (sx > maxX ? sx - maxX : 0);
+      const dz = sz < minZ ? minZ - sz : (sz > maxZ ? sz - maxZ : 0);
+      return { sp, dist: Math.hypot(dx, dz) };
+    }).filter(o => o.dist <= 22).sort((a, b) => a.dist - b.dist).slice(0, 6).map(o => o.sp);
+  })();
+
+  const is360Related = nearbySpots.length > 0;
   document.getElementById('detail-tags').innerHTML = `
     <span class="detail-tag seal">編號 ${lm.index}</span>
     <span class="detail-tag">${lm.floors}</span>
@@ -26998,7 +27017,7 @@ function renderDetailCard(lm, activeFloor = '1F') {
   if (is360Related) {
     setTimeout(() => {
       document.getElementById('detail360Btn3d')?.addEventListener('click', () => {
-        openPano('courtyard-360');
+        openPano(nearbySpots[0].id);
       });
     }, 0);
   }
@@ -27067,6 +27086,33 @@ function renderDetailCard(lm, activeFloor = '1F') {
   } else {
     floorsEl.hidden = true;
     floorsEl.innerHTML = '';
+  }
+
+  // Render Nearby 360° Spots Chips (`#detail-360-spots`)
+  const detail360El = document.getElementById('detail-360-spots');
+  if (detail360El) {
+    if (nearbySpots.length > 0) {
+      detail360El.hidden = false;
+      detail360El.innerHTML = `<p class="eyebrow" style="margin-bottom:4px">這附近的 360° 實景點（點擊定位）</p><div class="detail-360-chips"></div>`;
+      const chipsWrap = detail360El.querySelector('.detail-360-chips');
+      nearbySpots.forEach(sp => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'detail-360-chip';
+        chip.innerHTML = `<span class="d360-dot"></span><span>${sp.name}</span>`;
+        chip.addEventListener('click', () => {
+          if (window.__campusBridge && window.__campusBridge.select360Spot) {
+            window.__campusBridge.select360Spot(sp.id, 'detail');
+          } else if (typeof select360Spot === 'function') {
+            select360Spot(sp.id, 'detail');
+          }
+        });
+        chipsWrap.appendChild(chip);
+      });
+    } else {
+      detail360El.hidden = true;
+      detail360El.innerHTML = '';
+    }
   }
 
   // Render Horizontal Reference Strip (`#detail-references`)

@@ -616,6 +616,126 @@ document.addEventListener('click', function(e) {
     color: #faf8f2;
     font-weight: 600;
   }
+  .modes-more-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .modes-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 196px;
+    padding: 6px;
+    border-radius: 10px;
+    background: var(--paper-glass);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 60;
+  }
+  .modes-dropdown[hidden] { display: none; }
+  .modes-dropdown .mode,
+  .modes-dropdown .mode-link {
+    width: 100%;
+    justify-content: flex-start;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .modes-dropdown .dropdown-sep {
+    height: 1px;
+    background: var(--line);
+    margin: 4px 6px;
+  }
+
+  /* 建築搜尋展開之樓層教室列 */
+  .building-matched-room {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: calc(100% - 14px);
+    margin: 2px 0 2px 14px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--line-soft);
+    background: var(--wash);
+    color: var(--ink);
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .building-matched-room:hover {
+    background: var(--paper);
+    border-color: var(--accent);
+  }
+  .building-matched-room .bmr-fl {
+    flex-shrink: 0;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #faf8f2;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  /* 360 景點卡「在這裡看得到」與建築卡「附近 360° 實景點」 */
+  .gses-spot-nearby {
+    margin: 8px 0 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .gses-spot-nearby[hidden] { display: none; }
+  .gses-spot-nearby-list,
+  .detail-360-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .gses-nearby-chip,
+  .detail-360-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--wash);
+    color: var(--ink);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .gses-nearby-chip:hover,
+  .detail-360-chip:hover {
+    background: var(--paper);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .detail-360-chip .d360-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #d9463e;
+    flex-shrink: 0;
+  }
+  .detail-360-section {
+    margin: 12px 0 10px;
+    padding: 10px 11px;
+    border-radius: 9px;
+    background: var(--wash);
+    border: 1px solid var(--line-soft);
+  }
+  .detail-360-section[hidden] { display: none; }
 
   .topbar-right-group {
     display: inline-flex;
@@ -2951,9 +3071,16 @@ document.addEventListener('click', function(e) {
     <nav class="modes" id="modes" aria-label="視圖與圖資模式">
       <button type="button" class="mode is-active" data-mode="3d">三維校園</button>
       <button type="button" class="mode" data-mode="plan">平面布局</button>
-      <button type="button" class="mode" id="openPlanModalBtn">立面與實景圖庫</button>
-      <a class="mode-link" id="external-sat-link" href="https://www.google.com/maps/@22.6595,120.4858,280m/data=!3m1!1e3" target="_blank" rel="noreferrer">衛星地圖 ↗</a>
-      <a class="mode-link" id="external-map-link" href="https://www.openstreetmap.org/#map=18/22.6595/120.4858" target="_blank" rel="noreferrer">標準地圖 ↗</a>
+      <div class="modes-more-wrap">
+        <button type="button" class="mode" id="moreToolsBtn" aria-expanded="false" aria-controls="moreToolsMenu">更多工具 ▾</button>
+        <div id="moreToolsMenu" class="modes-dropdown" role="menu" hidden>
+          <button type="button" class="mode" id="openPlanModalBtn" role="menuitem">🖼️ 立面與實景圖庫</button>
+          <button type="button" class="mode" id="moreAboutBtn" role="menuitem">📐 建模依據與測繪說明</button>
+          <div class="dropdown-sep" role="separator"></div>
+          <a class="mode-link" id="external-sat-link" href="https://www.google.com/maps/@22.6595,120.4858,280m/data=!3m1!1e3" target="_blank" rel="noreferrer" role="menuitem">🛰️ 衛星地圖 ↗</a>
+          <a class="mode-link" id="external-map-link" href="https://www.openstreetmap.org/#map=18/22.6595/120.4858" target="_blank" rel="noreferrer" role="menuitem">🗺️ 標準地圖 ↗</a>
+        </div>
+      </div>
     </nav>
 
     <div class="topbar-right-group">
@@ -3110,9 +3237,14 @@ document.addEventListener('click', function(e) {
       <span class="gses-spot-360-tag">360° PANO</span>
     </div>
     <p id="gsesSpotDesc" class="gses-spot-desc"></p>
+
+    <div id="gsesSpotNearby" class="gses-spot-nearby" hidden>
+      <div class="gses-spot-adj-title">在這裡看得到（鄰近教室與建築）：</div>
+      <div id="gsesSpotNearbyList" class="gses-spot-nearby-list"></div>
+    </div>
     
     <div class="gses-spot-adj-section">
-      <div class="gses-spot-adj-title">鄰近可通往景點：</div>
+      <div class="gses-spot-adj-title">可以走到（鄰近 360° 景點）：</div>
       <div id="gsesSpotAdjList" class="gses-spot-adj-list"></div>
     </div>
 
@@ -3167,6 +3299,8 @@ document.addEventListener('click', function(e) {
     <button id="detail-expand" class="detail-expand-btn" type="button" aria-expanded="true" hidden>展開完整建築與教室介紹 ▾</button>
 
     <div id="detail-floors" class="detail-floors" hidden></div>
+
+    <div id="detail-360-spots" class="detail-360-section" hidden></div>
 
     <div class="detail-actions detail-ground-actions">
       <button id="walk-here" class="action" type="button">在附近步行 ↗</button>
