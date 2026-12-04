@@ -20701,6 +20701,15 @@ function buildMainGateLayer() {
       const gc = addMesh(mg, new THREE.IcosahedronGeometry(0.32 + lr() * 0.15, 0), k % 3 ? shrubMid : shrubLight, gx, 0.48, gz);
       gc.scale.set(1.3, 0.55, 1.3);
     }
+    // 依 20261118_084709.jpg：圓弧花台西側圍欄外（電線桿旁）1 株高約 2.2 m 之平頂傘狀小灌木
+    {
+      const ux = centroid.x - 2.6, uz = centroid.z + 1.4;
+      addMesh(mg, new THREE.CylinderGeometry(0.05, 0.08, 1.15, 7), trunkBrownMat, ux, 0.95, uz);
+      [[0, 1.85, 0, 0.72], [0.45, 1.95, 0.2, 0.52], [-0.48, 1.92, -0.18, 0.54], [0.1, 2.02, -0.42, 0.48], [-0.12, 1.96, 0.42, 0.46]].forEach(([ox, oy, oz, cr], k) => {
+        const cl = addMesh(mg, new THREE.IcosahedronGeometry(cr, 1), k % 2 ? shrubMid : shrubLight, ux + ox, oy, uz + oz);
+        cl.scale.set(1.35, 0.55, 1.3);
+      });
+    }
   }
 
   // 花台轉角臨人行道路緣之「白色金屬路燈桿與號誌桿」
@@ -22267,9 +22276,9 @@ function buildMainGateLayer() {
       pv.rotation.y = -0.22;
     }
 
-    // 2. 附生鳥巢蕨 (山蘇) 之高聳小葉欖仁（依 20261204_082648.jpg 與 forecourt_south_lawn.jpg：緊鄰東棟紅磚道東側，高約 11.5m、主幹微向東傾、中段附生鳥巢蕨）
+    // 2. 附生鳥巢蕨 (山蘇) 之高聳小葉欖仁（依 20261031_161737.jpg、20261117_141143.jpg：緊貼東棟紅磚道東緣，高約 11.5m、主幹微向東傾、中段附生鳥巢蕨）
     {
-      const tx = 76.8, tz = 10.6;
+      const tx = 74.8, tz = 9.2;
       const trunk = addMesh(mg, new THREE.CylinderGeometry(0.20, 0.42, 10.2, 10), trunkBrownMat, tx + 0.35, 5.1, tz);
       trunk.rotation.z = -0.07; // 主幹微向東（+x）傾斜
       // 樹幹中段 (y = 2.65m) 翠綠放射狀附生鳥巢蕨 (Bird's-Nest Fern)
@@ -22341,31 +22350,36 @@ function buildMainGateLayer() {
       rock.scale.set(0.80, 0.86, 1.32);   // 旋轉後：局部 z 為東西寬 1.32 m、局部 x 為南北厚 0.80 m
     }
 
-    // 4. 草坪中南側灌木叢、西南側斜幹水黃皮樹下紅陶盆栽群與新南側門黃色拒馬（依 20261204_082648.jpg 與 forecourt_south_lawn.jpg 修正東西方位）
+    // 4. 草坪三處獨立灌木叢、西南側斜幹水黃皮＆東側圍欄邊紅陶盆栽群、紅磚道角三角錐與新南側門黃色拒馬
     {
-      // 踏石步道南側直立灌木叢
-      const bushG = addMesh(mg, new THREE.SphereGeometry(0.78, 10, 8), new THREE.MeshStandardMaterial({ color: 0x3b7a32, roughness: 0.80 }), 79.8, 0.85, 14.6);
+      // ① 小葉欖仁正南側、踏石步道南緣直立灌木叢（20261031_161737.jpg / 20261117_141143.jpg）
+      const bushG = addMesh(mg, new THREE.SphereGeometry(0.76, 10, 8), new THREE.MeshStandardMaterial({ color: 0x3b7a32, roughness: 0.80 }), 76.2, 0.88, 12.6);
       bushG.scale.set(0.85, 1.35, 0.85);
-      // 中段茂密灌木叢
-      const bushM = addMesh(mg, new THREE.SphereGeometry(1.15, 10, 8), new THREE.MeshStandardMaterial({ color: 0x2d6628, roughness: 0.82 }), 78.2, 0.95, 16.4);
-      bushM.scale.set(1.15, 0.9, 1.05);
+      // ② 西南側斜幹水黃皮北側茂密灌木叢
+      const bushM = addMesh(mg, new THREE.SphereGeometry(1.12, 10, 8), new THREE.MeshStandardMaterial({ color: 0x2d6628, roughness: 0.82 }), 78.2, 0.90, 16.0);
+      bushM.scale.set(1.15, 0.88, 1.05);
+      // ③ 「耕心園」石東南方低矮圓球小灌木（20261117_141143.jpg 中央偏上）
+      const bushE = addMesh(mg, new THREE.SphereGeometry(0.62, 10, 8), new THREE.MeshStandardMaterial({ color: 0x3f7e34, roughness: 0.80 }), 88.8, 0.58, 15.4);
+      bushE.scale.set(1.15, 0.85, 1.15);
 
       const lx = 74.9, lz = 17.0;   // 對應西南側斜幹水黃皮 (442057) 根部位置
-      // 斜幹樹根部與東側圍欄邊之紅陶盆栽群 (Terracotta Flowerpots，照片清晰可見)
+      // 斜幹水黃皮根部與東側斜向金屬圍欄綠籬前之紅陶盆栽群（20261118_084628.jpg 右下清晰可見）
       const potTerraMat = new THREE.MeshStandardMaterial({ color: 0xb85d3b, roughness: 0.75 });
       const potPlantMat = new THREE.MeshStandardMaterial({ color: 0x458536, roughness: 0.78 });
       [
         [lx - 0.35, lz + 0.35], [lx + 0.30, lz + 0.50], [lx - 0.65, lz + 0.65],
-        [104.2, 7.6], [104.8, 7.7], [105.4, 7.8], [106.0, 7.9]
+        [104.2, 8.6], [104.8, 9.1], [105.4, 9.6], [106.0, 10.1], [106.5, 10.6]
       ].forEach(([px, pz]) => {
         addMesh(mg, new THREE.CylinderGeometry(0.18, 0.13, 0.28, 10), potTerraMat, px, 0.22, pz);
         addMesh(mg, new THREE.SphereGeometry(0.22, 8, 6), potPlantMat, px, 0.44, pz);
       });
 
-      // 草坪上之黃色安全三角錐與新南側門內側「黃色移動式拒馬護欄」（位於西南側新南側門旁）
+      // 紅磚道西南角草坪邊緣之 3 個安全三角錐（黃、橘、白，依 20261031_161737.jpg 右下）
       const coneYellowMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 });
-      [[86.5, 14.2], [89.8, 14.8]].forEach(([cx, cz]) => {
-        addMesh(mg, new THREE.ConeGeometry(0.14, 0.58, 12), coneYellowMat, cx, 0.34, cz);
+      const coneOrangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.45 });
+      const coneCreamMat  = new THREE.MeshStandardMaterial({ color: 0xe7e2c8, roughness: 0.55 });
+      [[71.6, 14.8, coneYellowMat], [71.2, 15.2, coneOrangeMat], [71.8, 15.3, coneCreamMat]].forEach(([cx, cz, cm]) => {
+        addMesh(mg, new THREE.ConeGeometry(0.14, 0.58, 12), cm, cx, 0.34, cz);
       });
       // 新南側門（西南角）內側黃色移動式拒馬
       const yBar = new THREE.Group();
@@ -24363,7 +24377,7 @@ function buildLandscapeAndLighting() {
   { x: 109.6, z: -25.6, r: 2.6, species: 'flowering' },// 綠籬帶藍花楹 3
   { x: 108.8, z: -29.4, r: 2.2, species: 'flowering' },// 綠籬帶藍花楹 4
   { x: 84.8, z: -1.5, r: 1.6, species: 'flowering' },  // 前庭中央粗石低花台九重葛
-  { x: 76.8, z: 10.6, r: 3.6, species: 'broad' },      // 前庭南草坪附生鳥巢蕨小葉欖仁
+  { x: 74.8, z: 9.2, r: 3.6, species: 'broad' },       // 前庭南草坪附生鳥巢蕨小葉欖仁
   { x: 58.5, z: -50.2, r: 2.2, species: 'broad' },     // 有機農場西端果樹與甘蔗叢
   ...((() => {
     const zN = Z(115) - 7.65 / 2 - 2.38 - 2.80;
@@ -24624,20 +24638,20 @@ const CAMPUS_TREE_REGISTRY = [
   // ["441975", "印度紫檀", 55.1, -50.6, 0],   // v2.12.113 實景對應北棟與東棟連廊北側中庭大樹（已於 buildNorthBuilding D 區依實景照片 north_east_bridge_exterior.jpg 建置）；普查轉換座標誤落於北側車道路面且造成重複，故停用
   // ["839658", "大葉羅漢松", 66.5, 18.6, 0], // v2.13.6 依 20261204_082648.jpg 與 forecourt_south_lawn.jpg：新南側門通道口開闊，無此樹阻擋
   // ["839651", "臺灣海桐", 67.5, 18.6, 0],   // v2.13.6 依 20261204_082648.jpg 與 forecourt_south_lawn.jpg：新南側門通道口開闊，無此樹阻擋
-  ["442057", "水黃皮", 74.9, 17.0, 0],       // v2.13.6 西南側新南側門前標誌性低矮斜幹深綠密冠造型樹（GATE_SOUTH_CUSTOM_TREES）
-  ["442065", "可可椰子", 94.6, 13.8, 0],     // v2.13.6 依 20261204_082648.jpg 移至西側大王椰子東側後方、向西彎斜展葉位置
+  ["442057", "水黃皮", 74.9, 17.0, 0],       // v2.13.7 西南側新南側門前標誌性低矮斜幹深綠密冠造型樹（GATE_SOUTH_CUSTOM_TREES）
+  ["442065", "可可椰子", 94.5, 16.2, 0],     // v2.13.7 依 20261031_161737.jpg 與 20261117_141143.jpg 定位於耕心園石東南方、緊貼南側弧形綠籬內側
   ["839652", "田代氏石斑木", 86.8, -58.5, 0],
-  ["442082", "大王椰子", 92.6, 11.6, 0],     // v2.13.6 依 20261204_082648.jpg 微調至銀色轎車後方西側大王椰子位置
+  ["442082", "大王椰子", 91.5, 8.2, 0],      // v2.13.7 依 20261031_162152_(1).jpg 與 20261117_141143.jpg 北移至母子石雕東北側、停車格南緣內側
   // ["442025", "欖仁樹", 87.4, -39.3, 1],   // v2.12.108 前庭北側草坪實景無欖仁樹；中庭南棟前土丘小恐龍旁已有依實景建模之大葉欖仁
   ["442033", "蘭嶼肉桂", 89.5, -58.3, 0],
-  ["442076", "黃椰子", 96.8, 13.6, 0],       // v2.13.6 依 20261204_082648.jpg 移至安親班停車位後方、兩棵大王椰子之間棕櫚灌叢
+  ["442076", "黃椰子", 92.0, 14.8, 0],       // v2.13.7 依 20261031_161737.jpg 位於耕心園石東南至可可椰子西側之間
   ["442019", "稜果榕", 90.9, -58.1, 0],
   ["442013", "黃椰子", 92.8, -57.9, 0],
   ["442029", "緬梔", 93.1, -57.9, 0],
-  ["442077", "扇葉蒲葵", 95.4, 15.8, 0],     // v2.13.6 移至黃椰子與南側綠籬間，避開西側大王椰子主幹
-  ["442067", "樟樹", 97.6, 10.6, 0],         // v2.13.6 依 20261204_082648.jpg 復原於兩棵大王椰子之間中段草坪（不遮擋主碑），構成茂密闊葉樹冠
-  ["442103", "苦楝", 103.2, 10.4, 0],        // v2.13.6 依 20261204_082648.jpg 移至訪客停車位後方、緊鄰東側大王椰子之高大 Y 字分叉苦楝
-  ["442071", "大王椰子", 101.8, 9.6, 0],     // v2.13.6 依 20261204_082648.jpg 調整至訪客停車位後方東側高聳大王椰子主株位置
+  ["442077", "扇葉蒲葵", 94.8, 9.2, 0],      // v2.13.7 依 20261031_161737.jpg 定位於西側大王椰子正東側、近停車格南緣
+  ["442067", "樟樹", 98.2, 7.6, 0],          // v2.13.7 依 20261031_161737.jpg 與 162152_(1).jpg 定位於重機與藍色牌架後方、草坪北緣中段
+  ["442103", "苦楝", 103.5, 9.2, 0],         // v2.13.7 依 20261118_084628.jpg 與 084709.jpg 定位於東側大王椰子東南側、金屬圍欄綠籬內緣
+  ["442071", "大王椰子", 101.8, 8.2, 0],     // v2.13.7 依 20261118_084628.jpg 與 084709.jpg 定位於訪客停車位後方東側大王椰子主株
   ["441983", "陰香", 102.7, -34.8, 0]
 ];
 
@@ -24920,11 +24934,12 @@ const CAMPUS_TREE_REGISTRY = [
   };
   const GATE_SOUTH_CUSTOM_TREES = {
     '442071': { kind: 'palm', H: 15.8, tr: 0.25, trunk: 0xb4b0a6, frond: 0x3f7a35, len: 4.5, shaft: true, crownR: 3.4 },
-    '442082': { kind: 'palm', H: 14.2, tr: 0.24, trunk: 0xb4b0a6, frond: 0x3f7a35, len: 4.3, shaft: true, crownR: 3.2 },
-    '442065': { kind: 'palm', H: 8.6, tr: 0.18, bend: -1.4, trunk: 0x8a7d6c, frond: 0x457c34, len: 3.6, coconuts: true, crownR: 3.0 },
-    '442067': { H: 8.8, forkH: 2.8, tr: 0.26, lean: -0.25, leanZ: 0.15, bark: bDark, nB: 6, spread: 3.4, endY: 0.72, nC: 7, leaf: 0.95, flat: 0.76, top: 5, det: 1, leaves: [G(0x3a6e2f), G(0x4d8639), G(0x2f642a)], crownR: 3.6 },
-    '442103': { H: 8.8, forkH: 2.6, tr: 0.23, lean: 0.45, leanZ: -0.25, bark: bDark, nB: 6, spread: 3.6, endY: 0.76, nC: 6, leaf: 0.78, flat: 0.56, top: 4, leaves: [G(0x4f8638), G(0x669b44)], crownR: 3.8 },
-    '442057': { H: 5.4, forkH: 2.1, tr: 0.22, lean: 1.45, leanZ: -0.95, bark: bDark, nB: 6, spread: 2.7, endY: 0.72, nC: 7, leaf: 0.92, flat: 0.68, top: 5, det: 1, leaves: [G(0x1f4d22), G(0x2a612a), G(0x367332)], crownR: 3.0 }
+    '442082': { kind: 'palm', H: 14.4, tr: 0.24, trunk: 0xb4b0a6, frond: 0x3f7a35, len: 4.3, shaft: true, crownR: 3.2 },
+    '442065': { kind: 'palm', H: 9.5, tr: 0.18, bend: -1.1, trunk: 0x8a7d6c, frond: 0x457c34, len: 3.8, coconuts: true, crownR: 3.2 },
+    '442077': { kind: 'palm', H: 4.2, tr: 0.14, trunk: 0x7a6c5a, frond: 0x3d7330, len: 2.2, fan: true, crownR: 2.0 },
+    '442067': { H: 8.5, forkH: 2.6, tr: 0.25, lean: -0.20, leanZ: 0.10, bark: bDark, nB: 6, spread: 3.4, endY: 0.72, nC: 7, leaf: 0.95, flat: 0.76, top: 5, det: 1, leaves: [G(0x3a6e2f), G(0x4d8639), G(0x2f642a)], crownR: 3.5 },
+    '442103': { H: 9.5, forkH: 2.4, tr: 0.24, lean: 0.55, leanZ: -0.25, bark: bDark, nB: 6, spread: 3.9, endY: 0.76, nC: 6, leaf: 0.80, flat: 0.54, top: 4, leaves: [G(0x4f8638), G(0x669b44)], crownR: 4.0 },
+    '442057': { H: 4.8, forkH: 1.9, tr: 0.22, lean: 1.55, leanZ: -1.05, bark: bDark, nB: 6, spread: 3.1, endY: 0.72, nC: 7, leaf: 0.96, flat: 0.64, top: 5, det: 1, leaves: [G(0x1f4d22), G(0x2a612a), G(0x367332)], crownR: 3.3 }
   };
   const SPORTS_KIND_SP = { breadfruit: '麵包樹', crapeMyrtle: '大花紫薇', rosewood: '印度紫檀' };
   const allTrees = CAMPUS_TREE_REGISTRY.concat(SPORTS_NAMED_TREES.map((t, i) => ['photo' + i, SPORTS_KIND_SP[t.kind], t.x, t.z, 0]));
