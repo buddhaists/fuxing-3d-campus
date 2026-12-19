@@ -563,7 +563,7 @@ window.CAMPUS_360_SPOTS = [
     "x": 37.26,
     "y": 2.2,
     "z": 3.29,
-    "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RKBjRkRXM3MQvf8bojzFLp5rO49-ORS9TYVECCUkg8SznD8oKYx6vLLzWSbb-kPSTP0jwJsTS0UZ4NQugzuTS1FqKXvbH7IhfR_9wqtXdRL_qIO1HJmClEaD8IT7v96cTD6mwh=w400-h250-k-no",
+    "thumb": "./pano/thumbs/spot-23.jpg?v=mxuh6y4v",
     "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RKBjRkRXM3MQvf8bojzFLp5rO49-ORS9TYVECCUkg8SznD8oKYx6vLLzWSbb-kPSTP0jwJsTS0UZ4NQugzuTS1FqKXvbH7IhfR_9wqtXdRL_qIO1HJmClEaD8IT7v96cTD6mwh=w2048",
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDHtI72Pw!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9RKBjRkRXM3MQvf8bojzFLp5rO49-ORS9TYVECCUkg8SznD8oKYx6vLLzWSbb-kPSTP0jwJsTS0UZ4NQugzuTS1FqKXvbH7IhfR_9wqtXdRL_qIO1HJmClEaD8IT7v96cTD6mwh%3Dw900-h600-k-no-pi0-ya359-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "充滿童趣與教育意義的樓梯彩繪壁畫，營造溫馨活潑的校園氛圍。",
@@ -571,7 +571,8 @@ window.CAMPUS_360_SPOTS = [
       "spot-15",
       "spot-10",
       "spot-24"
-    ]
+    ],
+    "localPano": "./pano/spot-23.jpg?v=mxuh6y4v"
   },
   {
     "id": "spot-27",
