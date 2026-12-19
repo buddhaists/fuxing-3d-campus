@@ -1099,27 +1099,6 @@ window.CAMPUS_360_SPOTS = [
     ]
   },
   {
-    "id": "spot-7",
-    "num": 7,
-    "name": "戶外綜合球場",
-    "group": "操場球場與遊戲區",
-    "floor": "1F",
-    "px": 163.77,
-    "py": 156.73,
-    "x": -90.54,
-    "y": 2.2,
-    "z": -21.65,
-    "thumb": "https://lh3.googleusercontent.com/gpms-cs-s/AM4Q-U8XkWJN9QDH8eN44-6AHMAjMckRkCmWmHEQdVcPDuKbjqPJfAnDPMVFbrMH_3K_5mhTlh7ECrFoAp4KEhsQJqQ-1ftFDeGT469o1voOsVZXTaRX20rUktWP1ff8Q_RnexQMmR4ooA=w400-h250-k-no",
-    "panoUrl": "https://lh3.googleusercontent.com/gpms-cs-s/AM4Q-U8XkWJN9QDH8eN44-6AHMAjMckRkCmWmHEQdVcPDuKbjqPJfAnDPMVFbrMH_3K_5mhTlh7ECrFoAp4KEhsQJqQ-1ftFDeGT469o1voOsVZXTaRX20rUktWP1ff8Q_RnexQMmR4ooA=w2048",
-    "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,80h,110t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH98XJ4gE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgpms-cs-s%2FAM4Q-U8XkWJN9QDH8eN44-6AHMAjMckRkCmWmHEQdVcPDuKbjqPJfAnDPMVFbrMH_3K_5mhTlh7ECrFoAp4KEhsQJqQ-1ftFDeGT469o1voOsVZXTaRX20rUktWP1ff8Q_RnexQMmR4ooA%3Dw900-h600-k-no-pi-20-ya80-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
-    "desc": "標準彩繪戶外綜合球場，可進行籃球、排球等多項體育競技活動。",
-    "adjacentSpotIds": [
-      "spot-42",
-      "spot-25",
-      "spot-11"
-    ]
-  },
-  {
     "id": "spot-8",
     "num": 8,
     "name": "操場司令台與旗桿廣場",
@@ -1137,7 +1116,6 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-11",
       "spot-42",
-      "spot-18",
       "spot-47"
     ]
   },
@@ -1147,11 +1125,11 @@ window.CAMPUS_360_SPOTS = [
     "name": "中央籃球場",
     "group": "操場球場與遊戲區",
     "floor": "1F",
-    "px": 155.81,
-    "py": 226.62,
-    "x": -92.61,
+    "px": 108.5,
+    "py": 136.12,
+    "x": -104.91,
     "y": 2.2,
-    "z": -3.48,
+    "z": -27.01,
     "localPano": "./pano/spot-42.jpg?v=fsps2026",
     "thumb": "./pano/thumbs/spot-42.jpg?v=fsps2026",
     "tourScene": "32-r0010327ok",
@@ -1159,7 +1137,6 @@ window.CAMPUS_360_SPOTS = [
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,240h,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH94mpnwE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9SpP7j7WBkgdNugndzaAhWK5s6qduQz0t3CAlKabUTtxX1o-9yLc1vlLiNTH8tAVwNMYIuSR_xqYq0h7uzbo_Evy6QNt_W7ZnBMDYQq8ry3LX21_-QZAC-YvQWTHzekfGmDM8b-yg%3Dw900-h600-k-no-pi0-ya239-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "綠樹環抱下的活力籃球場，標準籃框與優質地面防滑塗層。",
     "adjacentSpotIds": [
-      "spot-7",
       "spot-8",
       "spot-11"
     ]
@@ -1170,11 +1147,11 @@ window.CAMPUS_360_SPOTS = [
     "name": "綠草如茵大操場中央",
     "group": "操場球場與遊戲區",
     "floor": "1F",
-    "px": 206.38,
-    "py": 211.15,
-    "x": -79.46,
+    "px": 292.62,
+    "py": 188.58,
+    "x": -57.04,
     "y": 2.2,
-    "z": -7.5,
+    "z": -13.37,
     "localPano": "./pano/spot-11.jpg?v=fsps2026",
     "thumb": "./pano/thumbs/spot-11.jpg?v=fsps2026",
     "tourScene": "31-r0010328ok",
@@ -1183,29 +1160,7 @@ window.CAMPUS_360_SPOTS = [
     "desc": "寬闊大操場草坪中央，360° 環視跑道、司令台與四棟宏偉校舍。",
     "adjacentSpotIds": [
       "spot-8",
-      "spot-18",
-      "spot-42",
-      "spot-7"
-    ]
-  },
-  {
-    "id": "spot-18",
-    "num": 18,
-    "name": "操場田徑跑道直道",
-    "group": "操場球場與遊戲區",
-    "floor": "1F",
-    "px": 288.12,
-    "py": 203.85,
-    "x": -58.21,
-    "y": 2.2,
-    "z": -9.4,
-    "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RkrRYRXvF4mRrhNUxS8E0OYmMXFPiK_GWalFw4GveqaZyEk35IjO3z70nkfKx_N-MDUtOO8L2bAFm7_ZrWq1LhtUE9DDNq2BJlODUVnWsGetw75V2TdiVwlHceGQC0eCCaork9NQ=w400-h250-k-no",
-    "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RkrRYRXvF4mRrhNUxS8E0OYmMXFPiK_GWalFw4GveqaZyEk35IjO3z70nkfKx_N-MDUtOO8L2bAFm7_ZrWq1LhtUE9DDNq2BJlODUVnWsGetw75V2TdiVwlHceGQC0eCCaork9NQ=w2048",
-    "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,40h,100t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDHtK7g8QE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9RkrRYRXvF4mRrhNUxS8E0OYmMXFPiK_GWalFw4GveqaZyEk35IjO3z70nkfKx_N-MDUtOO8L2bAFm7_ZrWq1LhtUE9DDNq2BJlODUVnWsGetw75V2TdiVwlHceGQC0eCCaork9NQ%3Dw900-h600-k-no-pi-10-ya39-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
-    "desc": "標準 PU 彈性跑道，奔馳揮灑汗水與展現體育活力的賽道。",
-    "adjacentSpotIds": [
-      "spot-11",
-      "spot-8"
+      "spot-42"
     ]
   },
   {
@@ -1224,7 +1179,6 @@ window.CAMPUS_360_SPOTS = [
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH9_HTbg!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgpms-cs-s%2FAM4Q-U8hGJj5Ma8amrSFxPeUVXklM7ppZOpUDu3Fepywr4XT0ICIYksmUIrFRY6zEvxzii49hKiEiAUQN5n9nL32AM66RLWzhDp95ZSef26ILIe6mCN6sJjJ3dj7kacQ1wz2fP00F51S%3Dw900-h600-k-no-pi0-ya359-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "深受小朋友喜愛的安全共融遊具、攀爬架與彩色溜滑梯園地。",
     "adjacentSpotIds": [
-      "spot-7",
       "spot-26",
       "spot-52",
       "spot-55"
@@ -1247,7 +1201,6 @@ window.CAMPUS_360_SPOTS = [
     "desc": "北側綠能遮陽自行車停車棚與校園原生植物生態觀察區。",
     "adjacentSpotIds": [
       "spot-25",
-      "spot-7",
       "spot-62"
     ]
   },
