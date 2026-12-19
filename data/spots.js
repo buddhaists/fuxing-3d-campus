@@ -75,11 +75,11 @@ window.CAMPUS_360_SPOTS = [
     "name": "前庭北側大榕樹草坪",
     "group": "校門與戶外前庭",
     "floor": "1F",
-    "px": 892.58,
-    "py": 134.08,
-    "x": 98.95,
+    "px": 913.42,
+    "py": 228.15,
+    "x": 104.37,
     "y": 2.2,
-    "z": -27.54,
+    "z": -3.08,
     "localPano": "./pano/spot-6.jpg?v=fsps2026",
     "thumb": "./pano/thumbs/spot-6.jpg?v=fsps2026",
     "tourScene": "6-e022_",
@@ -90,27 +90,6 @@ window.CAMPUS_360_SPOTS = [
       "spot-4",
       "spot-36",
       "spot-49"
-    ]
-  },
-  {
-    "id": "spot-16",
-    "num": 16,
-    "name": "前庭南側小葉欖仁與草坪",
-    "group": "校門與戶外前庭",
-    "floor": "1F",
-    "px": 868.73,
-    "py": 183.54,
-    "x": 92.75,
-    "y": 2.2,
-    "z": -14.68,
-    "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Svy1doF1B-eff-6CADtR8NCcON_wlA8B7B9DSENxH5syNF_L0PP5cytnczLlDAxsTHZK2ie3WQ5zC_SRo-UVuRLCInurYLkNhxSlM8i3SZIKecBGgBsrKKh7Q5tDv_1EFnUnTH=w400-h250-k-no",
-    "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Svy1doF1B-eff-6CADtR8NCcON_wlA8B7B9DSENxH5syNF_L0PP5cytnczLlDAxsTHZK2ie3WQ5zC_SRo-UVuRLCInurYLkNhxSlM8i3SZIKecBGgBsrKKh7Q5tDv_1EFnUnTH=w2048",
-    "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,60h,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDH7fKNDQ!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9Svy1doF1B-eff-6CADtR8NCcON_wlA8B7B9DSENxH5syNF_L0PP5cytnczLlDAxsTHZK2ie3WQ5zC_SRo-UVuRLCInurYLkNhxSlM8i3SZIKecBGgBsrKKh7Q5tDv_1EFnUnTH%3Dw900-h600-k-no-pi0-ya59-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
-    "desc": "南側前庭排列整齊的小葉欖仁樹與開闊草坪，陽光穿透葉縫灑落地面。",
-    "adjacentSpotIds": [
-      "spot-41",
-      "spot-20",
-      "spot-17"
     ]
   },
   {
@@ -131,8 +110,6 @@ window.CAMPUS_360_SPOTS = [
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,340h,110t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDHtM7oigE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9QPJToO-sgVZrdcUUR7knpIRh31PjRhaHJFYRIrCAklicMsGocQvX0S-JwyUWP08CcJGS-z04xJb_YQU2qn2hQRMGf3xsKwfo2FCi6rJ46qXR8Qk5wxq8hWqAXOyxf6zyk8VLzkwg%3Dw900-h600-k-no-pi-20-ya339-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "前庭南側綠蔭花木中的校園藝術雕塑，散發人文藝術氛圍。",
     "adjacentSpotIds": [
-      "spot-16",
-      "spot-38",
       "spot-17",
       "spot-47"
     ]
@@ -163,27 +140,6 @@ window.CAMPUS_360_SPOTS = [
     ]
   },
   {
-    "id": "spot-38",
-    "num": 38,
-    "name": "前庭南側踏石草坪",
-    "group": "校門與戶外前庭",
-    "floor": "1F",
-    "px": 842.08,
-    "py": 224,
-    "x": 85.82,
-    "y": 2.2,
-    "z": -4.16,
-    "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RBEhfrsjy5TZNWbnD_tO20eO4KrSgwxigZR8d4h-6vN3iri5OMbsZZ-YY7QqamLpto6ef4ZVDNkCqjf3bAnOryKSIiBirL-AbUeM-fkKRnxJANegJxYMPQRfka0anFohvvrfY=w400-h250-k-no",
-    "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RBEhfrsjy5TZNWbnD_tO20eO4KrSgwxigZR8d4h-6vN3iri5OMbsZZ-YY7QqamLpto6ef4ZVDNkCqjf3bAnOryKSIiBirL-AbUeM-fkKRnxJANegJxYMPQRfka0anFohvvrfY=w2048",
-    "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,340h,110t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH98XgEg!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9RBEhfrsjy5TZNWbnD_tO20eO4KrSgwxigZR8d4h-6vN3iri5OMbsZZ-YY7QqamLpto6ef4ZVDNkCqjf3bAnOryKSIiBirL-AbUeM-fkKRnxJANegJxYMPQRfka0anFohvvrfY%3Dw900-h600-k-no-pi-20-ya340-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
-    "desc": "前庭綠草如茵的步道與踏石，連接南棟教學區。",
-    "adjacentSpotIds": [
-      "spot-20",
-      "spot-17",
-      "spot-24"
-    ]
-  },
-  {
     "id": "spot-41",
     "num": 41,
     "name": "前庭迎賓廣場停車場",
@@ -203,7 +159,6 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-12",
       "spot-4",
-      "spot-16",
       "spot-13",
       "spot-47"
     ]
@@ -225,7 +180,6 @@ window.CAMPUS_360_SPOTS = [
     "desc": "南側通學副門，緊鄰色彩鮮豔的東南側馬賽克藝術拼貼牆。",
     "adjacentSpotIds": [
       "spot-20",
-      "spot-38",
       "spot-24"
     ]
   },
@@ -269,8 +223,7 @@ window.CAMPUS_360_SPOTS = [
     "desc": "正門南側通學小門與復興路轉角人行道，「選擇復興 家長安心」看板迎接上下學學童。",
     "adjacentSpotIds": [
       "spot-41",
-      "spot-20",
-      "spot-8"
+      "spot-20"
     ]
   },
   {
@@ -349,11 +302,11 @@ window.CAMPUS_360_SPOTS = [
     "name": "中庭廣場中央景觀",
     "group": "中庭花園與愛悅樓",
     "floor": "1F",
-    "px": 512,
-    "py": 220,
-    "x": 0,
+    "px": 560.19,
+    "py": 204.62,
+    "x": 12.53,
     "y": 2.2,
-    "z": -5.2,
+    "z": -9.2,
     "localPano": "./pano/spot-10.jpg?v=fsps2026",
     "thumb": "./pano/thumbs/spot-10.jpg?v=fsps2026",
     "tourScene": "13-_",
@@ -683,7 +636,6 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-13",
       "spot-22",
-      "spot-38",
       "spot-48",
       "spot-51"
     ]
@@ -1099,59 +1051,16 @@ window.CAMPUS_360_SPOTS = [
     ]
   },
   {
-    "id": "spot-7",
-    "num": 7,
-    "name": "戶外綜合球場",
-    "group": "操場球場與遊戲區",
-    "floor": "1F",
-    "px": 163.77,
-    "py": 156.73,
-    "x": -90.54,
-    "y": 2.2,
-    "z": -21.65,
-    "thumb": "https://lh3.googleusercontent.com/gpms-cs-s/AM4Q-U8XkWJN9QDH8eN44-6AHMAjMckRkCmWmHEQdVcPDuKbjqPJfAnDPMVFbrMH_3K_5mhTlh7ECrFoAp4KEhsQJqQ-1ftFDeGT469o1voOsVZXTaRX20rUktWP1ff8Q_RnexQMmR4ooA=w400-h250-k-no",
-    "panoUrl": "https://lh3.googleusercontent.com/gpms-cs-s/AM4Q-U8XkWJN9QDH8eN44-6AHMAjMckRkCmWmHEQdVcPDuKbjqPJfAnDPMVFbrMH_3K_5mhTlh7ECrFoAp4KEhsQJqQ-1ftFDeGT469o1voOsVZXTaRX20rUktWP1ff8Q_RnexQMmR4ooA=w2048",
-    "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,80h,110t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH98XJ4gE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgpms-cs-s%2FAM4Q-U8XkWJN9QDH8eN44-6AHMAjMckRkCmWmHEQdVcPDuKbjqPJfAnDPMVFbrMH_3K_5mhTlh7ECrFoAp4KEhsQJqQ-1ftFDeGT469o1voOsVZXTaRX20rUktWP1ff8Q_RnexQMmR4ooA%3Dw900-h600-k-no-pi-20-ya80-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
-    "desc": "標準彩繪戶外綜合球場，可進行籃球、排球等多項體育競技活動。",
-    "adjacentSpotIds": [
-      "spot-42",
-      "spot-25",
-      "spot-11"
-    ]
-  },
-  {
-    "id": "spot-8",
-    "num": 8,
-    "name": "操場司令台與旗桿廣場",
-    "group": "操場球場與遊戲區",
-    "floor": "1F",
-    "px": 881.85,
-    "py": 235.35,
-    "x": 96.16,
-    "y": 2.2,
-    "z": -1.21,
-    "thumb": "https://lh3.googleusercontent.com/gpms-cs-s/AM4Q-U-p34gPMWwcy8y-KZEmE0BqK8j0v40s9NbWPxEjMygzdNAKNqA6nLdpJOxFNhPQrgqDxHNFRMtuSxRzTLQJgyhIviR2155NJurOKEFii2hj9rw1GYRA6E4BHa1zz28C82r3sKeH=w400-h250-k-no",
-    "panoUrl": "https://lh3.googleusercontent.com/gpms-cs-s/AM4Q-U-p34gPMWwcy8y-KZEmE0BqK8j0v40s9NbWPxEjMygzdNAKNqA6nLdpJOxFNhPQrgqDxHNFRMtuSxRzTLQJgyhIviR2155NJurOKEFii2hj9rw1GYRA6E4BHa1zz28C82r3sKeH=w2048",
-    "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,100h,110t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH94WcBA!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgpms-cs-s%2FAM4Q-U-p34gPMWwcy8y-KZEmE0BqK8j0v40s9NbWPxEjMygzdNAKNqA6nLdpJOxFNhPQrgqDxHNFRMtuSxRzTLQJgyhIviR2155NJurOKEFii2hj9rw1GYRA6E4BHa1zz28C82r3sKeH%3Dw900-h600-k-no-pi-20-ya100-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
-    "desc": "典雅司令台與莊嚴旗桿，朝會升旗與校慶盛典的核心舞台。",
-    "adjacentSpotIds": [
-      "spot-11",
-      "spot-42",
-      "spot-18",
-      "spot-47"
-    ]
-  },
-  {
     "id": "spot-42",
     "num": 42,
     "name": "中央籃球場",
     "group": "操場球場與遊戲區",
     "floor": "1F",
-    "px": 155.81,
-    "py": 226.62,
-    "x": -92.61,
+    "px": 108.5,
+    "py": 136.12,
+    "x": -104.91,
     "y": 2.2,
-    "z": -3.48,
+    "z": -27.01,
     "localPano": "./pano/spot-42.jpg?v=fsps2026",
     "thumb": "./pano/thumbs/spot-42.jpg?v=fsps2026",
     "tourScene": "32-r0010327ok",
@@ -1159,8 +1068,6 @@ window.CAMPUS_360_SPOTS = [
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,240h,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH94mpnwE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9SpP7j7WBkgdNugndzaAhWK5s6qduQz0t3CAlKabUTtxX1o-9yLc1vlLiNTH8tAVwNMYIuSR_xqYq0h7uzbo_Evy6QNt_W7ZnBMDYQq8ry3LX21_-QZAC-YvQWTHzekfGmDM8b-yg%3Dw900-h600-k-no-pi0-ya239-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "綠樹環抱下的活力籃球場，標準籃框與優質地面防滑塗層。",
     "adjacentSpotIds": [
-      "spot-7",
-      "spot-8",
       "spot-11"
     ]
   },
@@ -1170,11 +1077,11 @@ window.CAMPUS_360_SPOTS = [
     "name": "綠草如茵大操場中央",
     "group": "操場球場與遊戲區",
     "floor": "1F",
-    "px": 206.38,
-    "py": 211.15,
-    "x": -79.46,
+    "px": 292.62,
+    "py": 188.58,
+    "x": -57.04,
     "y": 2.2,
-    "z": -7.5,
+    "z": -13.37,
     "localPano": "./pano/spot-11.jpg?v=fsps2026",
     "thumb": "./pano/thumbs/spot-11.jpg?v=fsps2026",
     "tourScene": "31-r0010328ok",
@@ -1182,30 +1089,7 @@ window.CAMPUS_360_SPOTS = [
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,110t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH98XJYg!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9SRcjd0GeTYzyQ_FXfgoQZAsWnQhFYeNCpYLgpAjSry4rbn2TLAAd6FgXAw7psLoOCf4yq9aerQieZy7dN6LdZ67iDvAh6rPPjPy9-2RiSXBHrGPZAxZ1Fp0ody6r-CtCusZ2_R%3Dw900-h600-k-no-pi-20-ya0-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "寬闊大操場草坪中央，360° 環視跑道、司令台與四棟宏偉校舍。",
     "adjacentSpotIds": [
-      "spot-8",
-      "spot-18",
-      "spot-42",
-      "spot-7"
-    ]
-  },
-  {
-    "id": "spot-18",
-    "num": 18,
-    "name": "操場田徑跑道直道",
-    "group": "操場球場與遊戲區",
-    "floor": "1F",
-    "px": 288.12,
-    "py": 203.85,
-    "x": -58.21,
-    "y": 2.2,
-    "z": -9.4,
-    "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RkrRYRXvF4mRrhNUxS8E0OYmMXFPiK_GWalFw4GveqaZyEk35IjO3z70nkfKx_N-MDUtOO8L2bAFm7_ZrWq1LhtUE9DDNq2BJlODUVnWsGetw75V2TdiVwlHceGQC0eCCaork9NQ=w400-h250-k-no",
-    "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RkrRYRXvF4mRrhNUxS8E0OYmMXFPiK_GWalFw4GveqaZyEk35IjO3z70nkfKx_N-MDUtOO8L2bAFm7_ZrWq1LhtUE9DDNq2BJlODUVnWsGetw75V2TdiVwlHceGQC0eCCaork9NQ=w2048",
-    "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,40h,100t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDHtK7g8QE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9RkrRYRXvF4mRrhNUxS8E0OYmMXFPiK_GWalFw4GveqaZyEk35IjO3z70nkfKx_N-MDUtOO8L2bAFm7_ZrWq1LhtUE9DDNq2BJlODUVnWsGetw75V2TdiVwlHceGQC0eCCaork9NQ%3Dw900-h600-k-no-pi-10-ya39-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
-    "desc": "標準 PU 彈性跑道，奔馳揮灑汗水與展現體育活力的賽道。",
-    "adjacentSpotIds": [
-      "spot-11",
-      "spot-8"
+      "spot-42"
     ]
   },
   {
@@ -1224,7 +1108,6 @@ window.CAMPUS_360_SPOTS = [
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH9_HTbg!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgpms-cs-s%2FAM4Q-U8hGJj5Ma8amrSFxPeUVXklM7ppZOpUDu3Fepywr4XT0ICIYksmUIrFRY6zEvxzii49hKiEiAUQN5n9nL32AM66RLWzhDp95ZSef26ILIe6mCN6sJjJ3dj7kacQ1wz2fP00F51S%3Dw900-h600-k-no-pi0-ya359-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "深受小朋友喜愛的安全共融遊具、攀爬架與彩色溜滑梯園地。",
     "adjacentSpotIds": [
-      "spot-7",
       "spot-26",
       "spot-52",
       "spot-55"
@@ -1247,7 +1130,6 @@ window.CAMPUS_360_SPOTS = [
     "desc": "北側綠能遮陽自行車停車棚與校園原生植物生態觀察區。",
     "adjacentSpotIds": [
       "spot-25",
-      "spot-7",
       "spot-62"
     ]
   },
@@ -1277,11 +1159,11 @@ window.CAMPUS_360_SPOTS = [
     "name": "南側圍牆綠蔭步道0",
     "group": "操場球場與遊戲區",
     "floor": "1F",
-    "px": 353.58,
-    "py": -6.5,
-    "x": -41.19,
+    "px": 340.77,
+    "py": -3.04,
+    "x": -44.52,
     "y": 2.2,
-    "z": -64.09,
+    "z": -63.19,
     "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SM2VEweHAgcHRhJ9LcthqxzPMjGCLGU-AZ_9zJrbOt8bNJIEyYQmOmDm-Nr7hWLbW0QMgzwWygzTdrAPFxqMll8K0X3tyZkjyiqHfv8tVRxmaGSWfQDtFLecr1khLOUp0322pS=w400-h250-k-no",
     "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SM2VEweHAgcHRhJ9LcthqxzPMjGCLGU-AZ_9zJrbOt8bNJIEyYQmOmDm-Nr7hWLbW0QMgzwWygzTdrAPFxqMll8K0X3tyZkjyiqHfv8tVRxmaGSWfQDtFLecr1khLOUp0322pS=w2048",
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,180h,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDH7YreowE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9SM2VEweHAgcHRhJ9LcthqxzPMjGCLGU-AZ_9zJrbOt8bNJIEyYQmOmDm-Nr7hWLbW0QMgzwWygzTdrAPFxqMll8K0X3tyZkjyiqHfv8tVRxmaGSWfQDtFLecr1khLOUp0322pS%3Dw900-h600-k-no-pi0-ya179-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
@@ -1319,11 +1201,11 @@ window.CAMPUS_360_SPOTS = [
     "name": "運動場北側機車棚步道",
     "group": "操場球場與遊戲區",
     "floor": "1F",
-    "px": 388.92,
-    "py": 24.62,
-    "x": -32,
+    "px": 356.85,
+    "py": -1.96,
+    "x": -40.34,
     "y": 2.2,
-    "z": -56,
+    "z": -62.91,
     "localPano": "./pano/spot-62.jpg?v=fsps2026",
     "thumb": "./pano/thumbs/spot-62.jpg?v=fsps2026",
     "tourScene": "30-r0010330ok",
