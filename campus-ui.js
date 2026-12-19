@@ -27,23 +27,27 @@ function makeBuildingXf(thDeg, pc, tc) {
     apply(obj) { obj.rotation.y = -th; obj.position.x = origin[0]; obj.position.z = origin[1]; return obj; }
   };
 }
-// 北棟：③～⑱ 教室主體對齊航照外框（殘差 < 0.8 m），⑳ 銜接東棟
-const NORTH_XF = makeBuildingXf(5.074, [8.2846, -32.44], [14.525, -43.975]);
+// 北棟：③～⑱ 教室主體依 Google Earth 與中庭分布圖 02 雙向收斂校準（再南移 +2.5m），使中央通道達 8.7~9.5m、西側通道達 16.2m
+const NORTH_XF = makeBuildingXf(5.074, [8.2846, -32.44], [14.525, -35.475]);
 // 東棟：依航照外框旋轉約 6°，北端東移約 6 m
 const EAST_XF = makeBuildingXf(5.967, [58.89, -10.0], [62.0, -12.45]);
+// 南棟：依建築平面圖（東棟 1F/2F、南棟 1F/2F）與對位衛星圖，與東棟呈標準 90° 正交（同步順時針轉 5.967°），
+// 東南角（軸線 ①–D，局部 [X(715), Z(318)-8.5]）精準貼齊東棟西側後走廊南端（軸線 ①，局部 [X(715), Z(315)]）
+const SOUTH_XF = makeBuildingXf(5.967, [X(715), Z(318) - 8.5], EAST_XF.toWorld(X(715), Z(315)));
 // 西棟（含北側廚房增建）：恢復原始 9 跨長度（30.11 m）後北移 6.02 m，南端仍接新棟北面 (z 9.9)；
 // v2.12.49 依航照與實景照片 5166／5167 整排東移 3.5 m（西側外牆 x −34.61）
 const WEST_XF = makeBuildingXf(5.074, [-38.11, -34.68], [-32.222, -43.766]);   // v2.12.58 依照片 86 與航照：三層樓本體沿棟軸北移 3 m（廚房增建縮短 3 m）   // v2.12.54 使用者實測：西棟西牆線（遮雨棚前緣）比廁所大樓西牆向西 1.35 m   // v2.12.51 以凸出部西北角為軸、與北棟同角度順時針轉 5.07°（航照：南端偏西）   // v2.12.50 再東移 3 m（遮雨棚進深約 3.5 m，依實景照片與航照 ③）
-// 新棟：v2.12.64 依航照與實景照片 4634／4897／4900 整棟再北移 3 m（北面 z≈6.9，與西棟西南角相接）；局部座標＝v2.12.63 之世界座標
-const NEW_XF = makeBuildingXf(0, [0, 0], [0, -3.0]);
+// 新棟（幼兒園）：與南棟同步順時針轉 5.967°，東端 ⑩–⑪ 共用走廊南牆（局部 [-4.22, 20.28]）精準銜接南棟西南角
+const NEW_XF = makeBuildingXf(5.967, [-4.22, 20.28], SOUTH_XF.toWorld(-4.22, Z(318) - 8.5));
 const BUILDING_XF = {
   'new-building': NEW_XF,
   'north-building': NORTH_XF, 'playground-zone': NORTH_XF,
   'east-building': EAST_XF, 'breezeway-hub': EAST_XF,
+  'south-building': SOUTH_XF, 'old-south-gate': SOUTH_XF,
   'west-building': WEST_XF
 };
 window.BUILDING_XF = BUILDING_XF;
-window.NORTH_XF = NORTH_XF; window.EAST_XF = EAST_XF; window.WEST_XF = WEST_XF; window.NEW_XF = NEW_XF;
+window.NORTH_XF = NORTH_XF; window.EAST_XF = EAST_XF; window.SOUTH_XF = SOUTH_XF; window.WEST_XF = WEST_XF; window.NEW_XF = NEW_XF;
 // 地標局部座標 → 世界座標（無轉換者原樣傳回）
 function lmToWorld(lmOrId, x, z) {
   const id = typeof lmOrId === 'string' ? lmOrId : lmOrId?.id;
@@ -308,7 +312,7 @@ const LANDMARKS = [
     height: '11.25 公尺（斜屋頂最高脊高 14.10 公尺）',
     basis: '新棟大樓 1F/2F/3F 建築平面圖（S:1/150）＋北向中庭立面圖＋南向與東南45度實景寫真＋南側幼兒園大門與運動場南側圍牆實景',
     pxBounds: [367, 269, 496, 320],   // v2.12.35 依航照北移 6 m
-    center: [X(432), 13.0, Z(294.9)],
+    center: [-21.0, 13.0, 21.5],
     summary: `依據「新棟 1F / 2F / 3F 建築平面圖（比例 1:150）」與現場北向、南向、東南 45° 實拍照片及運動場南側圍牆照片 1:1 精緻建模。全棟東西向共設 11 道結構柱軸（①～⑪ 軸，跨距依序為 452、450、450、53、397、213、237、457.5、401.5、250 cm，總長 3361 cm = 33.61 m），南北向設 A～G 共 7 道深度軸線，西接西棟大樓（①～④ 軸北側），東端（⑪ 軸）與南棟（興學樓）西側幼兒園辦公室／活動室無縫連通。
 
 【北向中庭立面（由西 ① 至東 ⑪）】
@@ -574,8 +578,8 @@ const LANDMARKS = [
     floors: '戶外遊憩區',
     height: '地面層',
     basis: '現場實景照片＋北棟大樓立面圖',
-    pxBounds: [650, 142, 712, 180],
-    center: [X(682), 3.0, Z(160)],
+    pxBounds: [650, 163, 700, 189],
+    center: [42.39, 2.2, -16.65],
     summary: '位於中庭北側、北棟大樓愛悅樓前方，依實景照片 1:1 準確還原：包含左側頂部粉紅蝸牛造型飾板立柱、鮮黃色波浪滑梯與紅色攀爬圈；中央黃色斜屋頂遊戲小屋與紅色螺旋鑽筒；中央空橋連接大型灰色穿透式攀岩板（含雙孔穿越圓洞與彩色攀岩抱石）；右側紅色拱門、熱帶棕櫚葉柱頭與紅色雙波浪滑梯，地坪鋪設高規格藍、綠、鵝黃幾何防墜安全地墊。',
     photos: [
       { src: './tex/20261019_140245.jpg', title: '中庭共融遊戲器材實景：黃色斜屋頂小屋、粉紅蝸牛柱、雙波浪滑梯與穿透式攀岩板' },
@@ -587,11 +591,11 @@ const LANDMARKS = [
     ],
     rooms: {},
     views: {
-      oblique: { p: [32.0, 24.0, 10.0], t: [41, 2.2, -20.8] },
-      top: { p: [41, 45, -20], t: [41, 0, -21] },
-      front: { p: [40.5, 4.2, -10.5], t: [40.5, 2.2, -20.8] },
-      back: { p: [54, 6, -32], t: [41, 2.0, -21] },
-      entrance: { p: [37.5, 3.0, -14], t: [40.5, 2.0, -20.8] }
+      oblique: { p: [32.5, 18.0, 4.0], t: [42.39, 1.8, -16.65] },
+      top: { p: [42.39, 38, -16.65], t: [42.39, 0, -16.65] },
+      front: { p: [42.39, 3.8, -6.5], t: [42.39, 1.8, -16.65] },
+      back: { p: [53.5, 5.5, -26.0], t: [42.39, 1.8, -16.65] },
+      entrance: { p: [34.0, 2.8, -10.5], t: [42.39, 1.8, -16.65] }
     }
   },
   {
@@ -814,9 +818,9 @@ const LANDMARKS = [
     basis: '東側門有機農場 5 張實拍照片＋115學年度校園平面圖',
     pxBounds: [729, -14, 912, 50],   // v2.12.40 依航照：車道北側、停車棚東邊
     center: [80.3, 2.0, -57.0],
-    summary: '座落於學校東側門北側車道北緣（西接藍色浪板車棚、東接東北角環保場）的食農教育有機農場，依據最新 5 張現場實拍照片 1:1 精緻重建：1. 【灰磚基底＋紅磚壓頂矮牆】：沿車道北緣砌築風化灰磚基底配紅磚壓頂長條矮牆，東端採紅灰交錯磚轉角收頭與防滑踏墊，西端入口擺放兩座橘色三角錐與紅陶朱蕉盆栽群；2. 【三帶狀農場地貌與溝紋水泥磚步道】：前排為淺沙土與稀疏雜草耕作帶（局部覆設黑色抑草蓆），中北側貫通東西向溝紋灰水泥磚步道並蜿蜒配置黃、灰澆花軟管；3. 【北界亂石片牆、解說牌與雙層階梯花台】：西半段為粉灰亂石片拼貼牆，牆頂架設雙條灰色 PVC 灌溉管與垂掛綠籬，懸掛「綠籬改善 環境永續」與「田代氏石斑木」解說牌；東半段改為雙層階梯式灰水泥磚花台種植綠籬灌木，後方緊鄰苔蘚綠漆磚牆與米白直紋浪板牆；4. 【西中段甘蔗叢、芭樂樹與輕量木竹棚架】：栽植圓球灌木、纖細高聳甘蔗叢、芭樂果樹及開放式木竹 A 字攀爬棚架（附綠色攀爬網與藤蔓）；5. 【東端彩繪落葉堆肥池與雞蛋花樹】：東端設置繪有少女、地球、綠丘與城市剪影之水泥落葉堆肥池（內堆滿枯黃落葉），後方搭配開展分叉之雞蛋花樹，完整還原校園食農教育與環境永續實景。',
+    summary: '座落於學校東側門北側車道北緣（由東側小門往西依序為：變電箱與綠色鐵網圍籬區 → 彩繪落葉堆肥池［堆肥區］→ 有機農場場地 → 藍色浪板車棚），依據現場實拍照片 1:1 精緻重建：1. 【灰磚基底＋紅磚壓頂矮牆】：沿車道北緣砌築風化灰磚基底配紅磚壓頂長條矮牆，東端採紅灰交錯磚轉角收頭與防滑踏墊，西端入口擺放兩座橘色三角錐與紅陶朱蕉盆栽群；2. 【三帶狀農場地貌與溝紋水泥磚步道】：前排為淺沙土與稀疏雜草耕作帶（局部覆設黑色抑草蓆），中北側貫通東西向溝紋灰水泥磚步道並蜿蜒配置黃、灰澆花軟管；3. 【北界亂石片牆、解說牌與雙層階梯花台】：西半段為粉灰亂石片拼貼牆，牆頂架設雙條灰色 PVC 灌溉管與垂掛綠籬，懸掛「綠籬改善 環境永續」與「田代氏石斑木」解說牌；東半段改為雙層階梯式灰水泥磚花台種植綠籬灌木，後方緊鄰苔蘚綠漆磚牆與米白直紋浪板牆；4. 【西中段甘蔗叢、芭樂樹與輕量木竹棚架】：栽植圓球灌木、纖細高聳甘蔗叢、芭樂果樹及開放式木竹 A 字攀爬棚架（附綠色攀爬網與藤蔓）；5. 【東端堆肥區（彩繪落葉堆肥池與雞蛋花樹）】：緊鄰變電箱鐵網區西側設置繪有少女、地球、孩童、綠丘與城市剪影之水泥落葉堆肥池（前方附低矮藍漆踏板台階、內堆滿枯黃落葉與枯枝），後方搭配開展分叉之雞蛋花樹。',
     photos: [
-      { src: './tex/forecourt_organic_farm.jpg', title: '學校前庭北側有機農場實景：紅磚砌矮牆長條花台、木竹絲瓜攀爬棚架、西端甘蔗叢與果樹、後方米白色鐵皮農具資材室、中東段蔬菜灌木叢與東端彩繪矮牆' }
+      { src: './tex/forecourt_organic_farm.jpg', title: '學校前庭北側有機農場實景：紅磚砌矮牆長條花台、木竹絲瓜攀爬棚架、西端甘蔗叢與果樹、後方米白色鐵皮農具資材室、中東段蔬菜灌木叢與東端彩繪落葉堆肥池' }
     ],
     rooms: {},
     views: {
@@ -830,25 +834,25 @@ const LANDMARKS = [
   {
     id: 'recycling-depot',
     index: '21',
-    name: '環保場與資源回收區',
-    enName: 'Recycling Station & Environmental Area',
+    name: '東北角變電箱與鐵網圍籬區',
+    enName: 'Northeast Transformer & Wire Mesh Enclosure',
     category: '其他',
-    floors: '全校環境衛生與資源回收中心',
-    height: '戶外遮棚挑高 3.0 公尺',
-    basis: '115學年度校園平面圖東北角環保場/垃圾場標示＋有機農場東端實景',
+    floors: '綠色鐵框菱形鐵網圍籬、高立式變電柱、三座灰色變電箱與垃圾暫置隔間',
+    height: '綠色鐵網圍籬高 1.88 公尺・米白高立式變電柱高 3.1 公尺',
+    basis: '20261125 東側小門北側 4 張現場實拍照片＋115學年度校園平面圖',
     pxBounds: [890, 20, 955, 58],
     center: [X(922), 2.0, Z(42)],
-    summary: '座落於校園東北角落（有機農場東側、東側門馬賽克彩繪牆北側）的環保場與資源回收分類中心。設有彩繪矮牆轉角、遮陽鋼棚與多色資源回收分類桶，落實綠色永續校園與環境教育。',
+    summary: '座落於校園東北角落（緊鄰東側小門北牆與太陽能路燈西側，再往西即為彩繪落葉堆肥池與有機農場場地）。依據最新現場實拍 1:1 重建：東半段為 5 跨深綠色鐵框菱形鐵絲網圍籬（附雙開鐵網大門、圓形門鎖板與「高壓電危險」警示牌），圍籬內黑黃斜紋水泥基座上設有三座淺灰色變電箱；中段前凸 U 型綠色鐵網護籠內立有一座米白色高立式變電柱（附三組陶瓷礙子與暗綠電表箱）；西側隔間緊鄰堆肥池東壁，擺放黑色鏤空垃圾籃與清掃工具，後方掩映茂密高大綠蔭樹群。',
     photos: [
-      { src: './tex/forecourt_organic_farm.jpg', title: '有機農場東端彩繪矮牆與東北角環保資源回收區交界' }
+      { src: './tex/forecourt_organic_farm.jpg', title: '有機農場東端彩繪落葉堆肥池與東北角變電箱鐵網區交界' }
     ],
     rooms: {},
     views: {
-      oblique: { p: [115.0, 22.0, -28.0], t: [106.0, 2.0, -51.5] },
-      top: { p: [106.0, 34.0, -51.5], t: [106.0, 0.0, -51.5] },
-      front: { p: [106.0, 3.8, -38.5], t: [106.0, 2.0, -51.5] },
-      back: { p: [106.0, 6.0, -62.0], t: [106.0, 2.0, -51.5] },
-      entrance: { p: [112.0, 2.4, -43.0], t: [105.0, 1.8, -51.5] }
+      oblique: { p: [115.0, 22.0, -28.0], t: [108.0, 2.0, -49.5] },
+      top: { p: [108.0, 34.0, -49.5], t: [108.0, 0.0, -49.5] },
+      front: { p: [108.0, 3.2, -39.5], t: [108.0, 1.8, -49.5] },
+      back: { p: [108.0, 6.0, -62.0], t: [108.0, 1.8, -49.5] },
+      entrance: { p: [113.0, 2.2, -43.0], t: [106.5, 1.6, -49.2] }
     }
   }
 ];
@@ -1006,14 +1010,22 @@ function getLandmarkCategories(lm) {
   return cats;
 }
 
+function setActiveGsesTab(tabName) {
+  activeGsesTab = tabName;
+  document.querySelectorAll('.gses-tab').forEach(t => {
+    t.classList.toggle('is-active', t.dataset.gsesTab === tabName);
+  });
+}
+
 function renderPlacesList() {
   const placesListEl = document.getElementById('placesList');
   const searchInputEl = document.getElementById('searchInput');
   if (!placesListEl || !searchInputEl) return;
   const q = searchInputEl.value.trim().toLowerCase();
+  const activeFl = (window.__campusBridge && window.__campusBridge.activeFloor) || 'ALL';
   placesListEl.innerHTML = '';
 
-  // 1. Tab: 360 Panorama Spots (GSES Style with 5 Collapsible Accordions)
+  // 1. Tab: 360 Panorama Spots (GSES Style with 5 Collapsible Accordions + Floor Filter)
   if (activeGsesTab === 'spots') {
     const filtersEl = document.getElementById('category-filters');
     const precinctEl = document.getElementById('precinct-bar');
@@ -1029,11 +1041,15 @@ function renderPlacesList() {
       '操場球場與遊戲區'
     ];
 
-    const spots = q ? CAMPUS_360_SPOTS.filter(s =>
+    const floorFiltered = (activeFl && activeFl !== 'ALL')
+      ? CAMPUS_360_SPOTS.filter(s => (s.floor || '1F') === activeFl)
+      : CAMPUS_360_SPOTS;
+
+    const spots = q ? floorFiltered.filter(s =>
       s.name.toLowerCase().includes(q) ||
       (s.desc && s.desc.toLowerCase().includes(q)) ||
       (s.group && s.group.toLowerCase().includes(q))
-    ) : CAMPUS_360_SPOTS;
+    ) : floorFiltered;
 
     SPOT_GROUPS.forEach(groupName => {
       const groupSpots = spots.filter(s => s.group === groupName);
@@ -1092,12 +1108,16 @@ function renderPlacesList() {
       placesListEl.appendChild(groupBlock);
     });
 
+    if (spots.length === 0) {
+      placesListEl.innerHTML = `<div style="padding:18px 12px;text-align:center;color:var(--muted);font-size:12.5px">目前${activeFl !== 'ALL' ? ` ${activeFl === 'B1' ? 'BF' : activeFl} ` : ''}無符合的 360° 景點。</div>`;
+    }
+
     const rc = document.getElementById('result-count');
-    if (rc) rc.textContent = `${spots.length} 處 360° 實景拍攝點`;
+    if (rc) rc.textContent = `${activeFl !== 'ALL' ? `${activeFl === 'B1' ? 'BF' : activeFl} · ` : ''}${spots.length} 處 360° 實景拍攝點`;
     return;
   }
 
-  // 2. Tab: Main Buildings (GSES Style)
+  // 2. Tab: Main Buildings (GSES Style + Inline Matched Rooms on Search)
   if (activeGsesTab === 'buildings') {
     const filtersEl = document.getElementById('category-filters');
     const precinctEl = document.getElementById('precinct-bar');
@@ -1105,8 +1125,22 @@ function renderPlacesList() {
     if (precinctEl) precinctEl.style.display = 'none';
 
     const mainBuildings = LANDMARKS.filter(l => ['north-building', 'south-building', 'west-building', 'east-building', 'new-building', 'courtyard-plaza'].includes(l.id));
-    const bldgs = q ? mainBuildings.filter(b => b.name.toLowerCase().includes(q) || b.enName.toLowerCase().includes(q)) : mainBuildings;
-    bldgs.forEach(lm => {
+    const entries = mainBuildings.map(lm => {
+      const matchedRooms = [];
+      if (q && lm.rooms) {
+        Object.entries(lm.rooms).forEach(([flKey, rms]) => {
+          rms.forEach(rm => {
+            if ((rm.name && rm.name.toLowerCase().includes(q)) || (rm.code && rm.code.toLowerCase().includes(q)) || (rm.short && rm.short.toLowerCase().includes(q))) {
+              matchedRooms.push({ flKey, rm });
+            }
+          });
+        });
+      }
+      const nameHit = !q || lm.name.toLowerCase().includes(q) || lm.enName.toLowerCase().includes(q);
+      return { lm, matchedRooms, hit: nameHit || matchedRooms.length > 0 };
+    }).filter(e => e.hit);
+
+    entries.forEach(({ lm, matchedRooms }) => {
       const roomCount = Object.values(lm.rooms || {}).flat().length;
       const btn = document.createElement('button');
       btn.className = 'place-item' + (selectedId === lm.id ? ' is-selected' : '');
@@ -1128,9 +1162,28 @@ function renderPlacesList() {
         }
       });
       placesListEl.appendChild(btn);
+
+      // 搜尋命中該棟樓內教室時，於建築列下方直接展開對應樓層與教室
+      matchedRooms.forEach(({ flKey, rm }) => {
+        const rBtn = document.createElement('button');
+        rBtn.type = 'button';
+        rBtn.className = 'building-matched-room';
+        rBtn.innerHTML = `<span class="bmr-fl">${flKey === 'B1' ? 'BF' : flKey}</span><span>${rm.name}</span>`;
+        rBtn.addEventListener('click', () => {
+          window.__campusBridge.setFloor(flKey);
+          selectLandmark(lm.id, 'manual', flKey, rm.code);
+          if (window.innerWidth <= 820 || window.innerHeight <= 640) {
+            setCatalogOpen(false);
+            const d = document.getElementById('detail');
+            if (d) d.hidden = false;
+          }
+        });
+        placesListEl.appendChild(rBtn);
+      });
     });
+
     const rc = document.getElementById('result-count');
-    if (rc) rc.textContent = `${bldgs.length} 棟主體建築大樓`;
+    if (rc) rc.textContent = `${entries.length} 棟主體建築大樓`;
     return;
   }
 
@@ -1582,6 +1635,63 @@ function showSpotCard(spotId) {
     mapsBtn.textContent = spot.externalUrl ? '街景 ↗' : '導覽站 ↗';
   }
 
+  // 在這裡看得到：依 3D 座標推算鄰近同樓層教室與建築
+  const nearbyWrap = document.getElementById('gsesSpotNearby');
+  const nearbyList = document.getElementById('gsesSpotNearbyList');
+  if (nearbyWrap && nearbyList && typeof LANDMARKS !== 'undefined') {
+    nearbyList.innerHTML = '';
+    const sx = Number(spot.x) || 0;
+    const sz = Number(spot.z) || 0;
+    const spotFl = spot.floor || '1F';
+    const nearItems = [];
+
+    LANDMARKS.forEach(lm => {
+      if (!lm.center) return;
+      const distLm = Math.hypot((lm.center[0] || 0) - sx, (lm.center[2] || 0) - sz);
+      if (lm.pxBounds && lm.rooms && lm.rooms[spotFl] && distLm < 52) {
+        const [x1, y1, x2, y2] = lm.pxBounds;
+        const bw = (x2 - x1) * S;
+        const bd = (y2 - y1) * S;
+        const bx0 = X(x1);
+        const bz0 = Z((y1 + y2) / 2);
+        lm.rooms[spotFl].forEach(rm => {
+          const rx = bx0 + (rm.rx || 0) * bw;
+          const rz = bz0 + (rm.rz || 0) * bd;
+          const d = Math.hypot(rx - sx, rz - sz);
+          if (d < 28) {
+            nearItems.push({ dist: d, label: `${rm.short || rm.name}`, sub: spotFl, lmId: lm.id, floorKey: spotFl, roomCode: rm.code });
+          }
+        });
+      } else if (distLm < 34) {
+        nearItems.push({ dist: distLm, label: lm.name, sub: '', lmId: lm.id, floorKey: null, roomCode: null });
+      }
+    });
+
+    nearItems.sort((a, b) => a.dist - b.dist);
+    const topNear = nearItems.slice(0, 6);
+    if (topNear.length > 0) {
+      topNear.forEach(item => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'gses-nearby-chip';
+        chip.textContent = item.sub ? `${item.sub} ${item.label}` : item.label;
+        chip.addEventListener('click', (e) => {
+          e.stopPropagation();
+          hideSpotCard();
+          if (item.floorKey && item.roomCode) {
+            selectLandmark(item.lmId, 'manual', item.floorKey, item.roomCode);
+          } else {
+            selectLandmark(item.lmId, 'manual');
+          }
+        });
+        nearbyList.appendChild(chip);
+      });
+      nearbyWrap.hidden = false;
+    } else {
+      nearbyWrap.hidden = true;
+    }
+  }
+
   if (adjListEl) {
     adjListEl.innerHTML = '';
     const adjSpots = (spot.adjacentSpotIds || []).map(id => (window.CAMPUS_360_SPOTS || []).find(s => s.id === id)).filter(Boolean);
@@ -1750,14 +1860,61 @@ window.renderPlacesList = renderPlacesList;
 function initImmediateUI() {
   const searchInputEl = document.getElementById('searchInput');
   if (searchInputEl) {
-    searchInputEl.addEventListener('input', () => renderPlacesList());
+    searchInputEl.addEventListener('input', () => {
+      const q = searchInputEl.value.trim().toLowerCase();
+      if (q && activeGsesTab === 'spots') {
+        const spotHit = (window.CAMPUS_360_SPOTS || []).some(s =>
+          s.name.toLowerCase().includes(q) ||
+          (s.desc && s.desc.toLowerCase().includes(q)) ||
+          (s.group && s.group.toLowerCase().includes(q))
+        );
+        if (!spotHit && typeof LANDMARKS !== 'undefined') {
+          const roomOrLmHit = LANDMARKS.some(lm =>
+            lm.name.toLowerCase().includes(q) ||
+            (lm.enName && lm.enName.toLowerCase().includes(q)) ||
+            Object.values(lm.rooms || {}).flat().some(r =>
+              (r.name && r.name.toLowerCase().includes(q)) ||
+              (r.code && r.code.toLowerCase().includes(q)) ||
+              (r.short && r.short.toLowerCase().includes(q))
+            )
+          );
+          if (roomOrLmHit) setActiveGsesTab('classrooms');
+        }
+      }
+      renderPlacesList();
+    });
   }
+
+  // 頂部「更多工具」下拉選單開關
+  const moreBtn = document.getElementById('moreToolsBtn');
+  const moreMenu = document.getElementById('moreToolsMenu');
+  if (moreBtn && moreMenu) {
+    const closeMore = () => {
+      moreMenu.hidden = true;
+      moreBtn.setAttribute('aria-expanded', 'false');
+    };
+    moreBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = moreMenu.hidden;
+      moreMenu.hidden = !willOpen;
+      moreBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+    moreMenu.addEventListener('click', () => closeMore());
+    document.addEventListener('click', (e) => {
+      if (!moreMenu.hidden && !e.target.closest('.modes-more-wrap')) closeMore();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !moreMenu.hidden) closeMore();
+    });
+  }
+  document.getElementById('moreAboutBtn')?.addEventListener('click', () => {
+    document.getElementById('openAboutModalBtn')?.click();
+  });
 
   // GSES 3-Tab Switching
   document.querySelectorAll('.gses-tab').forEach(tab => {
     tab.addEventListener('click', () => {
-      activeGsesTab = tab.dataset.gsesTab;
-      document.querySelectorAll('.gses-tab').forEach(t => t.classList.toggle('is-active', t === tab));
+      setActiveGsesTab(tab.dataset.gsesTab);
       renderPlacesList();
     });
   });

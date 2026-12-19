@@ -33,6 +33,10 @@
   .list-tools { padding: 10px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 1; }
   .list-tools input { width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; }
   .summary { font-size: 12px; color: var(--muted); }
+  .bulk { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+  .bulk-hint { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  aside.drop .list-tools { outline: 3px dashed var(--sel); outline-offset: -6px; background: #ecfdf5; }
+  #missingText { width: 100%; min-height: 300px; font: 12.5px/1.6 ui-monospace, Menlo, Consolas, monospace; padding: 8px; border: 1px solid var(--line); border-radius: 7px; resize: vertical; }
   ul.spots { list-style: none; margin: 0; padding: 4px 0; }
   ul.spots li { padding: 7px 12px; display: flex; gap: 8px; align-items: center; cursor: pointer; border-left: 3px solid transparent; }
   ul.spots li:hover { background: #f4f1e8; }
@@ -76,6 +80,23 @@
   .photo img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 6px; background: #e9e6dc; display: block; }
   .photo .meta { font-size: 12px; color: var(--muted); margin: 6px 0; }
   .photo .meta.warn { color: var(--warn); }
+  .pano-preview-stage { position: relative; border-radius: 6px; overflow: hidden; background: #e9e6dc; user-select: none; }
+  .pano-preview-stage.placing { cursor: crosshair; outline: 2px solid #255c8a; }
+  .pano-preview-markers { position: absolute; inset: 0; pointer-events: none; }
+  .pm-north { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(239, 83, 80, 0.85); transform: translateX(-50%); }
+  .pm-north::after { content: 'N'; position: absolute; top: 3px; left: 50%; transform: translateX(-50%); background: #ef5350; color: #fff; font-size: 9px; font-weight: 800; padding: 0 4px; border-radius: 3px; line-height: 14px; }
+  .pm-adj { position: absolute; transform: translate(-50%, -50%); padding: 2px 6px; border-radius: 999px; background: rgba(47, 107, 79, 0.92); color: #fff; border: 1.5px solid #fff; font-size: 10px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  .pm-info { position: absolute; transform: translate(-50%, -50%); padding: 2px 6px; border-radius: 999px; background: rgba(37, 92, 138, 0.94); color: #fff; border: 1.5px solid #fff; font-size: 10px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  .cal-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .cal-row input[type="range"] { flex: 1; padding: 0; border: 0; }
+  .cal-row input[type="number"] { width: 68px; flex: none; text-align: center; }
+  .info-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .info-card { border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+  .info-card-head { display: flex; align-items: center; gap: 6px; }
+  .info-card-head input { flex: 1; font-weight: 600; }
+  .info-card-meta { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
+  .info-card-meta input { width: 66px; flex: none; padding: 3px 6px; font-size: 12px; }
+  .info-card textarea { min-height: 46px; font-size: 12.5px; }
   .adj { max-height: 170px; overflow: auto; border: 1px solid var(--line); border-radius: 7px; padding: 4px 8px; background: #fff; }
   .adj label { display: flex; gap: 6px; align-items: center; font-size: 13px; padding: 2px 0; }
   .adj input { width: auto !important; flex: none; }
@@ -117,6 +138,12 @@
     <div class="list-tools">
       <input id="search" type="search" placeholder="搜尋景點名稱、區域、代號…">
       <button class="btn" id="addBtn" type="button">＋ 新增景點（再到地圖上點位置）</button>
+      <div class="bulk">
+        <button class="btn" id="bulkBtn" type="button" title="檔名須為「spot-編號.jpg」，可一次選取多張">📁 依檔名上傳照片</button>
+        <button class="btn" id="missingBtn" type="button" title="列出尚無自架照片的景點與應使用的檔名">⚠ 缺照片清單</button>
+      </div>
+      <input id="bulkFile" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      <div class="bulk-hint">照片檔名用景點代號命名（spot-12.jpg、spot-5.png…），可一次選多張，或直接把檔案拖曳到這個清單上。</div>
       <div class="summary" id="summary"></div>
     </div>
     <ul class="spots" id="list"></ul>
@@ -160,12 +187,24 @@
     <div class="field"><label for="repoIn">Repo 名稱</label><input id="repoIn"></div>
     <div class="field"><label for="branchIn">分支</label><input id="branchIn"></div>
   </div>
+  <p class="note" id="branchNote" style="margin-top:0"></p>
   <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="rememberIn" checked> 在這台電腦記住權杖（公用電腦請取消）</label>
   <p class="note">權杖只存在這個瀏覽器，不會寫進網站或 repo。可隨時在 GitHub 撤銷。</p>
   <div class="actions">
     <button class="btn primary" id="saveSettings" type="button">連線並載入最新資料</button>
     <button class="btn" id="forgetToken" type="button">清除權杖</button>
     <button class="btn" id="closeSettings" type="button">關閉</button>
+  </div>
+</dialog>
+
+<dialog id="missingDlg">
+  <h3>尚無自架照片的景點</h3>
+  <p class="note" style="margin-top:0" id="missingNote"></p>
+  <textarea id="missingText" readonly></textarea>
+  <div class="actions">
+    <button class="btn primary" id="copyMissing" type="button">複製清單</button>
+    <button class="btn" id="missingUpload" type="button">📁 選取照片上傳</button>
+    <button class="btn" id="closeMissing" type="button">關閉</button>
   </div>
 </dialog>
 
@@ -182,6 +221,7 @@
 const MAP = { X0: -140, Z0: -92, PPM: 8, W: 2160, H: 1376 };           // 與 assets/admin_topdown.jpg 對應
 const FLOOR_Y = { '1F': 2.2, '2F': 6.8, '3F': 11.2 };
 const DATA_PATH = 'data/spots.js';
+const DEFAULT_BRANCH = 'claude/sleepy-rubin-mlvwt6';   // GitHub Pages 目前由此分支部署網站（若改由 main 部署，請一併修改）
 const PANO_W = 4096, THUMB_W = 400;
 const LS = { cfg: 'fuxing.admin.cfg', token: 'fuxing.admin.token' };
 const $ = id => document.getElementById(id);
@@ -217,6 +257,21 @@ function buildSpotsJs(list) {
   const clean = list.map(s => {
     const o = { ...s };
     o.px = round2(o.x / 0.26 + 512); o.py = round2(o.z / 0.26 + 240);   // 舊欄位維持與 3D 座標一致
+    const ny = Number(o.northYaw);
+    if (Number.isFinite(ny) && ny !== 0) o.northYaw = Math.round(((ny % 360) + 360) % 360 * 10) / 10;
+    else delete o.northYaw;
+    if (Array.isArray(o.infos)) {
+      const validInfos = o.infos.filter(it => it && (it.title || '').trim()).map(it => ({
+        yaw: Math.round(((Number(it.yaw) || 0) % 360 + 360) % 360 * 10) / 10,
+        pitch: Math.max(-85, Math.min(85, Math.round((Number(it.pitch) || 0) * 10) / 10)),
+        title: String(it.title).trim(),
+        text: String(it.text || '').trim()
+      }));
+      if (validInfos.length > 0) o.infos = validInfos;
+      else delete o.infos;
+    } else {
+      delete o.infos;
+    }
     return o;
   });
   return '// 屏東縣復興國小 360° 實景景點資料（由 admin.html 管理頁維護，請勿手動調整格式）\n'
@@ -231,7 +286,7 @@ function loadCfg() {
   try { cfg = JSON.parse(localStorage.getItem(LS.cfg) || '{}'); } catch {}
   let token = '';
   try { token = sessionStorage.getItem(LS.token) || localStorage.getItem(LS.token) || ''; } catch {}
-  return { owner: cfg.owner || 'buddhaists', repo: cfg.repo || 'fuxing-3d-campus', branch: cfg.branch || 'main', token };
+  return { owner: cfg.owner || 'buddhaists', repo: cfg.repo || 'fuxing-3d-campus', branch: cfg.branch || DEFAULT_BRANCH, token };
 }
 let cfg = loadCfg();
 
@@ -264,7 +319,8 @@ async function loadData() {
     if (cfg.token) {
       const { sha, list } = await fetchRemoteSpots();
       baseSha = sha; spots = list;
-      setRepoStatus(`已連線 ${cfg.owner}/${cfg.repo} · ${cfg.branch}`, 'ok');
+      if (cfg.branch === DEFAULT_BRANCH) setRepoStatus(`已連線 ${cfg.owner}/${cfg.repo} · ${cfg.branch}`, 'ok');
+      else setRepoStatus(`已連線 ${cfg.owner}/${cfg.repo} · ${cfg.branch}（⚠ 網站由 ${DEFAULT_BRANCH} 部署，發布到此分支網站不會更新）`, 'err');
     } else {
       const res = await fetch(`./${DATA_PATH}?t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error(`讀取 ${DATA_PATH} 失敗（${res.status}）`);
@@ -477,20 +533,33 @@ function renderEditor() {
       <div class="field"><label for="f_z">Z（南 +）</label><input id="f_z" type="number" step="0.1"></div>
     </div>
     <div class="field"><label for="f_desc">說明</label><textarea id="f_desc"></textarea></div>
-    <div class="field"><label>360° 照片</label>
+    <div class="field"><label>360° 照片與方位／熱點校準</label>
       <div class="photo">
-        <img id="f_img" alt="360° 照片預覽">
+        <div class="pano-preview-stage" id="f_panoStage">
+          <img id="f_img" alt="360° 照片預覽">
+          <div class="pano-preview-markers" id="f_panoMarkers"></div>
+        </div>
         <div class="meta" id="f_photoMeta"></div>
         <input id="f_file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
         <div class="actions" style="margin-top:4px">
           <button class="btn" type="button" id="f_pick">📷 ${hasLocalPhoto(s) ? '更換照片' : '上傳照片'}</button>
+          <button class="btn" type="button" id="f_placeInfo">＋ 點圖新增教室資訊泡泡</button>
           ${pend ? '<button class="btn" type="button" id="f_undoPhoto">取消新照片</button>' : ''}
+        </div>
+        <div class="cal-row" title="拖曳此滑桿對準正北（紅線 N），讓所有綠色相鄰方向箭頭與實景方向一致">
+          <label for="f_northRange" style="margin:0;white-space:nowrap">正北校準 (°)</label>
+          <input id="f_northRange" type="range" min="0" max="359" step="1">
+          <input id="f_northNum" type="number" min="0" max="359" step="1">
         </div>
       </div>
     </div>
+    <div class="field">
+      <label>360° 畫面內教室／處室資訊泡泡（點上方「＋ 點圖新增」後點擊全景圖位置）</label>
+      <div class="info-list" id="f_infos"></div>
+    </div>
     <div class="field"><label for="f_tour">360° 導覽場景（360fsps2026 圖磚導覽；有設定時優先使用，可在實景中沿箭頭走動）</label><select id="f_tour"></select></div>
     <div class="field"><label for="f_ext">Google 地圖連結（選填，照片無法載入時的備用按鈕）</label><input id="f_ext" type="url" placeholder="https://www.google.com/maps/…"></div>
-    <div class="field"><label>鄰近景點（360° 畫面下方的穿梭按鈕，依距離排序）</label><div class="adj" id="f_adj"></div></div>
+    <div class="field"><label>鄰近景點（360° 畫面內方向箭頭與下方穿梭按鈕，依距離排序）</label><div class="adj" id="f_adj"></div></div>
     <div class="actions">
       <button class="btn" type="button" id="f_revert">還原此景點</button>
       <button class="btn danger" type="button" id="f_delete">🗑 刪除景點</button>
@@ -501,6 +570,10 @@ function renderEditor() {
   $('groupList').querySelectorAll('option').forEach((o, i) => { o.value = groups[i]; });
   $('f_name').value = s.name; $('f_group').value = s.group; $('f_floor').value = s.floor;
   $('f_x').value = s.x; $('f_z').value = s.z; $('f_desc').value = s.desc || ''; $('f_ext').value = s.externalUrl || '';
+  const initNorth = Math.round(((Number(s.northYaw) || 0) % 360 + 360) % 360);
+  $('f_northRange').value = initNorth;
+  $('f_northNum').value = initNorth;
+
   const img = $('f_img'); const src = photoSrc(s);
   if (src) img.src = src; else img.removeAttribute('src');
   const meta = $('f_photoMeta');
@@ -508,6 +581,130 @@ function renderEditor() {
   if (pend) { meta.textContent = `新照片 ${pend.w}×${pend.h}（${(pend.full.size / 1048576).toFixed(1)} MB），發布後生效`; meta.className = 'meta'; }
   else if (hasLocalPhoto(s)) { meta.textContent = `自架照片：${s.localPano.split('?')[0]}`; meta.className = 'meta'; }
   else { meta.textContent = '⚠ 尚無自架照片（目前使用 Google 網址，可能過期失效）'; meta.className = 'meta warn'; }
+
+  // 在 2:1 全景預覽上即時繪製：正北紅線、綠色方向箭頭、藍色資訊泡泡
+  const renderPanoMarkers = () => {
+    const box = $('f_panoMarkers');
+    if (!box) return;
+    box.innerHTML = '';
+    const ny = ((Number(s.northYaw) || 0) % 360 + 360) % 360;
+    const nLine = document.createElement('div');
+    nLine.className = 'pm-north';
+    nLine.style.left = `${(ny / 360) * 100}%`;
+    box.appendChild(nLine);
+
+    (s.adjacentSpotIds || []).forEach(aid => {
+      const adj = spotById(aid);
+      if (!adj) return;
+      const dx = (Number(adj.x) || 0) - (Number(s.x) || 0);
+      const dz = (Number(adj.z) || 0) - (Number(s.z) || 0);
+      const dy = (Number(adj.y) || 2.2) - (Number(s.y) || 2.2);
+      const horiz = Math.hypot(dx, dz) || 1;
+      const yaw = ((ny + Math.atan2(dz, dx) * 180 / Math.PI + 90) % 360 + 360) % 360;
+      const pitch = Math.max(-28, Math.min(28, Math.atan2(dy, horiz) * 180 / Math.PI - 8));
+      const m = document.createElement('div');
+      m.className = 'pm-adj';
+      m.textContent = `➜ ${adj.num}`;
+      m.title = `${adj.num}. ${adj.name}`;
+      m.style.left = `${(yaw / 360) * 100}%`;
+      m.style.top = `${((90 - pitch) / 180) * 100}%`;
+      box.appendChild(m);
+    });
+
+    (s.infos || []).forEach((info, idx) => {
+      const yaw = ((Number(info.yaw) || 0) % 360 + 360) % 360;
+      const pitch = Math.max(-85, Math.min(85, Number(info.pitch) || 0));
+      const m = document.createElement('div');
+      m.className = 'pm-info';
+      m.textContent = `i ${info.title || `#${idx + 1}`}`;
+      m.style.left = `${(yaw / 360) * 100}%`;
+      m.style.top = `${((90 - pitch) / 180) * 100}%`;
+      box.appendChild(m);
+    });
+  };
+
+  // 教室／處室資訊泡泡編輯清單
+  const renderInfoList = () => {
+    const listBox = $('f_infos');
+    if (!listBox) return;
+    listBox.innerHTML = '';
+    const infos = Array.isArray(s.infos) ? s.infos : [];
+    if (!infos.length) {
+      listBox.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:4px 2px">尚無資訊泡泡。按上方「＋ 點圖新增教室資訊泡泡」後，點全景照片對應位置即可標註。</div>';
+      return;
+    }
+    infos.forEach((info, idx) => {
+      const card = document.createElement('div');
+      card.className = 'info-card';
+      card.innerHTML = `
+        <div class="info-card-head">
+          <input type="text" class="ic-title" placeholder="標題（例如：北棟 2F 教室）">
+          <button type="button" class="btn danger ic-del" style="padding:4px 8px;font-size:12px">刪除</button>
+        </div>
+        <textarea class="ic-text" placeholder="說明內容（例如：二年甲班、二年乙班、二年丙班）"></textarea>
+        <div class="info-card-meta">
+          <span>方位 yaw°</span><input type="number" class="ic-yaw" min="0" max="359" step="0.5">
+          <span>仰角 pitch°</span><input type="number" class="ic-pitch" min="-85" max="85" step="0.5">
+        </div>`;
+      const tIn = card.querySelector('.ic-title');
+      const dIn = card.querySelector('.ic-text');
+      const yIn = card.querySelector('.ic-yaw');
+      const pIn = card.querySelector('.ic-pitch');
+      tIn.value = info.title || '';
+      dIn.value = info.text || '';
+      yIn.value = info.yaw ?? 0;
+      pIn.value = info.pitch ?? 0;
+      tIn.addEventListener('input', () => { info.title = tIn.value; renderPanoMarkers(); refreshAfterEdit(); });
+      dIn.addEventListener('input', () => { info.text = dIn.value; refreshAfterEdit(); });
+      yIn.addEventListener('change', () => { info.yaw = Number(yIn.value) || 0; renderPanoMarkers(); refreshAfterEdit(); });
+      pIn.addEventListener('change', () => { info.pitch = Number(pIn.value) || 0; renderPanoMarkers(); refreshAfterEdit(); });
+      card.querySelector('.ic-del').addEventListener('click', () => {
+        s.infos.splice(idx, 1);
+        renderInfoList();
+        renderPanoMarkers();
+        refreshAfterEdit();
+      });
+      listBox.appendChild(card);
+    });
+  };
+
+  let placingInfo = false;
+  const setPlacingInfo = (on) => {
+    placingInfo = on;
+    $('f_panoStage')?.classList.toggle('placing', on);
+    const btn = $('f_placeInfo');
+    if (btn) btn.textContent = on ? '✕ 取消點圖放置（請點全景圖）' : '＋ 點圖新增教室資訊泡泡';
+  };
+  $('f_placeInfo').onclick = () => setPlacingInfo(!placingInfo);
+  $('f_panoStage').addEventListener('click', e => {
+    if (!placingInfo) return;
+    const rect = $('f_panoStage').getBoundingClientRect();
+    const u = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const v = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    const yaw = Math.round(((u * 360) % 360) * 10) / 10;
+    const pitch = Math.round(((0.5 - v) * 180) * 10) / 10;
+    if (!Array.isArray(s.infos)) s.infos = [];
+    s.infos.push({ yaw, pitch, title: '新教室／處室資訊', text: '' });
+    setPlacingInfo(false);
+    renderInfoList();
+    renderPanoMarkers();
+    refreshAfterEdit();
+    toast(`已於方位 ${yaw}° / 仰角 ${pitch}° 新增資訊泡泡`);
+  });
+
+  const applyNorthYaw = (val) => {
+    const v = ((Math.round(Number(val) || 0) % 360) + 360) % 360;
+    s.northYaw = v;
+    $('f_northRange').value = v;
+    $('f_northNum').value = v;
+    renderPanoMarkers();
+    refreshAfterEdit();
+  };
+  $('f_northRange').addEventListener('input', e => applyNorthYaw(e.target.value));
+  $('f_northNum').addEventListener('change', e => applyNorthYaw(e.target.value));
+
+  renderInfoList();
+  renderPanoMarkers();
 
   const bind = (id, key, fn) => $(id).addEventListener('input', e => { fn ? fn(e.target.value) : (s[key] = e.target.value); refreshAfterEdit(); });
   bind('f_name', 'name', v => { s.name = v; $('h_name').textContent = v; });
@@ -537,10 +734,11 @@ function renderEditor() {
   $('f_floor').addEventListener('change', e => {
     s.floor = e.target.value; s.y = FLOOR_Y[s.floor];
     if (floorFilter !== 'ALL') setFloor(s.floor);   // 地圖跟著換到新樓層，確認位置是否正確
+    renderPanoMarkers();
     refreshAfterEdit(true);
     toast(`已改為 ${s.floor}，請在 ${s.floor} 平面確認位置`);
   });
-  const coord = (id, key) => $(id).addEventListener('change', e => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { s[key] = round2(v); refreshAfterEdit(true); } });
+  const coord = (id, key) => $(id).addEventListener('change', e => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { s[key] = round2(v); renderPanoMarkers(); refreshAfterEdit(true); } });
   coord('f_x', 'x'); coord('f_z', 'z');
 
   // 鄰近景點：依距離排序，已勾選的置頂
@@ -555,6 +753,7 @@ function renderEditor() {
       const set = new Set(s.adjacentSpotIds || []);
       cb.checked ? set.add(o.id) : set.delete(o.id);
       s.adjacentSpotIds = [...set];
+      renderPanoMarkers();
       refreshAfterEdit();
     });
     const t = document.createElement('span'); t.textContent = `${o.num}. ${o.name}`;
@@ -598,16 +797,12 @@ function deleteSpot(s) {
 }
 
 // ---------------- 照片處理（瀏覽器內縮圖，上傳前完成） ----------------
-async function handlePhoto(s, file) {
-  busy(true, '處理照片中…');
+// 將照片轉為 4096 寬全景 JPG 與 400 寬縮圖；非 2:1 時呼叫 allowOdd 決定是否仍使用（回傳 null 表示略過）
+async function encodePhoto(file, allowOdd) {
+  const bmp = await createImageBitmap(file);
   try {
-    const bmp = await createImageBitmap(file);
     const ratio = bmp.width / bmp.height;
-    if (ratio < 1.9 || ratio > 2.1) {
-      busy(false);
-      if (!confirm(`這張照片是 ${bmp.width}×${bmp.height}（長寬比 ${ratio.toFixed(2)}:1），不是 360° 全景照片的 2:1。\n顯示時可能會變形，仍要使用嗎？`)) { bmp.close(); return; }
-      busy(true, '處理照片中…');
-    }
+    if ((ratio < 1.9 || ratio > 2.1) && !(await allowOdd(bmp.width, bmp.height, ratio))) return null;
     const encode = async (w) => {
       const h = Math.round(w / 2);
       const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -618,15 +813,103 @@ async function handlePhoto(s, file) {
     const fw = Math.min(PANO_W, bmp.width - (bmp.width % 2));
     const full = await encode(fw);
     const thumb = await encode(THUMB_W);
-    bmp.close();
-    const old = pendingPhotos.get(s.id); if (old) URL.revokeObjectURL(old.url);
-    pendingPhotos.set(s.id, { full, thumb, url: URL.createObjectURL(full), w: fw, h: fw / 2 });
+    return { full, thumb, w: fw, h: fw / 2 };
+  } finally { bmp.close(); }
+}
+function setPendingPhoto(s, p) {
+  const old = pendingPhotos.get(s.id); if (old) URL.revokeObjectURL(old.url);
+  pendingPhotos.set(s.id, { ...p, url: URL.createObjectURL(p.full) });
+}
+async function handlePhoto(s, file) {
+  busy(true, '處理照片中…');
+  try {
+    const p = await encodePhoto(file, async (w, h, ratio) => {
+      busy(false);
+      const ok = confirm(`這張照片是 ${w}×${h}（長寬比 ${ratio.toFixed(2)}:1），不是 360° 全景照片的 2:1。\n顯示時可能會變形，仍要使用嗎？`);
+      if (ok) busy(true, '處理照片中…');
+      return ok;
+    });
+    if (!p) return;
+    setPendingPhoto(s, p);
     renderAll();
-    toast(`照片已處理（${(full.size / 1048576).toFixed(1)} MB），按「儲存並發布」上傳`);
+    toast(`照片已處理（${(p.full.size / 1048576).toFixed(1)} MB），按「儲存並發布」上傳`);
   } catch (err) {
     toast('照片處理失敗：' + err.message, 5000);
   } finally { busy(false); }
 }
+
+// ---------------- 依檔名批次上傳：spot-12.jpg → 景點 spot-12 ----------------
+const PHOTO_NAME_RE = /^spot-0*(\d+)\.(jpe?g|png|webp)$/i;
+async function handleBulkPhotos(fileList) {
+  const files = [...fileList];
+  if (!files.length) return;
+  const byId = new Map(), badName = [], noSpot = [];
+  for (const f of files) {
+    const m = f.name.trim().match(PHOTO_NAME_RE);
+    if (!m) { badName.push(f.name); continue; }
+    const s = spotById(`spot-${parseInt(m[1], 10)}`);
+    if (!s) { noSpot.push(f.name); continue; }
+    byId.set(s.id, [s, f]);                       // 同一景點選了多張時，以最後一張為準
+  }
+  const matched = [...byId.values()].sort((a, b) => a[0].num - b[0].num);
+  let msg = matched.length
+    ? `辨識到 ${matched.length} 張照片：\n` + matched.map(([s, f]) => `・${f.name} → ${s.num}. ${s.name}（${s.floor}）${hasLocalPhoto(s) ? '　※ 取代現有照片' : ''}`).join('\n')
+    : '沒有可對應到景點的照片。';
+  if (badName.length) msg += `\n\n檔名不是「spot-編號.jpg」格式，略過：\n${badName.join('、')}`;
+  if (noSpot.length) msg += `\n\n找不到這個編號的景點，略過：\n${noSpot.join('、')}`;
+  if (!matched.length) { alert(msg); return; }
+  if (!confirm(msg + '\n\n確定處理這些照片嗎？（處理完還要按「儲存並發布」才會上傳）')) return;
+
+  const odd = [], failed = [];
+  let done = 0;
+  for (let i = 0; i < matched.length; i++) {
+    const [s, f] = matched[i];
+    busy(true, `處理照片 ${i + 1} / ${matched.length}：${f.name}`);
+    try {
+      const p = await encodePhoto(f, async () => false);   // 批次模式不使用非 2:1 照片，避免變形
+      if (!p) { odd.push(f.name); continue; }
+      setPendingPhoto(s, p); done++;
+    } catch (err) { failed.push(`${f.name}（${err.message}）`); }
+  }
+  busy(false);
+  renderAll();
+  if (odd.length || failed.length) {
+    let r = `已處理 ${done} 張照片，按「儲存並發布」上傳。`;
+    if (odd.length) r += `\n\n不是 2:1 的 360° 全景照片，略過（如仍要使用，可到該景點個別上傳）：\n${odd.join('、')}`;
+    if (failed.length) r += `\n\n處理失敗：\n${failed.join('\n')}`;
+    alert(r);
+  } else toast(`已處理 ${done} 張照片，按「儲存並發布」上傳`, 5000);
+}
+$('bulkBtn').onclick = () => { $('bulkFile').value = ''; $('bulkFile').click(); };
+$('bulkFile').onchange = e => handleBulkPhotos(e.target.files);
+{
+  const aside = document.querySelector('aside');
+  let depth = 0;
+  const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  aside.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); depth++; aside.classList.add('drop'); });
+  aside.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+  aside.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; aside.classList.remove('drop'); } });
+  aside.addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); depth = 0; aside.classList.remove('drop'); handleBulkPhotos(e.dataTransfer.files); });
+}
+
+// ---------------- 缺照片清單 ----------------
+function missingList() {
+  return spots.filter(s => !hasLocalPhoto(s)).sort((a, b) => a.num - b.num);
+}
+$('missingBtn').onclick = () => {
+  const list = missingList();
+  $('missingNote').textContent = list.length
+    ? `共 ${list.length} 處。把照片依左欄檔名命名後，按「📁 選取照片上傳」一次選取即可（2:1 的 360° 全景照片）。`
+    : '所有景點都已有自架照片。';
+  $('missingText').value = list.map(s => `${(s.id + '.jpg').padEnd(13)} ${s.num}. ${s.name}（${s.floor}・${s.group}）`).join('\n');
+  $('missingDlg').showModal();
+};
+$('copyMissing').onclick = async () => {
+  try { await navigator.clipboard.writeText($('missingText').value); toast('已複製清單'); }
+  catch { $('missingText').select(); document.execCommand('copy'); toast('已複製清單'); }
+};
+$('missingUpload').onclick = () => { $('missingDlg').close(); $('bulkBtn').click(); };
+$('closeMissing').onclick = () => $('missingDlg').close();
 
 // ---------------- 發布：一次 commit 寫入 spots.js + 所有照片 + 刪除檔案 ----------------
 async function publish() {
@@ -702,6 +985,9 @@ $('publishBtn').onclick = publish;
 const dlg = $('settingsDlg');
 $('settingsBtn').onclick = () => {
   $('tokenIn').value = cfg.token; $('ownerIn').value = cfg.owner; $('repoIn').value = cfg.repo; $('branchIn').value = cfg.branch;
+  const nb = $('branchNote');
+  nb.innerHTML = `網站目前由 <b>${DEFAULT_BRANCH}</b> 分支部署，分支請填這個，發布後網站才會更新。`;
+  nb.style.color = cfg.branch === DEFAULT_BRANCH ? '' : 'var(--warn)';
   dlg.showModal();
 };
 $('closeSettings').onclick = () => dlg.close();
@@ -711,7 +997,7 @@ $('forgetToken').onclick = () => {
 };
 $('saveSettings').onclick = async () => {
   if (isDirty() && !confirm('重新載入會放棄尚未發布的修改，確定嗎？')) return;
-  cfg = { owner: $('ownerIn').value.trim(), repo: $('repoIn').value.trim(), branch: $('branchIn').value.trim() || 'main', token: $('tokenIn').value.trim() };
+  cfg = { owner: $('ownerIn').value.trim(), repo: $('repoIn').value.trim(), branch: $('branchIn').value.trim() || DEFAULT_BRANCH, token: $('tokenIn').value.trim() };
   try {
     localStorage.setItem(LS.cfg, JSON.stringify({ owner: cfg.owner, repo: cfg.repo, branch: cfg.branch }));
     localStorage.removeItem(LS.token); sessionStorage.removeItem(LS.token);
