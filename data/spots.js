@@ -1186,7 +1186,7 @@ window.CAMPUS_360_SPOTS = [
     "x": -18.72,
     "y": 2.2,
     "z": 17,
-    "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RRlGoljn_2lonvTL5ghcYQbOaS0wHbZtksVU1fhQw2SMjI7F9EtNOF22dKzF2DTQ69UPG1ZUt0JE-pIn-Z-AQb09o7YZdQ6712v2KQlFzSojayO1Upd4Q683Msh_DCOogNcG88Bg=w400-h250-k-no",
+    "thumb": "./pano/thumbs/spot-46.jpg?v=mxugq5le",
     "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RRlGoljn_2lonvTL5ghcYQbOaS0wHbZtksVU1fhQw2SMjI7F9EtNOF22dKzF2DTQ69UPG1ZUt0JE-pIn-Z-AQb09o7YZdQ6712v2KQlFzSojayO1Upd4Q683Msh_DCOogNcG88Bg=w2048",
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,100h,100t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH98XgogE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9RRlGoljn_2lonvTL5ghcYQbOaS0wHbZtksVU1fhQw2SMjI7F9EtNOF22dKzF2DTQ69UPG1ZUt0JE-pIn-Z-AQb09o7YZdQ6712v2KQlFzSojayO1Upd4Q683Msh_DCOogNcG88Bg%3Dw900-h600-k-no-pi-10-ya100-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "幼兒園專屬庭院綠地、花草步道與生態景觀小水池。",
@@ -1194,7 +1194,8 @@ window.CAMPUS_360_SPOTS = [
       "spot-5",
       "spot-19",
       "spot-40"
-    ]
+    ],
+    "localPano": "./pano/spot-46.jpg?v=mxugq5le"
   },
   {
     "id": "spot-62",
