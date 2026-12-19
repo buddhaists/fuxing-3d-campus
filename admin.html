@@ -172,6 +172,7 @@
 <div class="busy" id="busy"><span id="busyText">處理中…</span></div>
 <div class="toast" id="toast"></div>
 
+<script src="./data/tour.js"></script>
 <script type="module">
 // ============================================================================
 // 復興國小 360° 實景管理頁 — 景點定位與照片的新增 / 查看 / 修改 / 刪除
@@ -487,6 +488,7 @@ function renderEditor() {
         </div>
       </div>
     </div>
+    <div class="field"><label for="f_tour">360° 導覽場景（360fsps2026 圖磚導覽；有設定時優先使用，可在實景中沿箭頭走動）</label><select id="f_tour"></select></div>
     <div class="field"><label for="f_ext">Google 地圖連結（選填，照片無法載入時的備用按鈕）</label><input id="f_ext" type="url" placeholder="https://www.google.com/maps/…"></div>
     <div class="field"><label>鄰近景點（360° 畫面下方的穿梭按鈕，依距離排序）</label><div class="adj" id="f_adj"></div></div>
     <div class="actions">
@@ -512,6 +514,26 @@ function renderEditor() {
   bind('f_group', 'group');
   bind('f_desc', 'desc');
   bind('f_ext', 'externalUrl');
+
+  // 360° 導覽場景下拉選單：列出 data/tour.js 的場景，已被其他景點使用的標示出來
+  const tourSel = $('f_tour');
+  const usedBy = new Map(spots.filter(o => o.tourScene && o.id !== s.id).map(o => [o.tourScene, o]));
+  const none = document.createElement('option'); none.value = ''; none.textContent = '（不使用，改用上方的 360° 照片）';
+  tourSel.append(none);
+  for (const sc of (window.CAMPUS_TOUR?.scenes || [])) {
+    const opt = document.createElement('option'); opt.value = sc.id;
+    const u = usedBy.get(sc.id);
+    opt.textContent = `${sc.title}（${sc.id}）${u ? `　← 已用於 ${u.num}. ${u.name}` : ''}`;
+    tourSel.append(opt);
+  }
+  if (s.tourScene && ![...tourSel.options].some(o => o.value === s.tourScene)) {
+    const opt = document.createElement('option'); opt.value = s.tourScene; opt.textContent = `⚠ ${s.tourScene}（導覽站已無此場景）`; tourSel.append(opt);
+  }
+  tourSel.value = s.tourScene || '';
+  tourSel.addEventListener('change', e => {
+    if (e.target.value) s.tourScene = e.target.value; else delete s.tourScene;
+    refreshAfterEdit();
+  });
   $('f_floor').addEventListener('change', e => {
     s.floor = e.target.value; s.y = FLOOR_Y[s.floor];
     if (floorFilter !== 'ALL') setFloor(s.floor);   // 地圖跟著換到新樓層，確認位置是否正確
