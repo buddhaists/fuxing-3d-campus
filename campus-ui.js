@@ -1626,7 +1626,14 @@ function showSpotCard(spotId) {
     if (!thumbCandidates.length) setMissing(true);
   }
   if (descEl) descEl.textContent = spot.desc;
-  if (mapsBtn && spot.externalUrl) mapsBtn.href = spot.externalUrl;
+  // 有 Google 地圖連結就開街景；只有導覽場景的景點改開 360° 導覽站；都沒有就隱藏（避免沿用上一個景點的連結）
+  if (mapsBtn) {
+    const tourBase = spot.tourScene && window.CAMPUS_TOUR ? window.CAMPUS_TOUR.base : '';
+    mapsBtn.hidden = !spot.externalUrl && !tourBase;
+    mapsBtn.href = spot.externalUrl || tourBase || '#';
+    mapsBtn.title = spot.externalUrl ? '在 Google 地圖中開啟' : '在 360° 導覽站開啟';
+    mapsBtn.textContent = spot.externalUrl ? '街景 ↗' : '導覽站 ↗';
+  }
 
   // 在這裡看得到：依 3D 座標推算鄰近同樓層教室與建築
   const nearbyWrap = document.getElementById('gsesSpotNearby');

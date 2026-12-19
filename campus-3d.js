@@ -25712,6 +25712,7 @@ let panoTargetLon = 90, panoTargetLat = 0;
 let panoIsInteracting = false;
 let panoDownX = 0, panoDownY = 0, panoDownLon = 0, panoDownLat = 0;
 let panoHotspotsGroup = null;
+let panoMode = 'photo';   // 'photo'：Three.js 球體貼單張全景照；'tour'：Marzipano 立方體圖磚導覽（360fsps2026）
 const panoRaycaster = new THREE.Raycaster();
 const panoMouse = new THREE.Vector2();
 
@@ -25749,6 +25750,7 @@ function initPanoViewer() {
   let isPanoDrag = false;
 
   host.addEventListener('pointerdown', e => {
+    if (panoMode !== 'photo') return;   // Marzipano 導覽模式由 Marzipano 自行處理拖曳與熱點
     if (e.target.closest('.pano-hs-link, .pano-hs-info')) return;
     panoIsInteracting = true;
     isPanoDrag = false;
@@ -25776,6 +25778,7 @@ function initPanoViewer() {
 
   host.addEventListener('wheel', e => {
     e.preventDefault();
+    if (panoMode !== 'photo') return;
     panoCamera.fov = Math.max(35, Math.min(95, panoCamera.fov + e.deltaY * 0.05));
     panoCamera.updateProjectionMatrix();
   }, { passive: false });
@@ -25785,26 +25788,6 @@ function initPanoViewer() {
     panoCamera.aspect = host.clientWidth / host.clientHeight;
     panoCamera.updateProjectionMatrix();
     panoRenderer.setSize(host.clientWidth, host.clientHeight);
-  });
-
-  document.getElementById('panoCloseBtn')?.addEventListener('click', closePano);
-  document.getElementById('panoResetView')?.addEventListener('click', () => {
-    panoTargetLon = 90;
-    panoTargetLat = 0;
-    panoCamera.fov = 75;
-    panoCamera.updateProjectionMatrix();
-  });
-  document.getElementById('panoRotateToggle')?.addEventListener('click', e => {
-    panoAutoRotate = !panoAutoRotate;
-    e.currentTarget.classList.toggle('is-active', panoAutoRotate);
-  });
-  document.getElementById('panoZoomIn')?.addEventListener('click', () => {
-    panoCamera.fov = Math.max(35, panoCamera.fov - 10);
-    panoCamera.updateProjectionMatrix();
-  });
-  document.getElementById('panoZoomOut')?.addEventListener('click', () => {
-    panoCamera.fov = Math.min(95, panoCamera.fov + 10);
-    panoCamera.updateProjectionMatrix();
   });
 }
 
@@ -25896,7 +25879,7 @@ function updatePanoHotspots(currentSpot) {
 }
 
 function panoRenderLoop() {
-  if (document.getElementById('pano-wrap')?.hidden) return;
+  if (document.getElementById('pano-wrap')?.hidden || panoMode !== 'photo') { panoAnimId = null; return; }
   panoAnimId = requestAnimationFrame(panoRenderLoop);
 
   if (panoAutoRotate && !panoIsInteracting) {
@@ -25942,18 +25925,273 @@ function panoRenderLoop() {
   panoRenderer.render(panoScene, panoCamera);
 }
 
+// ==========================================
+// 360° 校園導覽（Marzipano 立方體圖磚，來源：360fsps2026 導覽站）
+// 場景資料 data/tour.js 由 tools/sync-fsps-tour.mjs 產生；景點以 spots.js 的 tourScene 欄位對應場景。
+// 圖磚依視角與縮放只下載需要的部分，並保留原導覽的「走到下一個場景」箭頭與資訊點。
+// ==========================================
+const PANO_EXT_LABEL_GOOGLE = 'Google 街景全螢幕 ↗';
+const PANO_EXT_LABEL_TOUR = '360° 導覽站全螢幕 ↗';
+const TOUR_ARROW_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 4.5 12h4.6v8.5h5.8V12h4.6z" fill="currentColor"/></svg>';
+let mzViewer = null, mzEl = null, mzReady = null, mzTilesOK = null, mzAutorotate = null;
+let tourCurrentId = null;
+const mzScenes = {};
+
+const tourData = () => window.CAMPUS_TOUR || null;
+const tourSceneById = id => (tourData()?.scenes || []).find(s => s.id === id) || null;
+const spotForTourScene = id => (window.CAMPUS_360_SPOTS || []).find(s => s.tourScene === id) || null;
+const tourSceneLabel = id => spotForTourScene(id)?.name || tourSceneById(id)?.title || id;
+
+function loadMarzipano() {
+  if (window.Marzipano) return Promise.resolve();
+  if (!mzReady) {
+    mzReady = new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = './vendor/marzipano/marzipano.js';
+      el.onload = resolve;
+      el.onerror = () => { mzReady = null; reject(new Error('marzipano.js 載入失敗')); };
+      document.head.appendChild(el);
+    });
+  }
+  return mzReady;
+}
+
+// 先試載一張預覽圖，確認導覽站的圖磚可跨站讀取（離線或導覽站下架時改用自架照片）
+function checkTourTiles(sceneId) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    const timer = setTimeout(() => resolve(false), 8000);
+    img.onload = () => { clearTimeout(timer); resolve(true); };
+    img.onerror = () => { clearTimeout(timer); resolve(false); };
+    img.src = `${tourData().base}tiles/${sceneId}/preview.jpg`;
+  });
+}
+
+function showPanoLayer(mode) {
+  panoMode = mode;
+  if (mzEl) mzEl.hidden = mode !== 'tour';
+  if (panoRenderer) panoRenderer.domElement.style.display = mode === 'photo' ? '' : 'none';
+  if (mode !== 'tour' && mzViewer) { mzViewer.stopMovement(); }
+  const hsRoot = document.getElementById('panoHotspots');   // 照片模式的 DOM 箭頭與資訊泡泡
+  if (hsRoot) hsRoot.style.display = mode === 'photo' ? '' : 'none';
+}
+
+function initTourViewer() {
+  if (mzViewer) return;
+  const host = document.getElementById('panoHost');
+  mzEl = document.createElement('div');
+  mzEl.className = 'pano-tour';
+  host.insertBefore(mzEl, host.firstChild);
+  mzViewer = new window.Marzipano.Viewer(mzEl, { controls: { mouseViewMode: 'drag' } });
+  mzAutorotate = window.Marzipano.autorotate({ yawSpeed: 0.03, targetPitch: 0, targetFov: Math.PI / 2 });
+  mzViewer.setIdleMovement(4000, mzAutorotate);   // 停手 4 秒後才自動旋轉，不打斷使用者
+}
+
+// 熱點元素不讓拖曳/滾輪事件傳到檢視器，點擊才不會被當成拖曳
+function isolateHotspot(el) {
+  ['pointerdown', 'mousedown', 'touchstart', 'wheel'].forEach(t => el.addEventListener(t, e => e.stopPropagation(), { passive: true }));
+}
+
+function getTourScene(id) {
+  if (mzScenes[id]) return mzScenes[id];
+  const sc = tourSceneById(id);
+  const M = window.Marzipano;
+  const base = `${tourData().base}tiles/${id}/`;
+  const source = M.ImageUrlSource.fromString(`${base}{z}/{f}/{y}/{x}.jpg`, { cubeMapPreviewUrl: `${base}preview.jpg` });
+  const geometry = new M.CubeGeometry(sc.levels);
+  const limiter = M.RectilinearView.limit.traditional(sc.faceSize, 100 * Math.PI / 180, 120 * Math.PI / 180);
+  const view = new M.RectilinearView({ yaw: sc.view[0], pitch: sc.view[1], fov: sc.view[2] }, limiter);
+  const scene = mzViewer.createScene({ source, geometry, view, pinFirstLevel: true });
+
+  sc.links.forEach(([target, yaw, pitch, rotation]) => {
+    if (!tourSceneById(target)) return;
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'tour-link';
+    const arrow = document.createElement('span');
+    arrow.className = 'tour-link-arrow';
+    arrow.innerHTML = TOUR_ARROW_SVG;
+    arrow.style.transform = `rotate(${rotation || 0}rad)`;
+    const name = document.createElement('span');
+    name.className = 'tour-link-name';
+    name.textContent = tourSceneLabel(target);
+    el.append(arrow, name);
+    el.title = `走到「${tourSceneLabel(target)}」`;
+    el.addEventListener('click', e => { e.stopPropagation(); goTourScene(target); });
+    isolateHotspot(el);
+    scene.hotspotContainer().createHotspot(el, { yaw, pitch });
+  });
+  sc.infos.forEach(([yaw, pitch, title, text]) => {
+    const el = document.createElement('div');
+    el.className = 'tour-info';
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'tour-info-head';
+    head.innerHTML = '<i>i</i>';
+    head.append(document.createTextNode(title));
+    el.append(head);
+    if (text && text !== title) {
+      const body = document.createElement('div');
+      body.className = 'tour-info-body';
+      body.textContent = text;
+      el.append(body);
+      head.addEventListener('click', e => { e.stopPropagation(); el.classList.toggle('is-open'); });
+    }
+    isolateHotspot(el);
+    scene.hotspotContainer().createHotspot(el, { yaw, pitch });
+  });
+  return (mzScenes[id] = { scene, view, sc });
+}
+
+function renderPanoAdjChips(items) {
+  const adjBar = document.getElementById('panoAdjBar');
+  const adjChips = document.getElementById('panoAdjChips');
+  if (!adjBar || !adjChips) return;
+  adjChips.innerHTML = '';
+  items.forEach(({ label, go }) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pano-adj-btn';
+    const span = document.createElement('span');
+    span.textContent = label;
+    btn.append(span, document.createTextNode(' ➜'));
+    btn.addEventListener('click', e => { e.stopPropagation(); go(); });
+    adjChips.appendChild(btn);
+  });
+  adjBar.hidden = items.length === 0;
+}
+
+// 切換到導覽中的某個場景；有對應景點時同步 3D 地圖上的標記與標題
+function goTourScene(id, spotHint = null) {
+  const o = getTourScene(id);
+  const spot = spotHint || spotForTourScene(id);
+  tourCurrentId = id;
+
+  if (spot) {
+    if (window.__campusBridge) window.__campusBridge.activeSpotId = spot.id;
+    updateBeaconHighlight(spot.id);
+  }
+  const titleEl = document.getElementById('panoTitle');
+  if (titleEl) titleEl.textContent = spot ? `${spot.name} · ${spot.group}` : `${o.sc.title} · 360° 校園導覽`;
+
+  // 底部按鈕：導覽箭頭可到的場景，再補上景點資料設定的鄰近景點（導覽中沒有箭頭的死路場景也走得出去）
+  const chipItems = o.sc.links
+    .filter(([t], i, arr) => tourSceneById(t) && arr.findIndex(l => l[0] === t) === i)
+    .map(([t]) => ({ key: spotForTourScene(t)?.id || t, label: tourSceneLabel(t), go: () => goTourScene(t) }));
+  (spot?.adjacentSpotIds || []).forEach(adjId => {
+    const adj = (window.CAMPUS_360_SPOTS || []).find(s => s.id === adjId);
+    if (!adj || chipItems.some(c => c.key === adj.id)) return;
+    chipItems.push({ key: adj.id, label: adj.name, go: () => openPano(adj.id) });
+  });
+  renderPanoAdjChips(chipItems);
+
+  o.view.setParameters({ yaw: o.sc.view[0], pitch: o.sc.view[1], fov: o.sc.view[2] });
+  o.scene.switchTo({ transitionDuration: 700 });
+  if (panoAutoRotate) mzViewer.startMovement(mzAutorotate); else mzViewer.stopMovement();
+}
+
 let panoLoadToken = 0;
+function findSpot(spotId) {
+  const list = window.CAMPUS_360_SPOTS || [];
+  return list.find(s => s.id === spotId || (spotId === 'courtyard-360' && s.id === 'spot-10')) || list[0];
+}
+
 function openPano(spotId = 'spot-10') {
   const wrap = document.getElementById('pano-wrap');
-  const loading = document.getElementById('panoLoading');
   if (!wrap) return;
+  const spot = findSpot(spotId);
+  if (!spot) return;
+  bindPanoDock();
+  if (spot.tourScene && tourSceneById(spot.tourScene) && mzTilesOK !== false) {
+    openTourPano(spot.tourScene, spot);
+  } else {
+    openPhotoPano(spot);
+  }
+}
+
+// 直接以導覽場景 id 開啟（場景不一定對應 3D 地圖上的景點）
+function openTourSceneById(sceneId) {
+  const wrap = document.getElementById('pano-wrap');
+  if (!wrap || !tourSceneById(sceneId)) return;
+  bindPanoDock();
+  openTourPano(sceneId, spotForTourScene(sceneId));
+}
+
+async function openTourPano(sceneId, spot) {
+  const wrap = document.getElementById('pano-wrap');
+  const loading = document.getElementById('panoLoading');
+  const errEl = document.getElementById('panoError');
+  const loadToken = ++panoLoadToken;
+  wrap.hidden = false;
+  if (errEl) errEl.hidden = true;
+  if (loading) loading.style.display = 'flex';
+  const extEl = document.getElementById('panoExternalBtn');
+  if (extEl) { extEl.hidden = false; extEl.href = tourData().base; extEl.querySelector('span').textContent = PANO_EXT_LABEL_TOUR; }
+
+  if (mzTilesOK === null) mzTilesOK = await checkTourTiles(sceneId);
+  let ok = mzTilesOK;
+  if (ok) {
+    try { await loadMarzipano(); } catch (err) { console.warn('[Pano]', err); ok = false; }
+  }
+  if (loadToken !== panoLoadToken) return;              // 等待期間使用者已關閉或切換
+  if (!ok) {
+    mzTilesOK = false;
+    console.warn('[Pano] 360fsps2026 導覽圖磚無法讀取，改用自架全景照片');
+    if (spot) openPhotoPano(spot); else closePano();
+    return;
+  }
+
+  initTourViewer();
+  showPanoLayer('tour');
+  goTourScene(sceneId, spot);
+  if (loading) loading.style.display = 'none';
+  showToast(`已進入 360° 實景導覽：${spot ? spot.name : tourSceneById(sceneId).title}（點地上的箭頭可往前走）`);
+}
+
+let panoDockBound = false;
+function bindPanoDock() {
+  if (panoDockBound) return;
+  panoDockBound = true;
+  const tourView = () => (panoMode === 'tour' && tourCurrentId && mzScenes[tourCurrentId]) ? mzScenes[tourCurrentId] : null;
+  document.getElementById('panoCloseBtn')?.addEventListener('click', closePano);
+  document.getElementById('panoResetView')?.addEventListener('click', () => {
+    const t = tourView();
+    if (t) { t.view.setParameters({ yaw: t.sc.view[0], pitch: t.sc.view[1], fov: t.sc.view[2] }); return; }
+    if (!panoCamera) return;
+    panoTargetLon = 90;
+    panoTargetLat = 0;
+    panoCamera.fov = 75;
+    panoCamera.updateProjectionMatrix();
+  });
+  document.getElementById('panoRotateToggle')?.addEventListener('click', e => {
+    panoAutoRotate = !panoAutoRotate;
+    e.currentTarget.classList.toggle('is-active', panoAutoRotate);
+    if (panoMode === 'tour' && mzViewer) {
+      if (panoAutoRotate) { mzViewer.setIdleMovement(4000, mzAutorotate); mzViewer.startMovement(mzAutorotate); }
+      else { mzViewer.setIdleMovement(Infinity); mzViewer.stopMovement(); }
+    }
+  });
+  const zoom = dir => {
+    const t = tourView();
+    if (t) { t.view.setFov(t.view.fov() + dir * 0.18); return; }
+    if (!panoCamera) return;
+    panoCamera.fov = Math.max(35, Math.min(95, panoCamera.fov + dir * 10));
+    panoCamera.updateProjectionMatrix();
+  };
+  document.getElementById('panoZoomIn')?.addEventListener('click', () => zoom(-1));
+  document.getElementById('panoZoomOut')?.addEventListener('click', () => zoom(1));
+}
+
+function openPhotoPano(spot) {
+  const wrap = document.getElementById('pano-wrap');
+  const loading = document.getElementById('panoLoading');
 
   wrap.hidden = false;                 // 先顯示容器，才能量到正確尺寸
   initPanoViewer();
+  showPanoLayer('photo');
   syncPanoSize();
   if (loading) loading.style.display = 'flex';
-
-  const spot = (window.CAMPUS_360_SPOTS || []).find(s => s.id === spotId || (spotId === 'courtyard-360' && s.id === 'spot-10')) || (window.CAMPUS_360_SPOTS || [])[0];
 
   if (window.__campusBridge) {
     window.__campusBridge.activeSpotId = spot.id;
@@ -25963,33 +26201,19 @@ function openPano(spotId = 'spot-10') {
   const titleEl = document.getElementById('panoTitle');
   if (titleEl) titleEl.textContent = `${spot.name} · ${spot.group}`;
   const extEl = document.getElementById('panoExternalBtn');
-  if (extEl && spot.externalUrl) extEl.href = spot.externalUrl;
+  if (extEl) {
+    const tourBase = spot.tourScene ? tourData()?.base : '';
+    extEl.querySelector('span').textContent = spot.externalUrl ? PANO_EXT_LABEL_GOOGLE : PANO_EXT_LABEL_TOUR;
+    extEl.href = spot.externalUrl || tourBase || '#';
+    extEl.hidden = !spot.externalUrl && !tourBase;
+  }
 
   updatePanoHotspots(spot);
 
-  // Update Bottom Adjacency Chips Navigation
-  const adjBar = document.getElementById('panoAdjBar');
-  const adjChips = document.getElementById('panoAdjChips');
-  if (adjBar && adjChips) {
-    adjChips.innerHTML = '';
-    const adjSpots = (spot.adjacentSpotIds || []).map(id => (window.CAMPUS_360_SPOTS || []).find(s => s.id === id)).filter(Boolean);
-    if (adjSpots.length > 0) {
-      adjSpots.forEach(adj => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'pano-adj-btn';
-        btn.innerHTML = `<span>${adj.name}</span> <span>➜</span>`;
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openPano(adj.id);
-        });
-        adjChips.appendChild(btn);
-      });
-      adjBar.hidden = false;
-    } else {
-      adjBar.hidden = true;
-    }
-  }
+  // 底部鄰近景點穿梭按鈕
+  renderPanoAdjChips((spot.adjacentSpotIds || [])
+    .map(id => (window.CAMPUS_360_SPOTS || []).find(s => s.id === id)).filter(Boolean)
+    .map(adj => ({ label: adj.name, go: () => openPano(adj.id) })));
 
   // ---- 360° 照片載入鏈：自架 ./pano/<spot-id>.jpg → Google 圖源 → 縮圖；全部失敗則顯示說明與 Google 地圖按鈕 ----
   // Google 地圖照片網址 (lh3.googleusercontent.com/gps-cs-s/…) 為有時效的簽章連結，過期後回 403，
@@ -26053,6 +26277,7 @@ function closePano() {
   panoLoadToken++;   // 取消尚未完成的照片載入
   const wrap = document.getElementById('pano-wrap');
   if (wrap) wrap.hidden = true;
+  if (mzViewer) mzViewer.stopMovement();
   if (panoAnimId) {
     cancelAnimationFrame(panoAnimId);
     panoAnimId = null;
@@ -26061,6 +26286,7 @@ function closePano() {
 
 window.__openPano = openPano;
 window.__closePano = closePano;
+window.__openTourScene = openTourSceneById;
 
 const walkState = {
   active: false,

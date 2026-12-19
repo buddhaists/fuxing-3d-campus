@@ -24,7 +24,7 @@ window.addEventListener('unhandledrejection', e => {
 <meta name="theme-color" content="#faf8f2">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>復</text></svg>">
 <link rel="preload" as="image" href="./assets/campus_overview_preview.webp" type="image/webp">
-<link rel="preload" as="script" href="./campus-ui.js?v=2.13.16">
+<link rel="preload" as="script" href="./campus-ui.js?v=2.13.17">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -43,7 +43,7 @@ window.__updateProgress(15, '正在啟動三維校園引擎...');
 if ('serviceWorker' in navigator) {
   window.addEventListener('DOMContentLoaded', () => {
     window.__updateProgress(25, '校園核心樣式就緒...');
-    navigator.serviceWorker.register('./sw.js?v=2.13.16').then(reg => {
+    navigator.serviceWorker.register('./sw.js?v=2.13.17').then(reg => {
       reg.update();
     }).catch(() => {});
     navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -76,7 +76,7 @@ document.addEventListener('click', function(e) {
 </script>
 <!-- modulepreload 必須放在 importmap 之後，否則瀏覽器會在 import map 生效前解析 "three" 而失敗 -->
 <link rel="modulepreload" href="./vendor/three/three.module.js">
-<link rel="modulepreload" href="./campus-3d.js?v=2.13.16">
+<link rel="modulepreload" href="./campus-3d.js?v=2.13.17">
 <style>
   /* ==========================================================================
      PKU-3D ("燕园 · 循图，走进燕园") Editorial Design System
@@ -2543,6 +2543,7 @@ document.addEventListener('click', function(e) {
     align-items: center;
     gap: 10px;
   }
+  .pano-ext-btn[hidden] { display: none !important; }
   .pano-ext-btn {
     display: inline-flex;
     align-items: center;
@@ -2786,6 +2787,45 @@ document.addEventListener('click', function(e) {
     font-size: 11px;
   }
 
+  /* 360° 校園導覽（Marzipano 立方體圖磚）：場景圖層與地面箭頭、資訊點 */
+  .pano-tour { position: absolute; inset: 0; }
+  .pano-tour[hidden] { display: none; }
+  .tour-link {
+    position: relative; display: block;
+    transform: translate(-50%, -50%); background: none; border: 0; padding: 0;
+    cursor: pointer; font: inherit;
+  }
+  .tour-link-arrow {
+    display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
+    background: rgba(255,255,255,0.92); color: #2f6b4f;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35); transition: transform .18s ease, background .18s ease;
+  }
+  .tour-link-arrow svg { width: 30px; height: 30px; }
+  .tour-link:hover .tour-link-arrow, .tour-link:focus-visible .tour-link-arrow { background: #2f6b4f; color: #fff; }
+  /* 原導覽的箭頭常擠在一起，名稱只在滑過/聚焦時顯示（底部按鈕列也列出可前往的場景），且不攔截點擊 */
+  .tour-link-name {
+    position: absolute; top: 60px; left: 50%; transform: translateX(-50%);
+    padding: 4px 10px; border-radius: 6px; background: rgba(17, 24, 20, 0.86); color: #fff;
+    font-size: 13px; font-weight: 600; white-space: nowrap; letter-spacing: .02em;
+    pointer-events: none; opacity: 0; transition: opacity .15s ease;
+  }
+  .tour-link:hover .tour-link-name, .tour-link:focus-visible .tour-link-name { opacity: 1; z-index: 2; }
+  .tour-info { transform: translate(-50%, -50%); max-width: 280px; }
+  .tour-info-head {
+    display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border: 0; border-radius: 20px;
+    background: rgba(17, 24, 20, 0.82); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    white-space: nowrap;
+  }
+  .tour-info-head i {
+    display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+    background: #ef5350; font-style: normal; font-weight: 700; font-size: 13px;
+  }
+  .tour-info-body {
+    display: none; margin-top: 6px; padding: 10px 12px; border-radius: 10px;
+    background: rgba(250, 248, 242, 0.96); color: #253d37; font-size: 13px; line-height: 1.6;
+  }
+  .tour-info.is-open .tour-info-body { display: block; }
+
   /* GSES 360 Spot Card (Top-Right Floating Panel - GSES Style) */
   .gses-spot-card {
     position: fixed;
@@ -2979,6 +3019,7 @@ document.addEventListener('click', function(e) {
     transform: translateY(-1.5px);
     box-shadow: 0 6px 18px rgba(27, 122, 76, 0.45);
   }
+  .gses-btn-maps[hidden] { display: none !important; }
   .gses-btn-maps {
     padding: 10px 12px;
     border-radius: 10px;
@@ -4030,7 +4071,8 @@ document.addEventListener('click', function(e) {
 
 <script src="./vendor/qrcode.min.js"></script>
 <script src="./data/spots.js"></script>
-<script src="./campus-ui.js?v=2.13.16"></script>
-<script type="module" src="./campus-3d.js?v=2.13.16"></script>
+<script src="./data/tour.js"></script>
+<script src="./campus-ui.js?v=2.13.17"></script>
+<script type="module" src="./campus-3d.js?v=2.13.17"></script>
 </body>
 </html>
