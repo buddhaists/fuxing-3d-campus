@@ -116,6 +116,42 @@
   .busy { position: fixed; inset: 0; background: rgba(250,248,242,.75); z-index: 40; display: none; place-items: center; font-weight: 700; }
   .busy.show { display: grid; }
 
+  /* 左欄分頁：景點清單 / 360° 導覽照片 */
+  aside { overflow: hidden; }
+  .tabs { display: flex; border-bottom: 1px solid var(--line); flex: none; }
+  .tabs button { flex: 1; border: 0; background: #f4f1e8; padding: 9px 6px; font-weight: 700; color: var(--muted); border-bottom: 3px solid transparent; }
+  .tabs button.on { background: var(--panel); color: var(--ink); border-bottom-color: var(--sel); }
+  .tabs b { font-size: 11px; background: var(--accent); color: #fff; border-radius: 9px; padding: 0 6px; margin-left: 3px; }
+  .tabs b.warn { background: var(--warn); }
+  .pane { flex: 1; overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+  .pane[hidden] { display: none; }
+  .mini-seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .mini-seg button { flex: 1; border: 0; background: #fff; padding: 5px 4px; font-size: 12.5px; font-weight: 600; }
+  .mini-seg button.on { background: var(--accent); color: #fff; }
+  .tour-status { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .tour-status.new { color: var(--seal); font-weight: 600; }
+  ul.scenes { list-style: none; margin: 0; padding: 6px; display: flex; flex-direction: column; gap: 6px; }
+  ul.scenes li { display: grid; grid-template-columns: 74px 1fr; gap: 8px; padding: 6px; border: 1px solid var(--line); border-radius: 9px; cursor: pointer; background: #fff; }
+  ul.scenes li:hover { border-color: var(--accent); }
+  ul.scenes li.active { border-color: var(--sel); box-shadow: 0 0 0 2px rgba(16,185,129,.3); background: #f2fbf6; }
+  ul.scenes li.unmapped { background: #fffaf0; }
+  ul.scenes li.gone { background: #fdf2f0; }
+  ul.scenes .sc-thumb { width: 74px; height: 74px; border-radius: 6px; object-fit: cover; background: #e9e6dc; display: block; }
+  ul.scenes .sc-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  ul.scenes .sc-title { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  ul.scenes .sc-id { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  ul.scenes .sc-map { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ok); }
+  ul.scenes .sc-map.warn { color: var(--warn); } ul.scenes .sc-map.err { color: var(--seal); }
+  ul.scenes .sc-badge { font-size: 10px; font-weight: 700; background: var(--seal); color: #fff; border-radius: 4px; padding: 0 4px; margin-right: 4px; }
+  ul.scenes .sc-acts { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+  ul.scenes .sc-acts .btn { padding: 2px 7px; font-size: 11.5px; border-radius: 6px; }
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 6px; overflow: hidden; background: #e9e6dc; }
+  .strip img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+  .strip-cap { display: grid; grid-template-columns: repeat(4, 1fr); font-size: 10.5px; color: var(--muted); text-align: center; margin-top: 2px; }
+  .scene-links { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+  .scene-links button { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 8px; }
+  .scene-links button:hover { border-color: var(--accent); }
+
   @media (max-width: 980px) {
     main { grid-template-columns: 1fr; grid-template-rows: 220px 55vh auto; }
     aside { border-right: 0; border-bottom: 1px solid var(--line); }
@@ -135,6 +171,11 @@
 
 <main>
   <aside>
+    <div class="tabs" id="asideTabs">
+      <button type="button" data-tab="spots" class="on">📍 景點清單</button>
+      <button type="button" data-tab="tour" title="360fsps2026 導覽站的 360° 照片">🌐 360° 導覽照片<b id="tourCount"></b></button>
+    </div>
+    <div class="pane" id="spotsPane">
     <div class="list-tools">
       <input id="search" type="search" placeholder="搜尋景點名稱、區域、代號…">
       <button class="btn" id="addBtn" type="button">＋ 新增景點（再到地圖上點位置）</button>
@@ -147,6 +188,21 @@
       <div class="summary" id="summary"></div>
     </div>
     <ul class="spots" id="list"></ul>
+    </div>
+    <div class="pane" id="tourPane" hidden>
+      <div class="list-tools">
+        <input id="tourSearch" type="search" placeholder="搜尋照片名稱、場景代號、景點…">
+        <div class="mini-seg" id="tourFilter">
+          <button type="button" data-f="all" class="on">全部</button>
+          <button type="button" data-f="unmapped">未建景點</button>
+          <button type="button" data-f="mapped">已建景點</button>
+        </div>
+        <button class="btn" id="tourReload" type="button" title="重新讀取 360fsps2026 導覽站的 data.js">↻ 重新讀取導覽站</button>
+        <div class="tour-status" id="tourStatus">讀取導覽站中…</div>
+        <div class="bulk-hint">導覽站（Marzipano Tool）新增照片並上線後，按「重新讀取」就會出現在這裡；按「＋ 新增為景點」再到地圖上點位置。</div>
+      </div>
+      <ul class="scenes" id="sceneList"></ul>
+    </div>
   </aside>
 
   <div class="map-wrap" id="mapWrap">
@@ -236,6 +292,19 @@ let floorFilter = 'ALL';
 let showLabels = true;
 let addMode = false;
 
+// ---- 360fsps2026 導覽站（Marzipano）照片選單 ----
+const TOUR_PATH = 'data/tour.js';
+const TOUR_BASE = 'https://buddhaists.github.io/360fsps2026/';   // 須與 tools/sync-fsps-tour.mjs 的 BASE 相同
+let tourName = window.CAMPUS_TOUR?.name || '360FSPS2026';
+let tourScenes = window.CAMPUS_TOUR?.scenes || [];   // 目前顯示的場景（讀到導覽站後改為最新版）
+let tourPending = null;      // 導覽站與網站 data/tour.js 不同時，發布要寫入的新 data/tour.js 內容
+let tourDiff = { added: [], removed: [] };
+let tourLoaded = false;
+let selectedScene = null;    // 導覽照片清單中選取的場景 id
+let pendingScene = null;     // 「＋ 新增為景點」時，等待在地圖上點位置的場景
+let asideTab = 'spots';
+let tourFilter = 'all';
+
 // ---------------- 工具 ----------------
 const toast = (msg, ms = 2600) => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms); };
 const busy = (on, text = '處理中…') => { $('busyText').textContent = text; $('busy').classList.toggle('show', on); };
@@ -278,7 +347,69 @@ function buildSpotsJs(list) {
     + '// x: 東(+)西(-)  z: 南(+)北(-)  y: 1F=2.2 / 2F=6.8 / 3F=11.2（公尺）\n'
     + 'window.CAMPUS_360_SPOTS = ' + JSON.stringify(clean, null, 2) + ';\n';
 }
-const isDirty = () => JSON.stringify(spots) !== baseSpotsJson || pendingPhotos.size > 0 || deletedPhotoPaths.size > 0;
+const isDirty = () => JSON.stringify(spots) !== baseSpotsJson || pendingPhotos.size > 0 || deletedPhotoPaths.size > 0 || !!tourPending;
+
+// ---------------- 360fsps2026 導覽站資料（與 tools/sync-fsps-tour.mjs 相同的轉換，輸出格式須完全一致） ----------------
+const sceneFace = (id, f = 'f') => `${TOUR_BASE}tiles/${encodeURIComponent(id)}/1/${f}/0/0.jpg`;   // 第 1 層 512px 立方體面當縮圖
+const sceneById = id => tourScenes.find(sc => sc.id === id);
+const r4 = n => Math.round(n * 1e4) / 1e4;
+const cleanSceneName = n => n.replace(/^E\d+\s*/i, '').replace(/R\d{6,}(OK)?/gi, '').replace(/OK$/i, '')
+  .replace(/_+/g, ' ').replace(/\s+/g, ' ').trim();
+const stripHtml = h => String(h || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+function convertTourData(data) {
+  return data.scenes.map(sc => ({
+    id: sc.id,
+    name: sc.name,
+    title: cleanSceneName(sc.name),
+    faceSize: sc.faceSize,
+    levels: sc.levels,
+    view: [r4(sc.initialViewParameters.yaw), r4(sc.initialViewParameters.pitch), r4(sc.initialViewParameters.fov)],
+    links: (sc.linkHotspots || []).map(h => [h.target, r4(h.yaw), r4(h.pitch), r4(h.rotation || 0)]),
+    infos: (sc.infoHotspots || []).map(h => [r4(h.yaw), r4(h.pitch), stripHtml(h.title), stripHtml(h.text)])
+  }));
+}
+function buildTourJs(name, scenes) {
+  return '// 360fsps2026 Marzipano 導覽站場景資料（由 tools/sync-fsps-tour.mjs 自動產生，請勿手動修改）\n'
+    + `// 來源：${TOUR_BASE}data.js　圖磚：${TOUR_BASE}tiles/<id>/{z}/{f}/{y}/{x}.jpg\n`
+    + '// links: [目標場景, yaw, pitch, 箭頭旋轉]　infos: [yaw, pitch, 標題, 內文]（角度皆為弧度）\n'
+    + 'window.CAMPUS_TOUR = {\n'
+    + `  "name": ${JSON.stringify(name)},\n  "base": ${JSON.stringify(TOUR_BASE)},\n  "scenes": [\n`
+    + scenes.map(sc => '    ' + JSON.stringify(sc)).join(',\n') + '\n  ]\n};\n';
+}
+// 讀取導覽站最新 data.js，與網站目前的 data/tour.js 比較；有差異時發布會一併更新 data/tour.js
+async function refreshTour(manual = false) {
+  const st = $('tourStatus');
+  st.textContent = '讀取導覽站中…'; st.className = 'tour-status';
+  try {
+    const [liveRes, localRes] = await Promise.all([
+      fetch(`${TOUR_BASE}data.js?t=${Date.now()}`, { cache: 'no-store' }),
+      fetch(`./${TOUR_PATH}?t=${Date.now()}`, { cache: 'no-store' }).catch(() => null)
+    ]);
+    if (!liveRes.ok) throw new Error(`導覽站回應 ${liveRes.status}`);
+    const text = await liveRes.text();
+    const data = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));   // 只解析 JSON，不執行導覽站程式碼
+    const scenes = convertTourData(data);
+    const out = buildTourJs(data.name, scenes);
+    const localText = localRes && localRes.ok ? await localRes.text() : '';
+    const oldIds = new Set((window.CAMPUS_TOUR?.scenes || []).map(sc => sc.id));
+    const newIds = new Set(scenes.map(sc => sc.id));
+    tourDiff = { added: scenes.filter(sc => !oldIds.has(sc.id)), removed: [...oldIds].filter(id => !newIds.has(id)) };
+    tourName = data.name; tourScenes = scenes; tourLoaded = true;
+    tourPending = out !== localText ? out : null;
+    if (manual) toast(tourPending ? '已讀取導覽站：有新的變更，發布時會一併同步' : `已讀取導覽站：共 ${scenes.length} 張，與網站相同`);
+  } catch (err) {
+    tourLoaded = false;
+    st.textContent = `⚠ 無法讀取導覽站（${err.message}），先顯示網站內的 ${tourScenes.length} 個場景`; st.className = 'tour-status new';
+    if (manual) toast('讀取導覽站失敗：' + err.message, 5000);
+  }
+  renderAll();
+}
+function tourUsage() {   // 場景 id → 使用它的景點
+  const m = new Map();
+  for (const s of spots) if (s.tourScene) { if (!m.has(s.tourScene)) m.set(s.tourScene, []); m.get(s.tourScene).push(s); }
+  return m;
+}
+const guessFloor = name => { const m = /([123])\s*F/i.exec(name || ''); return m ? `${m[1]}F` : null; };
 
 // ---------------- GitHub 設定 ----------------
 function loadCfg() {
@@ -352,7 +483,7 @@ function renderList() {
     const name = document.createElement('span'); name.className = 'name'; name.textContent = s.name; name.title = `${s.name}（${s.group}）`;
     const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = s.floor;
     li.append(num, name, tag);
-    if (!hasLocalPhoto(s)) { const w = document.createElement('span'); w.className = 'warn'; w.textContent = '⚠'; w.title = '尚無自架照片（仍使用 Google 網址，可能失效）'; li.append(w); }
+    if (!hasLocalPhoto(s) && !s.tourScene) { const w = document.createElement('span'); w.className = 'warn'; w.textContent = '⚠'; w.title = '尚無自架照片（仍使用 Google 網址，可能失效）'; li.append(w); }
     if (baseMap.get(s.id) !== JSON.stringify(s) || pendingPhotos.has(s.id)) { const d = document.createElement('span'); d.className = 'dirty'; d.textContent = '●'; d.title = '尚未發布的修改'; li.append(d); }
     li.addEventListener('click', () => select(s.id, true));
     ul.append(li);
@@ -364,6 +495,108 @@ function renderList() {
   $('publishBtn').disabled = !dirty || !cfg.token;
   $('publishBtn').textContent = dirty ? '儲存並發布 ●' : '儲存並發布';
 }
+
+// ---------------- 360° 導覽照片清單 ----------------
+function renderTour() {
+  const usage = tourUsage();
+  const ids = new Set(tourScenes.map(sc => sc.id));
+  const unmapped = tourScenes.filter(sc => !usage.has(sc.id)).length;
+  const cnt = $('tourCount');
+  cnt.textContent = unmapped ? `${unmapped} 未建` : tourScenes.length;
+  cnt.className = unmapped || tourPending ? 'warn' : '';
+  if (tourLoaded || !$('tourStatus').classList.contains('new')) {
+    const st = $('tourStatus');
+    const parts = [`導覽站共 ${tourScenes.length} 張 · 已建景點 ${tourScenes.length - unmapped} · 未建 ${unmapped}`];
+    if (tourPending) {
+      const d = [tourDiff.added.length && `新增 ${tourDiff.added.length} 張`, tourDiff.removed.length && `移除 ${tourDiff.removed.length} 張`].filter(Boolean).join('、');
+      parts.push(`🆕 導覽站已更新${d ? `（${d}）` : '（箭頭或視角調整）'}，按「儲存並發布」會同步到網站`);
+    }
+    st.textContent = parts.join('\n'); st.style.whiteSpace = 'pre-line';
+    st.className = 'tour-status' + (tourPending ? ' new' : '');
+  }
+  if (asideTab !== 'tour') return;
+
+  const q = $('tourSearch').value.trim().toLowerCase();
+  const ul = $('sceneList'); ul.innerHTML = '';
+  const addedIds = new Set(tourDiff.added.map(sc => sc.id));
+  const items = tourScenes.map(sc => ({ sc, gone: false }));
+  for (const id of usage.keys()) if (!ids.has(id)) items.push({ sc: { id, name: id, title: id, links: [] }, gone: true });
+  const curScene = selectedScene || spotById(selectedId)?.tourScene;
+  for (const { sc, gone } of items) {
+    const used = usage.get(sc.id) || [];
+    if (tourFilter === 'unmapped' && used.length) continue;
+    if (tourFilter === 'mapped' && !used.length) continue;
+    if (q && !`${sc.name} ${sc.title} ${sc.id} ${used.map(s => `${s.num} ${s.name}`).join(' ')}`.toLowerCase().includes(q)) continue;
+    const li = document.createElement('li');
+    li.className = (sc.id === curScene ? 'active ' : '') + (gone ? 'gone' : used.length ? '' : 'unmapped');
+    const img = document.createElement('img'); img.className = 'sc-thumb'; img.loading = 'lazy'; img.alt = '';
+    if (!gone) img.src = sceneFace(sc.id);
+    const body = document.createElement('div'); body.className = 'sc-body';
+    const t = document.createElement('div'); t.className = 'sc-title'; t.title = sc.name;
+    if (addedIds.has(sc.id)) { const b = document.createElement('span'); b.className = 'sc-badge'; b.textContent = 'NEW'; t.append(b); }
+    t.append(sc.title || sc.name);
+    const idl = document.createElement('div'); idl.className = 'sc-id'; idl.textContent = sc.name === sc.title ? sc.id : `${sc.name} · ${sc.id}`;
+    const map = document.createElement('div');
+    if (gone) { map.className = 'sc-map err'; map.textContent = `⚠ 導覽站已移除此場景 → ${used.map(s => `${s.num}. ${s.name}`).join('、')}`; }
+    else if (used.length) { map.className = 'sc-map'; map.textContent = '📍 ' + used.map(s => `${s.num}. ${s.name}（${s.floor}）`).join('、'); map.title = map.textContent; }
+    else { map.className = 'sc-map warn'; map.textContent = '尚未建立景點'; }
+    const acts = document.createElement('div'); acts.className = 'sc-acts';
+    const mk = (label, cls, fn, title) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = label; if (title) b.title = title; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); acts.append(b); };
+    if (!gone && !used.length) mk('＋ 新增為景點', 'primary', () => startAddFromScene(sc), '到地圖上點一下位置，建立使用這張 360° 照片的景點');
+    if (used.length) {
+      mk('✎ 編輯', '', () => { selectedScene = sc.id; select(used[0].id, true); });
+      mk('解除對應', '', () => unlinkScene(sc.id), '景點保留，但不再使用這張導覽照片');
+      mk('🗑 刪除景點', 'danger', () => deleteSpot(used[0]));
+    }
+    body.append(t, idl, map, acts);
+    li.append(img, body);
+    li.addEventListener('click', () => openScene(sc.id));
+    ul.append(li);
+  }
+  if (!ul.children.length) ul.innerHTML = '<li style="display:block;cursor:default;color:var(--muted);text-align:center">沒有符合的照片</li>';
+}
+function openScene(id) {
+  const used = tourUsage().get(id) || [];
+  selectedScene = id;
+  if (used.length) { select(used[0].id, true); return; }
+  selectedId = null;
+  if (addMode) setAddMode(false);
+  renderAll();
+}
+function unlinkScene(id) {
+  const used = tourUsage().get(id) || [];
+  if (!used.length) return;
+  if (!confirm(`「${used.map(s => s.name).join('、')}」將不再使用導覽照片「${sceneById(id)?.title || id}」（景點本身保留，改用自架照片）。確定嗎？`)) return;
+  used.forEach(s => delete s.tourScene);
+  selectedScene = id; selectedId = null;
+  renderAll();
+  toast('已解除對應，記得按「儲存並發布」');
+}
+function startAddFromScene(sc) {
+  selectedScene = sc.id;
+  const f = guessFloor(sc.name);
+  if (f && floorFilter !== f) setFloor(f);
+  else if (!f && floorFilter === 'ALL') setFloor('1F');
+  setAddMode(true, sc);
+}
+$('asideTabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]'); if (!b) return;
+  asideTab = b.dataset.tab;
+  $('asideTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  $('spotsPane').hidden = asideTab !== 'spots'; $('tourPane').hidden = asideTab !== 'tour';
+  renderTour();
+});
+$('tourFilter').addEventListener('click', e => {
+  const b = e.target.closest('button[data-f]'); if (!b) return;
+  tourFilter = b.dataset.f;
+  $('tourFilter').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  renderTour();
+});
+$('tourSearch').addEventListener('input', renderTour);
+$('tourReload').onclick = () => {
+  if (tourPending && !confirm('重新讀取導覽站？（景點的修改不受影響）')) return;
+  refreshTour(true);
+};
 
 // ---------------- 地圖（平移 / 縮放 / 標示） ----------------
 const view = { s: 0.5, tx: 0, ty: 0 };
@@ -473,31 +706,47 @@ $('floorSeg').addEventListener('click', e => {
 });
 window.addEventListener('resize', () => applyView());
 
-function setAddMode(on) {
+function setAddMode(on, scene = null) {
   addMode = on;
+  pendingScene = on ? scene : null;
   mapWrap.classList.toggle('adding', on);
   $('addBtn').textContent = on ? '✕ 取消新增' : '＋ 新增景點（再到地圖上點位置）';
-  $('mapHint').textContent = on
+  $('mapHint').textContent = on && scene
+    ? `請在 ${floorFilter === 'ALL' ? '地圖' : floorFilter + ' 平面'}上點一下「${scene.title}」的拍攝位置（樓層不對請先切換）· Esc 取消`
+    : on
     ? (floorFilter === 'ALL' ? '請在地圖上點一下位置（未選樓層，預設為 1F；建議先切換樓層）· Esc 取消' : `請在 ${floorFilter} 平面上點一下新景點的位置 · Esc 取消`)
     : HINT_DEFAULT();
 }
 $('addBtn').onclick = () => setAddMode(!addMode);
+
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && addMode) setAddMode(false); });
 
 function createSpotAt(x, z) {
+  const sc = pendingScene;
   const maxNum = spots.reduce((m, s) => Math.max(m, s.num || 0), 0);
   let n = maxNum + 1; while (spotById(`spot-${n}`)) n++;
   const floor = floorFilter === 'ALL' ? '1F' : floorFilter;
   const sel = spotById(selectedId);
+  // 區域：沿用同樓層最近景點的區域
+  const near = spots.filter(o => o.floor === floor).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
   const s = {
-    id: `spot-${n}`, num: n, name: `新景點 ${n}`, group: sel ? sel.group : (spots[0]?.group || '校園景點'),
-    floor, x, y: FLOOR_Y[floor], z, thumb: '', panoUrl: '', externalUrl: '', desc: '', adjacentSpotIds: []
+    id: `spot-${n}`, num: n, name: sc ? sc.title : `新景點 ${n}`,
+    group: sc && near ? near.group : sel ? sel.group : (spots[0]?.group || '校園景點'),
+    floor, x, y: FLOOR_Y[floor], z, thumb: sc ? sceneFace(sc.id) : '', panoUrl: '', externalUrl: '', desc: '', adjacentSpotIds: []
   };
+  if (sc) {
+    s.tourScene = sc.id;
+    // 鄰近景點：導覽箭頭指向的場景若已有景點，自動勾選（雙向）
+    const usage = tourUsage();
+    const linked = [...new Set((sc.links || []).flatMap(l => (usage.get(l[0]) || []).map(o => o.id)))];
+    s.adjacentSpotIds = linked;
+    linked.forEach(id => { const o = spotById(id); if (o && !(o.adjacentSpotIds || []).includes(s.id)) o.adjacentSpotIds = [...(o.adjacentSpotIds || []), s.id]; });
+  }
   spots.push(s);
   setAddMode(false);
   if (floorFilter === 'ALL') setFloor(floor);
   select(s.id, false);
-  toast('已新增景點，請填寫名稱並上傳 360° 照片');
+  toast(sc ? `已用「${sc.title}」新增景點 ${s.id}，可再修改名稱、區域與說明` : '已新增景點，請填寫名稱並上傳 360° 照片');
   setTimeout(() => $('f_name')?.select(), 50);
 }
 
@@ -505,6 +754,7 @@ function createSpotAt(x, z) {
 function select(id, center) {
   selectedId = id;
   const sp = spotById(id);
+  selectedScene = sp?.tourScene || null;
   if (sp && floorFilter !== 'ALL' && sp.floor !== floorFilter) setFloor(sp.floor);   // 跟著切到該景點的樓層
   renderAll();
   const s = spotById(id);
@@ -520,6 +770,7 @@ function photoSrc(s) {
 function renderEditor() {
   const ed = $('editor');
   const s = spotById(selectedId);
+  if (!s && selectedScene) { renderScenePanel(selectedScene); return; }
   if (!s) { ed.innerHTML = '<div class="empty">在左側清單或地圖上選一個景點來編輯，<br>或按「＋ 新增景點」。</div>'; return; }
   const groups = [...new Set(spots.map(x => x.group))];
   const pend = pendingPhotos.get(s.id);
@@ -557,7 +808,7 @@ function renderEditor() {
       <label>360° 畫面內教室／處室資訊泡泡（點上方「＋ 點圖新增」後點擊全景圖位置）</label>
       <div class="info-list" id="f_infos"></div>
     </div>
-    <div class="field"><label for="f_tour">360° 導覽場景（360fsps2026 圖磚導覽；有設定時優先使用，可在實景中沿箭頭走動）</label><select id="f_tour"></select></div>
+    <div class="field"><label for="f_tour">360° 導覽場景（360fsps2026 圖磚導覽；有設定時優先使用，可在實景中沿箭頭走動）</label><select id="f_tour"></select><div id="f_tourStrip"></div></div>
     <div class="field"><label for="f_ext">Google 地圖連結（選填，照片無法載入時的備用按鈕）</label><input id="f_ext" type="url" placeholder="https://www.google.com/maps/…"></div>
     <div class="field"><label>鄰近景點（360° 畫面內方向箭頭與下方穿梭按鈕，依距離排序）</label><div class="adj" id="f_adj"></div></div>
     <div class="actions">
@@ -580,6 +831,7 @@ function renderEditor() {
   img.onerror = () => { img.removeAttribute('src'); if (!meta.isConnected) return; meta.textContent = '⚠ 目前的照片網址無法讀取，建議上傳自架照片'; meta.className = 'meta warn'; };
   if (pend) { meta.textContent = `新照片 ${pend.w}×${pend.h}（${(pend.full.size / 1048576).toFixed(1)} MB），發布後生效`; meta.className = 'meta'; }
   else if (hasLocalPhoto(s)) { meta.textContent = `自架照片：${s.localPano.split('?')[0]}`; meta.className = 'meta'; }
+  else if (s.tourScene && sceneById(s.tourScene)) { meta.textContent = '使用下方的 360° 導覽照片；自架照片為選填（導覽站無法連線時的備援）'; meta.className = 'meta'; }
   else { meta.textContent = '⚠ 尚無自架照片（目前使用 Google 網址，可能過期失效）'; meta.className = 'meta warn'; }
 
   // 在 2:1 全景預覽上即時繪製：正北紅線、綠色方向箭頭、藍色資訊泡泡
@@ -717,7 +969,7 @@ function renderEditor() {
   const usedBy = new Map(spots.filter(o => o.tourScene && o.id !== s.id).map(o => [o.tourScene, o]));
   const none = document.createElement('option'); none.value = ''; none.textContent = '（不使用，改用上方的 360° 照片）';
   tourSel.append(none);
-  for (const sc of (window.CAMPUS_TOUR?.scenes || [])) {
+  for (const sc of tourScenes) {
     const opt = document.createElement('option'); opt.value = sc.id;
     const u = usedBy.get(sc.id);
     opt.textContent = `${sc.title}（${sc.id}）${u ? `　← 已用於 ${u.num}. ${u.name}` : ''}`;
@@ -727,8 +979,12 @@ function renderEditor() {
     const opt = document.createElement('option'); opt.value = s.tourScene; opt.textContent = `⚠ ${s.tourScene}（導覽站已無此場景）`; tourSel.append(opt);
   }
   tourSel.value = s.tourScene || '';
+  const showStrip = () => { const box = $('f_tourStrip'); box.innerHTML = ''; if (s.tourScene && sceneById(s.tourScene)) box.append(sceneStrip(s.tourScene)); };
+  showStrip();
   tourSel.addEventListener('change', e => {
     if (e.target.value) s.tourScene = e.target.value; else delete s.tourScene;
+    selectedScene = s.tourScene || null;
+    showStrip();
     refreshAfterEdit();
   });
   $('f_floor').addEventListener('change', e => {
@@ -774,10 +1030,71 @@ function renderEditor() {
   $('f_delete').onclick = () => deleteSpot(s);
 }
 
+// 立方體的前、右、後、左四面排成一列，當作 360° 照片的預覽
+function sceneStrip(id) {
+  const wrap = document.createElement('div'); wrap.style.marginTop = '6px';
+  const strip = document.createElement('div'); strip.className = 'strip';
+  const cap = document.createElement('div'); cap.className = 'strip-cap';
+  for (const [f, label] of [['f', '前'], ['r', '右'], ['b', '後'], ['l', '左']]) {
+    const im = document.createElement('img'); im.loading = 'lazy'; im.alt = label; im.src = sceneFace(id, f); strip.append(im);
+    const c = document.createElement('span'); c.textContent = label; cap.append(c);
+  }
+  wrap.append(strip, cap);
+  return wrap;
+}
+
+// 選了一張尚未建立景點的導覽照片：顯示預覽與「新增為景點」「指定給既有景點」
+function renderScenePanel(id) {
+  const ed = $('editor');
+  const sc = sceneById(id);
+  if (!sc) { selectedScene = null; ed.innerHTML = '<div class="empty">導覽站已沒有這張照片。</div>'; return; }
+  const usage = tourUsage();
+  ed.innerHTML = `
+    <h2><span id="sp_title"></span> <code id="sp_id"></code></h2>
+    <div class="field"><label>360° 導覽照片預覽</label><div id="sp_strip"></div><div class="meta" id="sp_name" style="font-size:12px;color:var(--muted);margin-top:4px"></div></div>
+    <div class="field"><label>狀態</label><div class="photo meta warn" style="border-style:solid">此照片尚未建立景點，3D 校園中看不到它。</div></div>
+    <div class="actions" style="margin-top:0">
+      <button class="btn primary" type="button" id="sp_add">＋ 新增為景點（到地圖上點位置）</button>
+    </div>
+    <div class="field" style="margin-top:14px"><label for="sp_assign">或指定給既有景點（取代該景點原本的導覽照片）</label>
+      <select id="sp_assign"><option value="">— 選擇景點 —</option></select></div>
+    <div class="field"><label>這張照片的導覽箭頭可走到</label><div class="scene-links" id="sp_links"></div></div>
+    <div class="actions"><a class="btn" id="sp_open" target="_blank" rel="noopener" style="text-decoration:none">在導覽站開啟 ↗</a></div>`;
+  $('sp_title').textContent = sc.title; $('sp_id').textContent = sc.id;
+  $('sp_name').textContent = `原始名稱：${sc.name}` + (guessFloor(sc.name) ? `　（依名稱判斷為 ${guessFloor(sc.name)}）` : '');
+  $('sp_strip').append(sceneStrip(sc.id));
+  $('sp_open').href = TOUR_BASE;
+  $('sp_add').onclick = () => startAddFromScene(sc);
+  const sel = $('sp_assign');
+  const sorted = [...spots].sort((a, b) => (!!a.tourScene - !!b.tourScene) || a.num - b.num);
+  for (const o of sorted) {
+    const opt = document.createElement('option'); opt.value = o.id;
+    const cur = o.tourScene ? sceneById(o.tourScene) : null;
+    opt.textContent = `${o.num}. ${o.name}（${o.floor}）${o.tourScene ? `　目前：${cur ? cur.title : o.tourScene}` : '　尚無導覽照片'}`;
+    sel.append(opt);
+  }
+  sel.onchange = () => {
+    const o = spotById(sel.value); if (!o) return;
+    if (o.tourScene && !confirm(`「${o.name}」目前使用「${sceneById(o.tourScene)?.title || o.tourScene}」，要改成「${sc.title}」嗎？`)) { sel.value = ''; return; }
+    o.tourScene = sc.id;
+    select(o.id, true);
+    toast(`已把「${sc.title}」指定給「${o.name}」，記得按「儲存並發布」`);
+  };
+  const links = $('sp_links');
+  for (const [target] of sc.links || []) {
+    const t = sceneById(target); const used = usage.get(target) || [];
+    const b = document.createElement('button'); b.type = 'button';
+    b.textContent = `→ ${t ? t.title : target}` + (used.length ? `（📍 ${used[0].num}. ${used[0].name}）` : '（尚未建立景點）');
+    b.onclick = () => openScene(target);
+    links.append(b);
+  }
+  if (!links.children.length) links.textContent = '（沒有箭頭）';
+}
+
 let editTimer = null;
 function refreshAfterEdit(pinsToo = false) {
   if (pinsToo) renderPins();
-  clearTimeout(editTimer); editTimer = setTimeout(() => { renderList(); if (!pinsToo) renderPins(); }, 250);
+  clearTimeout(editTimer); editTimer = setTimeout(() => { renderList(); renderTour(); if (!pinsToo) renderPins(); }, 250);
 }
 
 function deleteSpot(s) {
@@ -792,6 +1109,7 @@ function deleteSpot(s) {
     if (s.thumb && s.thumb.startsWith('./pano/')) deletedPhotoPaths.add(s.thumb.replace(/^\.\//, '').split('?')[0]);
   }
   selectedId = null;
+  selectedScene = s.tourScene && !tourUsage().has(s.tourScene) ? s.tourScene : null;   // 導覽照片清單中，該照片回到「未建景點」
   renderAll();
   toast(`已刪除「${s.name}」，記得按「儲存並發布」`);
 }
@@ -918,7 +1236,7 @@ async function publish() {
   const added = spots.filter(s => !base.find(b => b.id === s.id)).length;
   const removed = base.filter(b => !spotById(b.id)).length;
   const changed = spots.filter(s => { const b = base.find(x => x.id === s.id); return b && JSON.stringify(b) !== JSON.stringify(s); }).length;
-  const summary = [added && `新增 ${added}`, changed && `修改 ${changed}`, removed && `刪除 ${removed}`, pendingPhotos.size && `照片 ${pendingPhotos.size} 張`].filter(Boolean).join('、');
+  const summary = [added && `新增 ${added}`, changed && `修改 ${changed}`, removed && `刪除 ${removed}`, pendingPhotos.size && `照片 ${pendingPhotos.size} 張`, tourPending && '同步 360° 導覽場景'].filter(Boolean).join('、');
   if (!confirm(`即將發布到 ${cfg.owner}/${cfg.repo}（${cfg.branch} 分支）：\n${summary || '資料更新'}\n\n網站約 1～10 分鐘後更新。確定發布？`)) return;
 
   busy(true, '檢查遠端版本…');
@@ -949,6 +1267,13 @@ async function publish() {
     // 3) 景點資料
     busy(true, '寫入景點資料…');
     tree.push({ path: DATA_PATH, mode: '100644', type: 'blob', content: buildSpotsJs(spots) });
+    // 3b) 導覽站有更新：一併寫入 data/tour.js（遠端內容已相同就略過）
+    const tourOut = tourPending;
+    if (tourOut) {
+      let remoteTour = '';
+      try { remoteTour = b64ToText((await gh(`/contents/${TOUR_PATH}?ref=${encodeURIComponent(cfg.branch)}`)).content); } catch {}
+      if (remoteTour !== tourOut) tree.push({ path: TOUR_PATH, mode: '100644', type: 'blob', content: tourOut });
+    }
     // 4) 刪除的照片（只刪除遠端實際存在的檔案）
     for (const path of deletedPhotoPaths) {
       try { await gh(`/contents/${path}?ref=${encodeURIComponent(cfg.branch)}`); tree.push({ path, mode: '100644', type: 'blob', sha: null }); } catch {}
@@ -972,6 +1297,10 @@ async function publish() {
     }
 
     pendingPhotos.forEach(p => URL.revokeObjectURL(p.url));
+    if (tourOut) {   // 已同步：以導覽站版本作為新的基準
+      window.CAMPUS_TOUR = { name: tourName, base: TOUR_BASE, scenes: tourScenes };
+      tourPending = null; tourDiff = { added: [], removed: [] };
+    }
     await loadData();
     toast('✓ 發布成功！網站約 1～10 分鐘後更新（必要時按 Ctrl+F5）', 6000);
   } catch (err) {
@@ -1009,7 +1338,7 @@ $('saveSettings').onclick = async () => {
 
 window.addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
-function renderAll() { renderList(); renderPins(); renderEditor(); refreshFloorBadge(); }
+function renderAll() { renderList(); renderTour(); renderPins(); renderEditor(); refreshFloorBadge(); }
 function refreshFloorBadge() { if (floorFilter !== 'ALL') $('floorBadge').innerHTML = `${floorFilter} 平面<small>${spots.filter(s => s.floor === floorFilter).length} 個景點</small>`; }
 $('search').addEventListener('input', renderList);
 
@@ -1018,6 +1347,7 @@ $('mapImg').addEventListener('load', () => { if (!view.fitted) { view.fitted = t
 if ($('mapImg').complete) { view.fitted = true; fitView(); }
 setFloor('1F');
 loadData();
+refreshTour();
 </script>
 </body>
 </html>
