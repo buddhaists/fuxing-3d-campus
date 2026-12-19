@@ -2,28 +2,6 @@
 // x: 東(+)西(-)  z: 南(+)北(-)  y: 1F=2.2 / 2F=6.8 / 3F=11.2（公尺）
 window.CAMPUS_360_SPOTS = [
   {
-    "id": "spot-12",
-    "num": 12,
-    "name": "復興路正門口與通學步道",
-    "group": "校門與戶外前庭",
-    "floor": "1F",
-    "px": 779.54,
-    "py": 321.5,
-    "x": 69.56,
-    "y": 2.2,
-    "z": 21.19,
-    "localPano": "./pano/spot-12.jpg?v=fsps2026",
-    "thumb": "./pano/thumbs/spot-12.jpg?v=fsps2026",
-    "tourScene": "0-e010",
-    "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9T8HGWFY3y7d4cHjDdhEkKrKYxQZTkUOw2igH4rnmKNktVGP8kGEnZvSNc5BgqUFChTjDPCao_1Y9bMYfMS76frEo_jGxX-4ubcHYCLZlkardvym0hwE_6iQmnL3sI2Ed8kPWrjWQ=w2048",
-    "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,340h,100t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDHtO6Y4wE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9T8HGWFY3y7d4cHjDdhEkKrKYxQZTkUOw2igH4rnmKNktVGP8kGEnZvSNc5BgqUFChTjDPCao_1Y9bMYfMS76frEo_jGxX-4ubcHYCLZlkardvym0hwE_6iQmnL3sI2Ed8kPWrjWQ%3Dw900-h600-k-no-pi-10-ya339-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
-    "desc": "復興路宏偉大門，通學綠色步道與寬闊正門迎賓景觀。",
-    "adjacentSpotIds": [
-      "spot-41",
-      "spot-37"
-    ]
-  },
-  {
     "id": "spot-37",
     "num": 37,
     "name": "復興路百年老榕綠廊與通學步道",
@@ -41,7 +19,6 @@ window.CAMPUS_360_SPOTS = [
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,240h,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH94WchAE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgpms-cs-s%2FAM4Q-U_QEnaJR_Q562qIlKNSup-UJuDUTK6aNKTftcieR6gEIno-ed-jbKT52JHfTd35NHqLnYBTyP4yZMGS6vUsVhOV1Pxvihk7TvGF2KhxqKb-yE_3JXmyOGWVhb5GFgRC2xVp720-%3Dw900-h600-k-no-pi0-ya240-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "校門北側茂密百年老榕樹形成的天然綠蔭走廊，通學步道綠意盎然。",
     "adjacentSpotIds": [
-      "spot-12",
       "spot-36",
       "spot-4"
     ]
@@ -157,7 +134,6 @@ window.CAMPUS_360_SPOTS = [
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,240h,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH94WceA!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgpms-cs-s%2FAM4Q-U-dTHDeoy489xz8mB37IG6oM624QOdTXkXkR9YBNgaacArCL7hXhf18YvtG-BXU6WIWwEYSPVmFXwJiJpVmbQvPtp9czOaz-wzwF85WUtnprtHg5EzCiZwhS7HsAhI5AN6k_z8U%3Dw900-h600-k-no-pi0-ya240-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "正門迎賓車道與綠樹環抱的停車廣場，通往東棟行政大樓。",
     "adjacentSpotIds": [
-      "spot-12",
       "spot-4",
       "spot-13",
       "spot-47"
@@ -190,11 +166,11 @@ window.CAMPUS_360_SPOTS = [
     "name": "學校舊南側門（興安街）",
     "group": "校門與戶外前庭",
     "floor": "1F",
-    "px": 657,
-    "py": 294.92,
-    "x": 37.7,
+    "px": 658.62,
+    "py": 309.38,
+    "x": 38.12,
     "y": 2.2,
-    "z": 14.28,
+    "z": 18.04,
     "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RVRWgohpuz8xD_SchXIb713C17dXEk0enKTIoGX-sc_kg55U93DYUMdcBdGfIE589gBqDIVkrsiz7A95rHzhVy_SKgpFaBJm3L1DCSJ8tBcLp3GJJsrmbyi9ViETxPHIlk6c7q=w400-h250-k-no",
     "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RVRWgohpuz8xD_SchXIb713C17dXEk0enKTIoGX-sc_kg55U93DYUMdcBdGfIE589gBqDIVkrsiz7A95rHzhVy_SKgpFaBJm3L1DCSJ8tBcLp3GJJsrmbyi9ViETxPHIlk6c7q=w2048",
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,180.89h,90.11t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDHtPaPIQ!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9RVRWgohpuz8xD_SchXIb713C17dXEk0enKTIoGX-sc_kg55U93DYUMdcBdGfIE589gBqDIVkrsiz7A95rHzhVy_SKgpFaBJm3L1DCSJ8tBcLp3GJJsrmbyi9ViETxPHIlk6c7q%3Dw900-h600-k-no-pi-0.11253999999999564-ya179.88747-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
@@ -1219,5 +1195,23 @@ window.CAMPUS_360_SPOTS = [
       "spot-26",
       "spot-27"
     ]
+  },
+  {
+    "id": "spot-63",
+    "num": 63,
+    "name": "新南側門",
+    "group": "校門與戶外前庭",
+    "floor": "1F",
+    "x": 68.35,
+    "y": 2.2,
+    "z": 20.59,
+    "thumb": "./pano/thumbs/spot-63.jpg?v=mxugy0pw",
+    "panoUrl": "",
+    "externalUrl": "",
+    "desc": "",
+    "adjacentSpotIds": [],
+    "localPano": "./pano/spot-63.jpg?v=mxugy0pw",
+    "px": 774.88,
+    "py": 319.19
   }
 ];
