@@ -24,7 +24,7 @@ window.addEventListener('unhandledrejection', e => {
 <meta name="theme-color" content="#faf8f2">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>復</text></svg>">
 <link rel="preload" as="image" href="./assets/campus_overview_preview.webp" type="image/webp">
-<link rel="preload" as="script" href="./campus-ui.js?v=2.12.126">
+<link rel="preload" as="script" href="./campus-ui.js?v=2.13.17">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -43,7 +43,7 @@ window.__updateProgress(15, '正在啟動三維校園引擎...');
 if ('serviceWorker' in navigator) {
   window.addEventListener('DOMContentLoaded', () => {
     window.__updateProgress(25, '校園核心樣式就緒...');
-    navigator.serviceWorker.register('./sw.js?v=2.12.126').then(reg => {
+    navigator.serviceWorker.register('./sw.js?v=2.13.17').then(reg => {
       reg.update();
     }).catch(() => {});
     navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -76,7 +76,7 @@ document.addEventListener('click', function(e) {
 </script>
 <!-- modulepreload 必須放在 importmap 之後，否則瀏覽器會在 import map 生效前解析 "three" 而失敗 -->
 <link rel="modulepreload" href="./vendor/three/three.module.js">
-<link rel="modulepreload" href="./campus-3d.js?v=2.12.126">
+<link rel="modulepreload" href="./campus-3d.js?v=2.13.17">
 <style>
   /* ==========================================================================
      PKU-3D ("燕园 · 循图，走进燕园") Editorial Design System
@@ -453,6 +453,126 @@ document.addEventListener('click', function(e) {
     border-color: #faf8f2;
     z-index: 22;
   }
+  .map-label .lm-lbl-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .map-label.has-floor-rooms {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 5px 10px 5px 7px;
+  }
+  .map-label .lm-lbl-rooms {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--muted);
+    max-width: 230px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-left: 25px;
+    line-height: 1.3;
+  }
+  .map-label.selected .lm-lbl-rooms {
+    color: rgba(250, 248, 242, 0.88);
+  }
+  .map-label.is-floor-dimmed {
+    opacity: 0.48;
+  }
+
+  /* 3D 游標 Hover 提示（參考 gses-campus-3d） */
+  .hover-tip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, calc(-100% - 14px));
+    pointer-events: none;
+    z-index: 42;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(22, 30, 27, 0.9);
+    color: #faf8f2;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 24px rgba(15, 23, 20, 0.28);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: nowrap;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hover-tip[hidden] {
+    display: none;
+  }
+  .hover-tip small {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: rgba(236, 238, 232, 0.78);
+    margin-top: 1px;
+  }
+
+  /* 校外主要道路浮動路名標籤（低彩度示意） */
+  .map-label.road-label {
+    pointer-events: none;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(250, 248, 242, 0.78);
+    color: #5c6660;
+    border: 1px solid rgba(92, 102, 96, 0.28);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    z-index: 2;
+  }
+  .map-label.road-label::after {
+    display: none;
+  }
+
+  /* 散步模式靠近 360° 景點自動彈出提示按鈕 */
+  .walk-360-prompt {
+    position: fixed;
+    left: 50%;
+    bottom: 98px;
+    transform: translateX(-50%);
+    z-index: 36;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(37, 61, 55, 0.94);
+    color: #faf8f2;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 10px 28px rgba(15, 23, 20, 0.38);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.16s ease, background 0.16s ease;
+  }
+  .walk-360-prompt:hover {
+    transform: translateX(-50%) translateY(-2px);
+    background: #2f6b4f;
+  }
+  .walk-360-prompt[hidden] {
+    display: none;
+  }
+  .walk-360-prompt .w360-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff6b6b;
+    box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.32);
+    flex-shrink: 0;
+  }
 
   /* ---- PKU-3D Three Floating Top Surfaces (`.topbar`) ---- */
   .topbar {
@@ -553,6 +673,126 @@ document.addEventListener('click', function(e) {
     color: #faf8f2;
     font-weight: 600;
   }
+  .modes-more-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .modes-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 196px;
+    padding: 6px;
+    border-radius: 10px;
+    background: var(--paper-glass);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 60;
+  }
+  .modes-dropdown[hidden] { display: none; }
+  .modes-dropdown .mode,
+  .modes-dropdown .mode-link {
+    width: 100%;
+    justify-content: flex-start;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .modes-dropdown .dropdown-sep {
+    height: 1px;
+    background: var(--line);
+    margin: 4px 6px;
+  }
+
+  /* 建築搜尋展開之樓層教室列 */
+  .building-matched-room {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: calc(100% - 14px);
+    margin: 2px 0 2px 14px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--line-soft);
+    background: var(--wash);
+    color: var(--ink);
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .building-matched-room:hover {
+    background: var(--paper);
+    border-color: var(--accent);
+  }
+  .building-matched-room .bmr-fl {
+    flex-shrink: 0;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #faf8f2;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  /* 360 景點卡「在這裡看得到」與建築卡「附近 360° 實景點」 */
+  .gses-spot-nearby {
+    margin: 8px 0 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .gses-spot-nearby[hidden] { display: none; }
+  .gses-spot-nearby-list,
+  .detail-360-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .gses-nearby-chip,
+  .detail-360-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--wash);
+    color: var(--ink);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .gses-nearby-chip:hover,
+  .detail-360-chip:hover {
+    background: var(--paper);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .detail-360-chip .d360-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #d9463e;
+    flex-shrink: 0;
+  }
+  .detail-360-section {
+    margin: 12px 0 10px;
+    padding: 10px 11px;
+    border-radius: 9px;
+    background: var(--wash);
+    border: 1px solid var(--line-soft);
+  }
+  .detail-360-section[hidden] { display: none; }
 
   .topbar-right-group {
     display: inline-flex;
@@ -2349,6 +2589,126 @@ document.addEventListener('click', function(e) {
   .pano-host:active {
     cursor: grabbing;
   }
+  /* 360° 環景空間方向箭頭與教室資訊泡泡（參考 360school） */
+  .pano-hotspots {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .pano-hs-link {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: auto;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    will-change: transform;
+    transform-origin: center center;
+  }
+  .pano-hs-link .hs-arrow {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(250, 248, 242, 0.92);
+    border: 2.5px solid #2f6b4f;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+    display: grid;
+    place-items: center;
+    transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+  .pano-hs-link .hs-arrow svg {
+    width: 22px;
+    height: 22px;
+  }
+  .pano-hs-link:hover .hs-arrow {
+    transform: scale(1.12);
+    background: #2f6b4f;
+    box-shadow: 0 8px 26px rgba(47, 107, 79, 0.55);
+  }
+  .pano-hs-link:hover .hs-arrow path {
+    fill: #faf8f2;
+  }
+  .pano-hs-link .hs-name {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(18, 28, 24, 0.84);
+    color: #faf8f2;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(6px);
+  }
+  .pano-hs-info {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: auto;
+    max-width: 240px;
+    will-change: transform;
+    z-index: 4;
+  }
+  .pano-hs-info-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px 5px 6px;
+    border-radius: 999px;
+    background: rgba(250, 248, 242, 0.95);
+    color: #1f332c;
+    border: 1.5px solid rgba(49, 91, 78, 0.55);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .pano-hs-info-head:hover {
+    transform: scale(1.04);
+    background: #ffffff;
+  }
+  .pano-hs-info-head i {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #255c8a;
+    color: #fff;
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .pano-hs-info-body {
+    display: none;
+    margin-top: 6px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(20, 28, 25, 0.92);
+    color: #f3f5f1;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.44);
+    backdrop-filter: blur(8px);
+    font-size: 12px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+  .pano-hs-info.is-open {
+    z-index: 8;
+  }
+  .pano-hs-info.is-open .pano-hs-info-body {
+    display: block;
+  }
   .pano-error {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5;
     width: min(440px, calc(100vw - 32px)); padding: 22px 24px; border-radius: 14px;
@@ -2915,6 +3275,7 @@ document.addEventListener('click', function(e) {
       </div>
     </div>
     <div class="scene-labels" id="sceneLabels" data-light="day"></div>
+    <div id="hoverTip" class="hover-tip" hidden></div>
     <svg id="plan" viewBox="-135 -70 275 165" role="img" aria-label="屏東縣復興國小 115學年度平面配置圖" hidden></svg>
   </main>
 
@@ -2931,9 +3292,16 @@ document.addEventListener('click', function(e) {
     <nav class="modes" id="modes" aria-label="視圖與圖資模式">
       <button type="button" class="mode is-active" data-mode="3d">三維校園</button>
       <button type="button" class="mode" data-mode="plan">平面布局</button>
-      <button type="button" class="mode" id="openPlanModalBtn">立面與實景圖庫</button>
-      <a class="mode-link" id="external-sat-link" href="https://www.google.com/maps/@22.6595,120.4858,280m/data=!3m1!1e3" target="_blank" rel="noreferrer">衛星地圖 ↗</a>
-      <a class="mode-link" id="external-map-link" href="https://www.openstreetmap.org/#map=18/22.6595/120.4858" target="_blank" rel="noreferrer">標準地圖 ↗</a>
+      <div class="modes-more-wrap">
+        <button type="button" class="mode" id="moreToolsBtn" aria-expanded="false" aria-controls="moreToolsMenu">更多工具 ▾</button>
+        <div id="moreToolsMenu" class="modes-dropdown" role="menu" hidden>
+          <button type="button" class="mode" id="openPlanModalBtn" role="menuitem">🖼️ 立面與實景圖庫</button>
+          <button type="button" class="mode" id="moreAboutBtn" role="menuitem">📐 建模依據與測繪說明</button>
+          <div class="dropdown-sep" role="separator"></div>
+          <a class="mode-link" id="external-sat-link" href="https://www.google.com/maps/@22.6595,120.4858,280m/data=!3m1!1e3" target="_blank" rel="noreferrer" role="menuitem">🛰️ 衛星地圖 ↗</a>
+          <a class="mode-link" id="external-map-link" href="https://www.openstreetmap.org/#map=18/22.6595/120.4858" target="_blank" rel="noreferrer" role="menuitem">🗺️ 標準地圖 ↗</a>
+        </div>
+      </div>
     </nav>
 
     <div class="topbar-right-group">
@@ -2961,7 +3329,7 @@ document.addEventListener('click', function(e) {
     <label class="plan-check" title="在 3D 樓層上顯示彩色教室隔間與分機標籤"><input type="checkbox" id="plan-show-rooms" checked /> 教室隔間</label>
     <label class="plan-check" title="在 3D 俯視中顯示校園步道動線與校門"><input type="checkbox" id="plan-show-paths" checked /> 步道網路</label>
     <label class="plan-check" title="切換 3D 樹木綠植顯示（取消勾選可清楚檢視 1F 走廊）"><input type="checkbox" id="plan-show-trees" checked /> 樹冠綠帶</label>
-    <label class="plan-check" title="疊加校園樹木資訊平臺之航照空拍圖（已依樹木普查座標對位），用來比對模型與實景"><input type="checkbox" id="plan-show-sat" /> 疊加空拍底圖</label>
+    <label class="plan-check" title="疊加 Google Earth 2026/10/4 衛星空拍圖（已精準對位至 3D 座標），用來比對模型與實景"><input type="checkbox" id="plan-show-sat" /> 疊加空拍底圖</label>
     <button type="button" class="plan-action-btn" id="plan-open-lightbox" title="彈窗檢視 5 張 115 學年度官方平面圖高解析原圖">🔍 原圖檢視</button>
     <button type="button" class="plan-action-btn" id="plan-download-btn" title="下載當前樓層平面布局圖">⬇ 下載圖紙</button>
   </div>
@@ -3090,9 +3458,14 @@ document.addEventListener('click', function(e) {
       <span class="gses-spot-360-tag">360° PANO</span>
     </div>
     <p id="gsesSpotDesc" class="gses-spot-desc"></p>
+
+    <div id="gsesSpotNearby" class="gses-spot-nearby" hidden>
+      <div class="gses-spot-adj-title">在這裡看得到（鄰近教室與建築）：</div>
+      <div id="gsesSpotNearbyList" class="gses-spot-nearby-list"></div>
+    </div>
     
     <div class="gses-spot-adj-section">
-      <div class="gses-spot-adj-title">鄰近可通往景點：</div>
+      <div class="gses-spot-adj-title">可以走到（鄰近 360° 景點）：</div>
       <div id="gsesSpotAdjList" class="gses-spot-adj-list"></div>
     </div>
 
@@ -3147,6 +3520,8 @@ document.addEventListener('click', function(e) {
     <button id="detail-expand" class="detail-expand-btn" type="button" aria-expanded="true" hidden>展開完整建築與教室介紹 ▾</button>
 
     <div id="detail-floors" class="detail-floors" hidden></div>
+
+    <div id="detail-360-spots" class="detail-360-section" hidden></div>
 
     <div class="detail-actions detail-ground-actions">
       <button id="walk-here" class="action" type="button">在附近步行 ↗</button>
@@ -3264,17 +3639,21 @@ document.addEventListener('click', function(e) {
     </div>
   </section>
 
-  <!-- First-Person Walk HUD (`#walk-hud`) & Touch D-Pad (`#walk-pad`) -->
+  <button id="walk360Prompt" class="walk-360-prompt" type="button" hidden></button>
+
+  <!-- First-Person Walk & Flight HUD (`#walk-hud`) & Touch D-Pad (`#walk-pad`) -->
   <div id="walk-hud" class="walk-hud" hidden>
-    <strong id="walk-mode" style="color:var(--accent)">自由漫遊</strong>
-    <span id="walk-distance">W A S D 移動 · Q / E 或 空白鍵 / C 垂直上下 · 拖曳環顧</span>
+    <strong id="walk-mode" style="color:var(--accent)">地面步行</strong>
+    <span id="walk-location" style="padding:2px 8px;border-radius:999px;background:var(--wash);color:var(--ink);font-weight:600;font-size:12px;">校園戶外地面</span>
+    <span id="walk-distance">WASD 移動 · ←/→ 轉向 · 點畫面鎖定滑鼠或拖曳環顧 · Shift 加速</span>
     <div class="walk-floor-shortcuts" style="display:inline-flex;gap:4px;margin:0 4px;">
       <button type="button" id="walk-floor-1f" style="background:var(--wash);color:var(--ink);border:1px solid var(--line);">1F</button>
       <button type="button" id="walk-floor-2f" style="background:var(--wash);color:var(--ink);border:1px solid var(--line);">2F</button>
       <button type="button" id="walk-floor-3f" style="background:var(--wash);color:var(--ink);border:1px solid var(--line);">3F</button>
     </div>
+    <button id="walk-toggle-fly" type="button" style="background:var(--accent)" title="按 F 鍵在地面步行與自由飛行之間切換">飛行 (F)</button>
     <button id="walk-pause" type="button" style="background:var(--accent)" hidden>暫停步行</button>
-    <button id="walk-exit" type="button">退出步行 (Esc)</button>
+    <button id="walk-exit" type="button">退出 (Esc)</button>
   </div>
 
   <div id="walk-joy" class="walk-joy" aria-label="步行搖桿：拖曳控制前進方向與速度" hidden><div id="walk-joy-knob" class="walk-joy-knob"></div></div>
@@ -3283,8 +3662,8 @@ document.addEventListener('click', function(e) {
     <button type="button" data-move="left" aria-label="左移">←</button>
     <button type="button" data-move="backward" aria-label="後退">↓</button>
     <button type="button" data-move="right" aria-label="右移">→</button>
-    <button type="button" data-move="up" aria-label="上升" style="background:var(--accent);color:#fff;">▲上</button>
-    <button type="button" data-move="down" aria-label="下降" style="background:var(--seal);color:#fff;">▼下</button>
+    <button type="button" data-move="up" aria-label="上升" style="background:var(--accent);color:#fff;" hidden>▲上</button>
+    <button type="button" data-move="down" aria-label="下降" style="background:var(--seal);color:#fff;" hidden>▼下</button>
   </div>
 
   <!-- Bottom-Right Collapsible Radar Minimap -->
@@ -3294,13 +3673,14 @@ document.addEventListener('click', function(e) {
       <span id="minimapChevron">▾</span>
     </div>
     <div class="minimap-body">
-      <svg class="minimap-svg" id="minimapSvg" viewBox="-125 -65 255 155" aria-label="校園平面位置小地圖"></svg>
+      <svg class="minimap-svg" id="minimapSvg" viewBox="-132 -88 258 160" aria-label="校園平面位置小地圖"></svg>
     </div>
   </div>
 
   <!-- Bottom-Right Map Controls (`#map-controls`, PKU-3D Style) -->
   <div class="map-controls" id="map-controls" aria-label="地圖控制">
-    <button id="walk-start" type="button" title="第一人稱地面步行模式">步行</button>
+    <button id="walk-start" type="button" title="第一人稱地面步行模式（按 WASD 也可直接進入）">步行</button>
+    <button id="fly-start" type="button" title="自由飛行鳥瞰模式（按 F 鍵切換）">飛行</button>
     <button id="compassBtn" type="button" title="對齊正北視角 (N)">
       <svg id="compassSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" style="transition:transform 0.08s linear">
         <polygon points="12,3 16,13 12,11 8,13" fill="var(--seal)"/>
@@ -3479,9 +3859,9 @@ document.addEventListener('click', function(e) {
             <img src="./tex/campus_plan.jpg" alt="115學年度復興國小平面圖">
             <span>115學年度 校園平面配置圖（點擊放大檢視）</span>
           </div>
-          <div class="photo-card" style="aspect-ratio:16/10" onclick="window.openLightbox('./tex/aerial_map.jpg','Google Maps 衛星立體空拍圖與太陽能光電屋頂')">
+          <div class="photo-card" style="aspect-ratio:16/10" onclick="window.openLightbox('./tex/aerial_map.jpg','Google Earth 2026/10/4 衛星空拍圖與太陽能光電屋頂')">
             <img src="./tex/aerial_map.jpg" alt="復興國小衛星空拍圖">
-            <span>Google Maps 衛星立體空拍圖（點擊放大檢視）</span>
+            <span>Google Earth 衛星空拍圖（2026/10/4，點擊放大檢視）</span>
           </div>
         </div>
         <h4 style="margin:0 0 10px;font-size:13.5px;color:var(--accent)">校園建築實景對照相簿（點擊照片可全螢幕放大）</h4>
@@ -3662,6 +4042,7 @@ document.addEventListener('click', function(e) {
     </div>
   </div>
   <div id="panoHost" class="pano-host">
+    <div id="panoHotspots" class="pano-hotspots"></div>
     <div id="panoLoading" class="pano-loading">
       <div class="pano-spinner"></div>
       <p>正在串流加載 360° 高解析實景環景照片...</p>
@@ -3691,7 +4072,7 @@ document.addEventListener('click', function(e) {
 <script src="./vendor/qrcode.min.js"></script>
 <script src="./data/spots.js"></script>
 <script src="./data/tour.js"></script>
-<script src="./campus-ui.js?v=2.12.126"></script>
-<script type="module" src="./campus-3d.js?v=2.12.126"></script>
+<script src="./campus-ui.js?v=2.13.17"></script>
+<script type="module" src="./campus-3d.js?v=2.13.17"></script>
 </body>
 </html>
