@@ -84,7 +84,8 @@ window.CAMPUS_360_SPOTS = [
     "desc": "高聳茂密的大榕樹下，綠意清幽的校園前庭景致。",
     "adjacentSpotIds": [
       "spot-4",
-      "spot-36"
+      "spot-36",
+      "spot-49"
     ]
   },
   {
@@ -127,7 +128,8 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-16",
       "spot-38",
-      "spot-17"
+      "spot-17",
+      "spot-47"
     ]
   },
   {
@@ -149,7 +151,9 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-37",
       "spot-6",
-      "spot-4"
+      "spot-4",
+      "spot-49",
+      "spot-50"
     ]
   },
   {
@@ -193,7 +197,8 @@ window.CAMPUS_360_SPOTS = [
       "spot-12",
       "spot-4",
       "spot-16",
-      "spot-13"
+      "spot-13",
+      "spot-47"
     ]
   },
   {
@@ -239,6 +244,72 @@ window.CAMPUS_360_SPOTS = [
     ]
   },
   {
+    "id": "spot-47",
+    "num": 47,
+    "name": "復興路正門南側小門",
+    "group": "校門與戶外前庭",
+    "floor": "1F",
+    "px": 962.0,
+    "py": 305.38,
+    "x": 117.0,
+    "y": 2.2,
+    "z": 17.0,
+    "localPano": "./pano/spot-47.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-47.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "正門南側通學小門與復興路轉角人行道，「選擇復興 家長安心」看板迎接上下學學童。",
+    "adjacentSpotIds": [
+      "spot-41",
+      "spot-20",
+      "spot-8"
+    ]
+  },
+  {
+    "id": "spot-49",
+    "num": 49,
+    "name": "前庭有機農場",
+    "group": "校門與戶外前庭",
+    "floor": "1F",
+    "px": 835.08,
+    "py": 61.15,
+    "x": 84.0,
+    "y": 2.2,
+    "z": -46.5,
+    "localPano": "./pano/spot-49.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-49.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "東側車道旁的有機農場菜圃，學童親手栽種、觀察作物生長。",
+    "adjacentSpotIds": [
+      "spot-50",
+      "spot-36",
+      "spot-6"
+    ]
+  },
+  {
+    "id": "spot-50",
+    "num": 50,
+    "name": "前庭車道往停車場",
+    "group": "校門與戶外前庭",
+    "floor": "1F",
+    "px": 800.46,
+    "py": 63.08,
+    "x": 75.0,
+    "y": 2.2,
+    "z": -46.0,
+    "localPano": "./pano/spot-50.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-50.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "東棟北端車道，一側是有機農場，向西通往校內停車棚。",
+    "adjacentSpotIds": [
+      "spot-49",
+      "spot-36",
+      "spot-52"
+    ]
+  },
+  {
     "id": "spot-1",
     "num": 1,
     "name": "中庭幾何花磚廣場（北向視角）",
@@ -257,7 +328,8 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-10",
       "spot-21",
-      "spot-35"
+      "spot-35",
+      "spot-57"
     ]
   },
   {
@@ -280,7 +352,9 @@ window.CAMPUS_360_SPOTS = [
       "spot-1",
       "spot-21",
       "spot-29",
-      "spot-35"
+      "spot-35",
+      "spot-57",
+      "spot-59"
     ]
   },
   {
@@ -301,7 +375,8 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-1",
       "spot-10",
-      "spot-29"
+      "spot-29",
+      "spot-58"
     ]
   },
   {
@@ -322,7 +397,9 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-10",
       "spot-21",
-      "spot-35"
+      "spot-35",
+      "spot-51",
+      "spot-56"
     ]
   },
   {
@@ -343,7 +420,8 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-32",
       "spot-9",
-      "spot-35"
+      "spot-35",
+      "spot-54"
     ]
   },
   {
@@ -364,7 +442,75 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-29",
       "spot-10",
-      "spot-3"
+      "spot-3",
+      "spot-54"
+    ]
+  },
+  {
+    "id": "spot-54",
+    "num": 54,
+    "name": "南棟 3F 走廊眺望愛悅樓",
+    "group": "中庭花園與愛悅樓",
+    "floor": "3F",
+    "px": 581.23,
+    "py": 245.77,
+    "x": 18.0,
+    "y": 11.2,
+    "z": 1.5,
+    "localPano": "./pano/spot-54.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-54.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "南棟三樓走廊正對中庭，愛悅樓紅色招牌與黃色陽台一覽無遺。",
+    "adjacentSpotIds": [
+      "spot-3",
+      "spot-14",
+      "spot-35",
+      "spot-59"
+    ]
+  },
+  {
+    "id": "spot-55",
+    "num": 55,
+    "name": "北棟 3F 走廊眺望中庭",
+    "group": "中庭花園與愛悅樓",
+    "floor": "3F",
+    "px": 581.23,
+    "py": 109.23,
+    "x": 18.0,
+    "y": 11.2,
+    "z": -34.0,
+    "localPano": "./pano/spot-55.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-55.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "北棟（愛悅樓）三樓樓梯口旁走廊，越過粉紅欄杆俯瞰中庭與南棟。",
+    "adjacentSpotIds": [
+      "spot-32",
+      "spot-9",
+      "spot-25"
+    ]
+  },
+  {
+    "id": "spot-57",
+    "num": 57,
+    "name": "西棟有樂樓前廣場",
+    "group": "中庭花園與愛悅樓",
+    "floor": "1F",
+    "px": 458.15,
+    "py": 186.15,
+    "x": -14.0,
+    "y": 2.2,
+    "z": -14.0,
+    "localPano": "./pano/spot-57.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-57.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "中庭西側花磚廣場，正面為西棟「有樂樓」，北側可見愛悅樓。",
+    "adjacentSpotIds": [
+      "spot-1",
+      "spot-10",
+      "spot-59"
     ]
   },
   {
@@ -385,7 +531,8 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-3",
       "spot-31",
-      "spot-32"
+      "spot-32",
+      "spot-55"
     ]
   },
   {
@@ -407,7 +554,9 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-41",
       "spot-28",
-      "spot-22"
+      "spot-22",
+      "spot-60",
+      "spot-61"
     ]
   },
   {
@@ -428,7 +577,9 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-15",
       "spot-43",
-      "spot-34"
+      "spot-34",
+      "spot-54",
+      "spot-59"
     ]
   },
   {
@@ -491,7 +642,8 @@ window.CAMPUS_360_SPOTS = [
     "desc": "最高三樓圓拱觀景走廊，居高臨下俯瞰整個大操場與綜合球場全景。",
     "adjacentSpotIds": [
       "spot-43",
-      "spot-9"
+      "spot-9",
+      "spot-62"
     ]
   },
   {
@@ -513,7 +665,9 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-13",
       "spot-22",
-      "spot-38"
+      "spot-38",
+      "spot-48",
+      "spot-51"
     ]
   },
   {
@@ -534,7 +688,8 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-9",
       "spot-32",
-      "spot-1"
+      "spot-1",
+      "spot-58"
     ]
   },
   {
@@ -555,7 +710,8 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-3",
       "spot-9",
-      "spot-31"
+      "spot-31",
+      "spot-55"
     ]
   },
   {
@@ -575,7 +731,164 @@ window.CAMPUS_360_SPOTS = [
     "desc": "三樓標誌性連續圓拱造型，極目遠眺屏東市南向景觀。",
     "adjacentSpotIds": [
       "spot-27",
-      "spot-14"
+      "spot-14",
+      "spot-48"
+    ]
+  },
+  {
+    "id": "spot-48",
+    "num": 48,
+    "name": "東棟 2F 走廊眺望正門",
+    "group": "大樓穿堂與走廊",
+    "floor": "2F",
+    "px": 771.62,
+    "py": 170.77,
+    "x": 67.5,
+    "y": 6.8,
+    "z": -18.0,
+    "localPano": "./pano/spot-48.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-48.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "東棟二樓東側走廊憑欄遠眺前庭草坪、迎賓廣場與復興路正門。",
+    "adjacentSpotIds": [
+      "spot-56",
+      "spot-43",
+      "spot-28",
+      "spot-52"
+    ]
+  },
+  {
+    "id": "spot-51",
+    "num": 51,
+    "name": "東棟穿堂往中庭出口",
+    "group": "大樓穿堂與走廊",
+    "floor": "1F",
+    "px": 729.31,
+    "py": 207.31,
+    "x": 56.5,
+    "y": 2.2,
+    "z": -8.5,
+    "localPano": "./pano/spot-51.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-51.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "東棟穿堂西側出口，「READ」閱讀列車展示牆旁，步下台階即是中庭花磚廣場與遊戲場。",
+    "adjacentSpotIds": [
+      "spot-29",
+      "spot-28",
+      "spot-56"
+    ]
+  },
+  {
+    "id": "spot-52",
+    "num": 52,
+    "name": "東棟北側 2F 走廊眺望中庭",
+    "group": "大樓穿堂與走廊",
+    "floor": "2F",
+    "px": 721.62,
+    "py": 124.62,
+    "x": 54.5,
+    "y": 6.8,
+    "z": -30.0,
+    "localPano": "./pano/spot-52.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-52.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "東棟北段二樓轉角走廊，俯瞰中庭遊戲場與南棟。",
+    "adjacentSpotIds": [
+      "spot-56",
+      "spot-25",
+      "spot-48"
+    ]
+  },
+  {
+    "id": "spot-53",
+    "num": 53,
+    "name": "東棟 3F 南側走廊眺望中庭",
+    "group": "大樓穿堂與走廊",
+    "floor": "3F",
+    "px": 721.62,
+    "py": 247.69,
+    "x": 54.5,
+    "y": 11.2,
+    "z": 2.0,
+    "localPano": "./pano/spot-53.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-53.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "東棟南段三樓走廊，沿欄杆望向中庭與遠方的愛悅樓。",
+    "adjacentSpotIds": [
+      "spot-33",
+      "spot-60",
+      "spot-45",
+      "spot-58"
+    ]
+  },
+  {
+    "id": "spot-56",
+    "num": 56,
+    "name": "東棟 2F 走廊眺望中庭",
+    "group": "大樓穿堂與走廊",
+    "floor": "2F",
+    "px": 735.08,
+    "py": 170.77,
+    "x": 58.0,
+    "y": 6.8,
+    "z": -18.0,
+    "localPano": "./pano/spot-56.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-56.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "東棟二樓走廊，俯瞰中庭花磚廣場、兒童遊戲場與愛悅樓。",
+    "adjacentSpotIds": [
+      "spot-48",
+      "spot-29",
+      "spot-51"
+    ]
+  },
+  {
+    "id": "spot-58",
+    "num": 58,
+    "name": "南棟 3F 東側走廊",
+    "group": "大樓穿堂與走廊",
+    "floor": "3F",
+    "px": 673.54,
+    "py": 251.54,
+    "x": 42.0,
+    "y": 11.2,
+    "z": 3.0,
+    "localPano": "./pano/spot-58.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-58.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "南棟三樓東段樓梯旁走廊，俯瞰中庭遊戲場與愛悅樓。",
+    "adjacentSpotIds": [
+      "spot-31",
+      "spot-53",
+      "spot-21"
+    ]
+  },
+  {
+    "id": "spot-59",
+    "num": 59,
+    "name": "南棟 3F 西側走廊",
+    "group": "大樓穿堂與走廊",
+    "floor": "3F",
+    "px": 504.31,
+    "py": 245.77,
+    "x": -2.0,
+    "y": 11.2,
+    "z": 1.5,
+    "localPano": "./pano/spot-59.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-59.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "南棟三樓西段樓梯口與洗手台，眺望中庭與愛悅樓西翼。",
+    "adjacentSpotIds": [
+      "spot-14",
+      "spot-10",
+      "spot-54"
     ]
   },
   {
@@ -641,7 +954,10 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-22",
       "spot-30",
-      "spot-13"
+      "spot-13",
+      "spot-53",
+      "spot-60",
+      "spot-61"
     ]
   },
   {
@@ -661,7 +977,9 @@ window.CAMPUS_360_SPOTS = [
     "desc": "配備最新觸控大螢幕與平板電腦，進行科技創新與程式創客課程。",
     "adjacentSpotIds": [
       "spot-9",
-      "spot-34"
+      "spot-34",
+      "spot-53",
+      "spot-60"
     ]
   },
   {
@@ -682,7 +1000,8 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-14",
       "spot-33",
-      "spot-13"
+      "spot-13",
+      "spot-61"
     ]
   },
   {
@@ -703,6 +1022,50 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-46",
       "spot-19"
+    ]
+  },
+  {
+    "id": "spot-60",
+    "num": 60,
+    "name": "圖書室櫃檯與開架書區",
+    "group": "圖書館與特色教室",
+    "floor": "2F",
+    "px": 748.54,
+    "py": 261.15,
+    "x": 61.5,
+    "y": 6.8,
+    "z": 5.5,
+    "localPano": "./pano/spot-60.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-60.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "圖書室借還書櫃檯與開架書區，位於共讀站左側動線。",
+    "adjacentSpotIds": [
+      "spot-45",
+      "spot-13",
+      "spot-33"
+    ]
+  },
+  {
+    "id": "spot-61",
+    "num": 61,
+    "name": "圖書室閱讀坐墊區",
+    "group": "圖書館與特色教室",
+    "floor": "2F",
+    "px": 760.08,
+    "py": 288.08,
+    "x": 64.5,
+    "y": 6.8,
+    "z": 12.5,
+    "localPano": "./pano/spot-61.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-61.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "圖書室階梯式閱讀坐墊區與書牆，適合班級共讀與說故事活動。",
+    "adjacentSpotIds": [
+      "spot-34",
+      "spot-13",
+      "spot-45"
     ]
   },
   {
@@ -744,7 +1107,8 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-11",
       "spot-42",
-      "spot-18"
+      "spot-18",
+      "spot-47"
     ]
   },
   {
@@ -829,7 +1193,9 @@ window.CAMPUS_360_SPOTS = [
     "desc": "深受小朋友喜愛的安全共融遊具、攀爬架與彩色溜滑梯園地。",
     "adjacentSpotIds": [
       "spot-7",
-      "spot-26"
+      "spot-26",
+      "spot-52",
+      "spot-55"
     ]
   },
   {
@@ -849,7 +1215,8 @@ window.CAMPUS_360_SPOTS = [
     "desc": "北側綠能遮陽自行車停車棚與校園原生植物生態觀察區。",
     "adjacentSpotIds": [
       "spot-25",
-      "spot-7"
+      "spot-7",
+      "spot-62"
     ]
   },
   {
@@ -889,7 +1256,8 @@ window.CAMPUS_360_SPOTS = [
     "desc": "南側圍牆旁高大樹木形成的林蔭休閒步道。",
     "adjacentSpotIds": [
       "spot-24",
-      "spot-46"
+      "spot-46",
+      "spot-62"
     ]
   },
   {
@@ -911,6 +1279,28 @@ window.CAMPUS_360_SPOTS = [
       "spot-5",
       "spot-19",
       "spot-40"
+    ]
+  },
+  {
+    "id": "spot-62",
+    "num": 62,
+    "name": "運動場北側機車棚步道",
+    "group": "操場球場與遊戲區",
+    "floor": "1F",
+    "px": 388.92,
+    "py": 24.62,
+    "x": -32.0,
+    "y": 2.2,
+    "z": -56.0,
+    "localPano": "./pano/spot-62.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-62.jpg?v=fsps2026",
+    "panoUrl": "",
+    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
+    "desc": "運動場北側林蔭步道與機車棚，一旁可眺望田徑場。",
+    "adjacentSpotIds": [
+      "spot-40",
+      "spot-26",
+      "spot-27"
     ]
   }
 ];
