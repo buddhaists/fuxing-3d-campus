@@ -667,7 +667,7 @@ window.CAMPUS_360_SPOTS = [
   {
     "id": "spot-43",
     "num": 43,
-    "name": "3F 景觀圓拱俯瞰南校園",
+    "name": "3F 眺望東方",
     "group": "大樓穿堂與走廊",
     "floor": "3F",
     "px": 768.23,
