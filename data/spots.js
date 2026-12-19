@@ -675,7 +675,7 @@ window.CAMPUS_360_SPOTS = [
     "x": 66.62,
     "y": 11.2,
     "z": -7.86,
-    "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SS9PkmIA7UNCpTlhydjtGpE5FZoBT2HhDK_FAhvuiijOnt_UdXMTHKLNvk5XH5BVu0bntp4VD8Z_TMbVeemHryCOgoYnKxUIDRyylceaqgPAVL-RQ2KSkpaEpYBmdLa5FxlURW=w400-h250-k-no",
+    "thumb": "./pano/thumbs/spot-43.jpg?v=mxuhepr8",
     "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SS9PkmIA7UNCpTlhydjtGpE5FZoBT2HhDK_FAhvuiijOnt_UdXMTHKLNvk5XH5BVu0bntp4VD8Z_TMbVeemHryCOgoYnKxUIDRyylceaqgPAVL-RQ2KSkpaEpYBmdLa5FxlURW=w2048",
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,300h,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDHso74Wg!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9SS9PkmIA7UNCpTlhydjtGpE5FZoBT2HhDK_FAhvuiijOnt_UdXMTHKLNvk5XH5BVu0bntp4VD8Z_TMbVeemHryCOgoYnKxUIDRyylceaqgPAVL-RQ2KSkpaEpYBmdLa5FxlURW%3Dw900-h600-k-no-pi0-ya299-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "三樓標誌性連續圓拱造型，極目遠眺屏東市南向景觀。",
@@ -683,7 +683,8 @@ window.CAMPUS_360_SPOTS = [
       "spot-27",
       "spot-14",
       "spot-48"
-    ]
+    ],
+    "localPano": "./pano/spot-43.jpg?v=mxuhepr8"
   },
   {
     "id": "spot-48",
