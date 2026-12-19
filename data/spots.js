@@ -171,7 +171,7 @@ window.CAMPUS_360_SPOTS = [
     "x": 38.12,
     "y": 2.2,
     "z": 18.04,
-    "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RVRWgohpuz8xD_SchXIb713C17dXEk0enKTIoGX-sc_kg55U93DYUMdcBdGfIE589gBqDIVkrsiz7A95rHzhVy_SKgpFaBJm3L1DCSJ8tBcLp3GJJsrmbyi9ViETxPHIlk6c7q=w400-h250-k-no",
+    "thumb": "./pano/thumbs/spot-24.jpg?v=mxuh0kii",
     "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RVRWgohpuz8xD_SchXIb713C17dXEk0enKTIoGX-sc_kg55U93DYUMdcBdGfIE589gBqDIVkrsiz7A95rHzhVy_SKgpFaBJm3L1DCSJ8tBcLp3GJJsrmbyi9ViETxPHIlk6c7q=w2048",
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,180.89h,90.11t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDHtPaPIQ!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9RVRWgohpuz8xD_SchXIb713C17dXEk0enKTIoGX-sc_kg55U93DYUMdcBdGfIE589gBqDIVkrsiz7A95rHzhVy_SKgpFaBJm3L1DCSJ8tBcLp3GJJsrmbyi9ViETxPHIlk6c7q%3Dw900-h600-k-no-pi-0.11253999999999564-ya179.88747-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "南側興安街出入口，可經由興學樓穿堂直通校園核心中庭。",
@@ -179,7 +179,8 @@ window.CAMPUS_360_SPOTS = [
       "spot-17",
       "spot-15",
       "spot-40"
-    ]
+    ],
+    "localPano": "./pano/spot-24.jpg?v=mxuh0kii"
   },
   {
     "id": "spot-47",
