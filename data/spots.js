@@ -328,11 +328,11 @@ window.CAMPUS_360_SPOTS = [
     "name": "中庭愛悅樓前拱門廣場",
     "group": "中庭花園與愛悅樓",
     "floor": "1F",
-    "px": 726.5,
-    "py": 201.92,
-    "x": 55.77,
+    "px": 713.19,
+    "py": 218.42,
+    "x": 52.31,
     "y": 2.2,
-    "z": -9.9,
+    "z": -5.61,
     "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SKHvnzeWz6vCs7iUgHHEbyGG7tkFf0HI9DTuOZSuCOGeBSQ2QtM5L9dFiSmdwJEEsdnhIxRDlxYXW7ApbOrueKD5cPF8qJemHOD-aKVLky1riunBA97o533dmRIzNuQzxeOlTH=w400-h250-k-no",
     "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SKHvnzeWz6vCs7iUgHHEbyGG7tkFf0HI9DTuOZSuCOGeBSQ2QtM5L9dFiSmdwJEEsdnhIxRDlxYXW7ApbOrueKD5cPF8qJemHOD-aKVLky1riunBA97o533dmRIzNuQzxeOlTH=w2048",
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,59.89h,90.11t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH94Wc5AE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9SKHvnzeWz6vCs7iUgHHEbyGG7tkFf0HI9DTuOZSuCOGeBSQ2QtM5L9dFiSmdwJEEsdnhIxRDlxYXW7ApbOrueKD5cPF8qJemHOD-aKVLky1riunBA97o533dmRIzNuQzxeOlTH%3Dw900-h600-k-no-pi-0.11253999999999564-ya59.887460000000004-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
@@ -602,11 +602,11 @@ window.CAMPUS_360_SPOTS = [
     "name": "東棟 1F 穿堂「READ 喜閱復興」展示牆",
     "group": "大樓穿堂與走廊",
     "floor": "1F",
-    "px": 745.62,
-    "py": 207.73,
-    "x": 60.74,
+    "px": 749.92,
+    "py": 211.08,
+    "x": 61.86,
     "y": 2.2,
-    "z": -8.39,
+    "z": -7.52,
     "localPano": "./pano/spot-28.jpg?v=fsps2026",
     "thumb": "./pano/thumbs/spot-28.jpg?v=fsps2026",
     "tourScene": "11-e28_",
@@ -616,7 +616,6 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-13",
       "spot-22",
-      "spot-48",
       "spot-51"
     ]
   },
@@ -681,34 +680,9 @@ window.CAMPUS_360_SPOTS = [
     "desc": "三樓標誌性連續圓拱造型，極目遠眺屏東市南向景觀。",
     "adjacentSpotIds": [
       "spot-27",
-      "spot-14",
-      "spot-48"
+      "spot-14"
     ],
     "localPano": "./pano/spot-43.jpg?v=mxuhepr8"
-  },
-  {
-    "id": "spot-48",
-    "num": 48,
-    "name": "東棟 2F 走廊眺望正門",
-    "group": "大樓穿堂與走廊",
-    "floor": "2F",
-    "px": 771.62,
-    "py": 170.77,
-    "x": 67.5,
-    "y": 6.8,
-    "z": -18,
-    "localPano": "./pano/spot-48.jpg?v=fsps2026",
-    "thumb": "./pano/thumbs/spot-48.jpg?v=fsps2026",
-    "tourScene": "4-e021",
-    "panoUrl": "",
-    "externalUrl": "https://buddhaists.github.io/360fsps2026/",
-    "desc": "東棟二樓東側走廊憑欄遠眺前庭草坪、迎賓廣場與復興路正門。",
-    "adjacentSpotIds": [
-      "spot-56",
-      "spot-43",
-      "spot-28",
-      "spot-52"
-    ]
   },
   {
     "id": "spot-51",
@@ -716,11 +690,11 @@ window.CAMPUS_360_SPOTS = [
     "name": "東棟穿堂往中庭出口",
     "group": "大樓穿堂與走廊",
     "floor": "1F",
-    "px": 729.31,
-    "py": 207.31,
-    "x": 56.5,
+    "px": 728.5,
+    "py": 203.15,
+    "x": 56.29,
     "y": 2.2,
-    "z": -8.5,
+    "z": -9.58,
     "localPano": "./pano/spot-51.jpg?v=fsps2026",
     "thumb": "./pano/thumbs/spot-51.jpg?v=fsps2026",
     "tourScene": "12-e29_",
@@ -752,8 +726,7 @@ window.CAMPUS_360_SPOTS = [
     "desc": "東棟北段二樓轉角走廊，俯瞰中庭遊戲場與南棟。",
     "adjacentSpotIds": [
       "spot-56",
-      "spot-25",
-      "spot-48"
+      "spot-25"
     ]
   },
   {
@@ -798,7 +771,6 @@ window.CAMPUS_360_SPOTS = [
     "externalUrl": "https://buddhaists.github.io/360fsps2026/",
     "desc": "東棟二樓走廊，俯瞰中庭花磚廣場、兒童遊戲場與愛悅樓。",
     "adjacentSpotIds": [
-      "spot-48",
       "spot-29",
       "spot-51"
     ]
