@@ -23813,9 +23813,16 @@ function goTourScene(id, spotHint = null) {
   const titleEl = document.getElementById('panoTitle');
   if (titleEl) titleEl.textContent = spot ? `${spot.name} · ${spot.group}` : `${o.sc.title} · 360° 校園導覽`;
 
-  renderPanoAdjChips(o.sc.links
+  // 底部按鈕：導覽箭頭可到的場景，再補上景點資料設定的鄰近景點（導覽中沒有箭頭的死路場景也走得出去）
+  const chipItems = o.sc.links
     .filter(([t], i, arr) => tourSceneById(t) && arr.findIndex(l => l[0] === t) === i)
-    .map(([t]) => ({ label: tourSceneLabel(t), go: () => goTourScene(t) })));
+    .map(([t]) => ({ key: spotForTourScene(t)?.id || t, label: tourSceneLabel(t), go: () => goTourScene(t) }));
+  (spot?.adjacentSpotIds || []).forEach(adjId => {
+    const adj = (window.CAMPUS_360_SPOTS || []).find(s => s.id === adjId);
+    if (!adj || chipItems.some(c => c.key === adj.id)) return;
+    chipItems.push({ key: adj.id, label: adj.name, go: () => openPano(adj.id) });
+  });
+  renderPanoAdjChips(chipItems);
 
   o.view.setParameters({ yaw: o.sc.view[0], pitch: o.sc.view[1], fov: o.sc.view[2] });
   o.scene.switchTo({ transitionDuration: 700 });
@@ -23858,7 +23865,7 @@ async function openTourPano(sceneId, spot) {
   if (errEl) errEl.hidden = true;
   if (loading) loading.style.display = 'flex';
   const extEl = document.getElementById('panoExternalBtn');
-  if (extEl) { extEl.href = tourData().base; extEl.querySelector('span').textContent = PANO_EXT_LABEL_TOUR; }
+  if (extEl) { extEl.hidden = false; extEl.href = tourData().base; extEl.querySelector('span').textContent = PANO_EXT_LABEL_TOUR; }
 
   if (mzTilesOK === null) mzTilesOK = await checkTourTiles(sceneId);
   let ok = mzTilesOK;
@@ -23933,8 +23940,10 @@ function openPhotoPano(spot) {
   if (titleEl) titleEl.textContent = `${spot.name} · ${spot.group}`;
   const extEl = document.getElementById('panoExternalBtn');
   if (extEl) {
-    extEl.querySelector('span').textContent = PANO_EXT_LABEL_GOOGLE;
-    if (spot.externalUrl) extEl.href = spot.externalUrl;
+    const tourBase = spot.tourScene ? tourData()?.base : '';
+    extEl.querySelector('span').textContent = spot.externalUrl ? PANO_EXT_LABEL_GOOGLE : PANO_EXT_LABEL_TOUR;
+    extEl.href = spot.externalUrl || tourBase || '#';
+    extEl.hidden = !spot.externalUrl && !tourBase;
   }
 
   updatePanoHotspots(spot);

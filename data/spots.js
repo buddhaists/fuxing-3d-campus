@@ -909,5 +909,528 @@ window.CAMPUS_360_SPOTS = [
       "spot-19",
       "spot-40"
     ]
+  },
+  {
+    "id": "spot-47",
+    "num": 47,
+    "name": "大門旁南側小門",
+    "group": "校門與戶外前庭",
+    "floor": "1F",
+    "px": 804.31,
+    "py": 318.85,
+    "x": 76,
+    "y": 2.2,
+    "z": 20.5,
+    "localPano": "./pano/spot-47.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-47.jpg?v=fsps2026",
+    "tourScene": "1-e011",
+    "desc": "正門旁的南側小門與鋪面廣場，綠樹下可望見彩繪校舍。",
+    "adjacentSpotIds": [
+      "spot-12"
+    ]
+  },
+  {
+    "id": "spot-48",
+    "num": 48,
+    "name": "前庭眺望大門",
+    "group": "校門與戶外前庭",
+    "floor": "1F",
+    "px": 912,
+    "py": 249.62,
+    "x": 104,
+    "y": 2.2,
+    "z": 2.5,
+    "localPano": "./pano/spot-48.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-48.jpg?v=fsps2026",
+    "tourScene": "4-e021",
+    "desc": "由前庭望向校門與通學車道，兩旁花木扶疏。",
+    "adjacentSpotIds": [
+      "spot-41"
+    ]
+  },
+  {
+    "id": "spot-49",
+    "num": 49,
+    "name": "前庭北側觀園",
+    "group": "校門與戶外前庭",
+    "floor": "1F",
+    "px": 858.15,
+    "py": 93.85,
+    "x": 90,
+    "y": 2.2,
+    "z": -38,
+    "localPano": "./pano/spot-49.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-49.jpg?v=fsps2026",
+    "tourScene": "6-e022_",
+    "desc": "前庭北側草坪，大樹與景觀石點綴，遠望彩繪東棟。",
+    "adjacentSpotIds": [
+      "spot-41",
+      "spot-36"
+    ]
+  },
+  {
+    "id": "spot-50",
+    "num": 50,
+    "name": "前庭南側耕心園",
+    "group": "校門與戶外前庭",
+    "floor": "1F",
+    "px": 835.08,
+    "py": 293.85,
+    "x": 84,
+    "y": 2.2,
+    "z": 14,
+    "localPano": "./pano/spot-50.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-50.jpg?v=fsps2026",
+    "tourScene": "7-e024_",
+    "desc": "前庭南側的耕心園，踏石小徑穿過樹蔭，背景是彩繪校舍。",
+    "adjacentSpotIds": [
+      "spot-41"
+    ]
+  },
+  {
+    "id": "spot-51",
+    "num": 51,
+    "name": "前庭東側前門",
+    "group": "校門與戶外前庭",
+    "floor": "1F",
+    "px": 958.15,
+    "py": 109.23,
+    "x": 116,
+    "y": 2.2,
+    "z": -34,
+    "localPano": "./pano/spot-51.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-51.jpg?v=fsps2026",
+    "tourScene": "8-e025_",
+    "desc": "前庭東側的前門車道與草坪綠帶。",
+    "adjacentSpotIds": [
+      "spot-36"
+    ]
+  },
+  {
+    "id": "spot-52",
+    "num": 52,
+    "name": "前庭有機農場",
+    "group": "校門與戶外前庭",
+    "floor": "1F",
+    "px": 850.46,
+    "py": 16.92,
+    "x": 88,
+    "y": 2.2,
+    "z": -58,
+    "localPano": "./pano/spot-52.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-52.jpg?v=fsps2026",
+    "tourScene": "9-e026_",
+    "desc": "前庭北側的有機農場，食農教育的蔬菜田與作物名牌。",
+    "adjacentSpotIds": [
+      "spot-36"
+    ]
+  },
+  {
+    "id": "spot-53",
+    "num": 53,
+    "name": "前庭往停車場車道",
+    "group": "校門與戶外前庭",
+    "floor": "1F",
+    "px": 777.38,
+    "py": 40,
+    "x": 69,
+    "y": 2.2,
+    "z": -52,
+    "localPano": "./pano/spot-53.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-53.jpg?v=fsps2026",
+    "tourScene": "10-e027",
+    "desc": "由前庭轉往北側停車場的車道，旁邊是車棚與校舍。",
+    "adjacentSpotIds": [
+      "spot-72",
+      "spot-36"
+    ]
+  },
+  {
+    "id": "spot-54",
+    "num": 54,
+    "name": "東棟穿堂・前往中庭",
+    "group": "大樓穿堂與走廊",
+    "floor": "1F",
+    "px": 713.92,
+    "py": 182.31,
+    "x": 52.5,
+    "y": 2.2,
+    "z": -15,
+    "localPano": "./pano/spot-54.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-54.jpg?v=fsps2026",
+    "tourScene": "12-e29_",
+    "desc": "穿過東棟 1F 穿堂後進入幾何花磚中庭，可見共融遊戲場。",
+    "adjacentSpotIds": [
+      "spot-55",
+      "spot-56",
+      "spot-62",
+      "spot-28"
+    ]
+  },
+  {
+    "id": "spot-55",
+    "num": 55,
+    "name": "中庭・面向南棟興學樓",
+    "group": "中庭花園與愛悅樓",
+    "floor": "1F",
+    "px": 612,
+    "py": 216.92,
+    "x": 26,
+    "y": 2.2,
+    "z": -6,
+    "localPano": "./pano/spot-55.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-55.jpg?v=fsps2026",
+    "tourScene": "13-_",
+    "desc": "站在中庭望向南棟興學樓正面與入口階梯。",
+    "adjacentSpotIds": [
+      "spot-54"
+    ]
+  },
+  {
+    "id": "spot-56",
+    "num": 56,
+    "name": "中庭・面對北棟愛悅樓",
+    "group": "中庭花園與愛悅樓",
+    "floor": "1F",
+    "px": 581.23,
+    "py": 140,
+    "x": 18,
+    "y": 2.2,
+    "z": -26,
+    "localPano": "./pano/spot-56.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-56.jpg?v=fsps2026",
+    "tourScene": "14-__",
+    "desc": "中庭花磚廣場正對北棟愛悅樓，黃色陽台與紅色圓窗校名牆。",
+    "adjacentSpotIds": [
+      "spot-60",
+      "spot-61",
+      "spot-57",
+      "spot-59",
+      "spot-63",
+      "spot-64",
+      "spot-62",
+      "spot-72",
+      "spot-54"
+    ]
+  },
+  {
+    "id": "spot-57",
+    "num": 57,
+    "name": "東棟北側眺望中庭",
+    "group": "中庭花園與愛悅樓",
+    "floor": "2F",
+    "px": 723.54,
+    "py": 109.23,
+    "x": 55,
+    "y": 6.8,
+    "z": -34,
+    "localPano": "./pano/spot-57.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-57.jpg?v=fsps2026",
+    "tourScene": "15-_",
+    "desc": "由東棟北側走廊眺望中庭與共融遊戲場。",
+    "adjacentSpotIds": [
+      "spot-56"
+    ]
+  },
+  {
+    "id": "spot-58",
+    "num": 58,
+    "name": "東棟 3F 南側眺望中庭",
+    "group": "中庭花園與愛悅樓",
+    "floor": "3F",
+    "px": 719.69,
+    "py": 228.46,
+    "x": 54,
+    "y": 11.2,
+    "z": -3,
+    "localPano": "./pano/spot-58.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-58.jpg?v=fsps2026",
+    "tourScene": "16-3f_",
+    "desc": "東棟 3F 南側走廊，俯瞰整個中庭與北棟愛悅樓。",
+    "adjacentSpotIds": [
+      "spot-56",
+      "spot-63",
+      "spot-43"
+    ]
+  },
+  {
+    "id": "spot-59",
+    "num": 59,
+    "name": "南棟 3F 眺望中庭",
+    "group": "中庭花園與愛悅樓",
+    "floor": "3F",
+    "px": 608.15,
+    "py": 245.77,
+    "x": 25,
+    "y": 11.2,
+    "z": 1.5,
+    "localPano": "./pano/spot-59.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-59.jpg?v=fsps2026",
+    "tourScene": "17-3f_",
+    "desc": "由南棟興學樓 3F 走廊望向中庭與北棟愛悅樓。",
+    "adjacentSpotIds": [
+      "spot-56"
+    ]
+  },
+  {
+    "id": "spot-60",
+    "num": 60,
+    "name": "北棟 3F 眺望中庭",
+    "group": "中庭花園與愛悅樓",
+    "floor": "3F",
+    "px": 565.85,
+    "py": 93.85,
+    "x": 14,
+    "y": 11.2,
+    "z": -38,
+    "localPano": "./pano/spot-60.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-60.jpg?v=fsps2026",
+    "tourScene": "18-3f_",
+    "desc": "由北棟愛悅樓 3F 走廊望向中庭與南棟興學樓。",
+    "adjacentSpotIds": [
+      "spot-56"
+    ]
+  },
+  {
+    "id": "spot-61",
+    "num": 61,
+    "name": "東棟 2F 眺望中庭",
+    "group": "中庭花園與愛悅樓",
+    "floor": "2F",
+    "px": 719.69,
+    "py": 159.23,
+    "x": 54,
+    "y": 6.8,
+    "z": -21,
+    "localPano": "./pano/spot-61.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-61.jpg?v=fsps2026",
+    "tourScene": "19-2f",
+    "desc": "東棟 2F 走廊眺望中庭花磚廣場與遊戲場。",
+    "adjacentSpotIds": [
+      "spot-56"
+    ]
+  },
+  {
+    "id": "spot-62",
+    "num": 62,
+    "name": "西棟育樂樓",
+    "group": "操場球場與遊戲區",
+    "floor": "1F",
+    "px": 438.92,
+    "py": 186.15,
+    "x": -19,
+    "y": 2.2,
+    "z": -14,
+    "localPano": "./pano/spot-62.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-62.jpg?v=fsps2026",
+    "tourScene": "20-",
+    "desc": "西棟育樂樓正面與 1F 穿廊，連接中庭與運動場。",
+    "adjacentSpotIds": [
+      "spot-11",
+      "spot-56",
+      "spot-54",
+      "spot-72"
+    ]
+  },
+  {
+    "id": "spot-63",
+    "num": 63,
+    "name": "南棟 3F 東側眺望中庭",
+    "group": "中庭花園與愛悅樓",
+    "floor": "3F",
+    "px": 677.38,
+    "py": 245.77,
+    "x": 43,
+    "y": 11.2,
+    "z": 1.5,
+    "localPano": "./pano/spot-63.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-63.jpg?v=fsps2026",
+    "tourScene": "21-3f_",
+    "desc": "南棟興學樓 3F 東側走廊，俯瞰中庭與遊戲場。",
+    "adjacentSpotIds": [
+      "spot-56"
+    ]
+  },
+  {
+    "id": "spot-64",
+    "num": 64,
+    "name": "南棟 3F 西側眺望中庭",
+    "group": "中庭花園與愛悅樓",
+    "floor": "3F",
+    "px": 527.38,
+    "py": 245.77,
+    "x": 4,
+    "y": 11.2,
+    "z": 1.5,
+    "localPano": "./pano/spot-64.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-64.jpg?v=fsps2026",
+    "tourScene": "22-3f_r0010337",
+    "desc": "南棟興學樓 3F 西側走廊與洗手台，望向北棟愛悅樓。",
+    "adjacentSpotIds": [
+      "spot-56"
+    ]
+  },
+  {
+    "id": "spot-65",
+    "num": 65,
+    "name": "東棟 1F 通往圖書室樓梯",
+    "group": "圖書館與特色教室",
+    "floor": "1F",
+    "px": 748.54,
+    "py": 236.15,
+    "x": 61.5,
+    "y": 2.2,
+    "z": -1,
+    "localPano": "./pano/spot-65.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-65.jpg?v=fsps2026",
+    "tourScene": "23-1f_",
+    "desc": "東棟 1F 樓梯口，循「欣閱書屋」指標上樓到圖書室。",
+    "adjacentSpotIds": [
+      "spot-66",
+      "spot-28"
+    ]
+  },
+  {
+    "id": "spot-66",
+    "num": 66,
+    "name": "圖書室「欣閱書屋」大門",
+    "group": "圖書館與特色教室",
+    "floor": "2F",
+    "px": 737,
+    "py": 257.31,
+    "x": 58.5,
+    "y": 6.8,
+    "z": 4.5,
+    "localPano": "./pano/spot-66.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-66.jpg?v=fsps2026",
+    "tourScene": "24-_",
+    "desc": "東棟 2F 圖書室「欣閱書屋」的玻璃大門。",
+    "adjacentSpotIds": [
+      "spot-67",
+      "spot-68",
+      "spot-69",
+      "spot-65",
+      "spot-71"
+    ]
+  },
+  {
+    "id": "spot-67",
+    "num": 67,
+    "name": "圖書室討論室",
+    "group": "圖書館與特色教室",
+    "floor": "2F",
+    "px": 760.08,
+    "py": 253.46,
+    "x": 64.5,
+    "y": 6.8,
+    "z": 3.5,
+    "localPano": "./pano/spot-67.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-67.jpg?v=fsps2026",
+    "tourScene": "25-_",
+    "desc": "圖書室內的小組討論室，木格柵與明亮落地窗。",
+    "adjacentSpotIds": [
+      "spot-66"
+    ]
+  },
+  {
+    "id": "spot-68",
+    "num": 68,
+    "name": "圖書室共讀站 01",
+    "group": "圖書館與特色教室",
+    "floor": "2F",
+    "px": 735.08,
+    "py": 291.92,
+    "x": 58,
+    "y": 6.8,
+    "z": 13.5,
+    "localPano": "./pano/spot-68.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-68.jpg?v=fsps2026",
+    "tourScene": "27-01",
+    "desc": "圖書室共讀站入口與借還書櫃台。",
+    "adjacentSpotIds": [
+      "spot-70",
+      "spot-66"
+    ]
+  },
+  {
+    "id": "spot-69",
+    "num": 69,
+    "name": "圖書室共讀站 02",
+    "group": "圖書館與特色教室",
+    "floor": "2F",
+    "px": 737,
+    "py": 276.54,
+    "x": 58.5,
+    "y": 6.8,
+    "z": 9.5,
+    "localPano": "./pano/spot-69.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-69.jpg?v=fsps2026",
+    "tourScene": "26-02",
+    "desc": "共讀站的閱讀角落，書櫃與休憩座椅。",
+    "adjacentSpotIds": [
+      "spot-66"
+    ]
+  },
+  {
+    "id": "spot-70",
+    "num": 70,
+    "name": "圖書室共讀站 03",
+    "group": "圖書館與特色教室",
+    "floor": "2F",
+    "px": 748.54,
+    "py": 295.77,
+    "x": 61.5,
+    "y": 6.8,
+    "z": 14.5,
+    "localPano": "./pano/spot-70.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-70.jpg?v=fsps2026",
+    "tourScene": "28-03",
+    "desc": "共讀站中央的服務櫃台與閱覽區。",
+    "adjacentSpotIds": [
+      "spot-71",
+      "spot-68"
+    ]
+  },
+  {
+    "id": "spot-71",
+    "num": 71,
+    "name": "圖書室共讀站 04",
+    "group": "圖書館與特色教室",
+    "floor": "2F",
+    "px": 760.08,
+    "py": 290,
+    "x": 64.5,
+    "y": 6.8,
+    "z": 13,
+    "localPano": "./pano/spot-71.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-71.jpg?v=fsps2026",
+    "tourScene": "29-04",
+    "desc": "共讀站窗邊的沙發閱讀區。",
+    "adjacentSpotIds": [
+      "spot-66",
+      "spot-70"
+    ]
+  },
+  {
+    "id": "spot-72",
+    "num": 72,
+    "name": "運動場北側林蔭",
+    "group": "操場球場與遊戲區",
+    "floor": "1F",
+    "px": 273.54,
+    "py": 5.38,
+    "x": -62,
+    "y": 2.2,
+    "z": -61,
+    "localPano": "./pano/spot-72.jpg?v=fsps2026",
+    "thumb": "./pano/thumbs/spot-72.jpg?v=fsps2026",
+    "tourScene": "30-r0010330ok",
+    "desc": "運動場北側的林蔭步道，可望見跑道與操場。",
+    "adjacentSpotIds": [
+      "spot-11",
+      "spot-53",
+      "spot-62",
+      "spot-56"
+    ]
   }
 ];
