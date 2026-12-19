@@ -269,7 +269,6 @@ window.CAMPUS_360_SPOTS = [
     "desc": "幾何紅磚地坪鋪設的開闊中庭廣場，正對北棟愛悅樓典雅立面。",
     "adjacentSpotIds": [
       "spot-10",
-      "spot-21",
       "spot-35",
       "spot-57"
     ]
@@ -293,33 +292,10 @@ window.CAMPUS_360_SPOTS = [
     "desc": "校園心臟地帶中庭花園，四周綠樹花圃環繞，四棟大樓交匯之處。",
     "adjacentSpotIds": [
       "spot-1",
-      "spot-21",
       "spot-29",
       "spot-35",
       "spot-57",
       "spot-59"
-    ]
-  },
-  {
-    "id": "spot-21",
-    "num": 21,
-    "name": "中庭環視全景",
-    "group": "中庭花園與愛悅樓",
-    "floor": "1F",
-    "px": 678.23,
-    "py": 251.58,
-    "x": 43.22,
-    "y": 2.2,
-    "z": 3.01,
-    "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9R8-9CFze5Qe8PL27X0fWD-8br13O8O6Ntc1PxboXf9-s2qbG5GUUP9xk-b_FeAaF9cpg5Zj9I2VSwD_b21rEwHEmaldWqNxFlkuJfVdOXCW5CgUrfKbUiZMVuFA7a09CToQRbN=w400-h250-k-no",
-    "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9R8-9CFze5Qe8PL27X0fWD-8br13O8O6Ntc1PxboXf9-s2qbG5GUUP9xk-b_FeAaF9cpg5Zj9I2VSwD_b21rEwHEmaldWqNxFlkuJfVdOXCW5CgUrfKbUiZMVuFA7a09CToQRbN=w2048",
-    "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH94WcpAE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9R8-9CFze5Qe8PL27X0fWD-8br13O8O6Ntc1PxboXf9-s2qbG5GUUP9xk-b_FeAaF9cpg5Zj9I2VSwD_b21rEwHEmaldWqNxFlkuJfVdOXCW5CgUrfKbUiZMVuFA7a09CToQRbN%3Dw900-h600-k-no-pi0-ya0-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
-    "desc": "360° 全景環顧北棟愛悅樓、南棟興學樓、東棟行政樓與西棟專科樓。",
-    "adjacentSpotIds": [
-      "spot-1",
-      "spot-10",
-      "spot-29",
-      "spot-58"
     ]
   },
   {
@@ -339,7 +315,6 @@ window.CAMPUS_360_SPOTS = [
     "desc": "愛悅樓標誌性圓拱造型前的綠意休閒廣場，學生課間聚會場所。",
     "adjacentSpotIds": [
       "spot-10",
-      "spot-21",
       "spot-35",
       "spot-51",
       "spot-56"
@@ -794,8 +769,7 @@ window.CAMPUS_360_SPOTS = [
     "desc": "南棟三樓東段樓梯旁走廊，俯瞰中庭遊戲場與愛悅樓。",
     "adjacentSpotIds": [
       "spot-31",
-      "spot-53",
-      "spot-21"
+      "spot-53"
     ]
   },
   {
