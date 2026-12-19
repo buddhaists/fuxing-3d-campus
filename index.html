@@ -24,7 +24,7 @@ window.addEventListener('unhandledrejection', e => {
 <meta name="theme-color" content="#faf8f2">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>復</text></svg>">
 <link rel="preload" as="image" href="./assets/campus_overview_preview.webp" type="image/webp">
-<link rel="preload" as="script" href="./campus-ui.js?v=2.13.11">
+<link rel="preload" as="script" href="./campus-ui.js?v=2.13.13">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -43,7 +43,7 @@ window.__updateProgress(15, '正在啟動三維校園引擎...');
 if ('serviceWorker' in navigator) {
   window.addEventListener('DOMContentLoaded', () => {
     window.__updateProgress(25, '校園核心樣式就緒...');
-    navigator.serviceWorker.register('./sw.js?v=2.13.11').then(reg => {
+    navigator.serviceWorker.register('./sw.js?v=2.13.13').then(reg => {
       reg.update();
     }).catch(() => {});
     navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -76,7 +76,7 @@ document.addEventListener('click', function(e) {
 </script>
 <!-- modulepreload 必須放在 importmap 之後，否則瀏覽器會在 import map 生效前解析 "three" 而失敗 -->
 <link rel="modulepreload" href="./vendor/three/three.module.js">
-<link rel="modulepreload" href="./campus-3d.js?v=2.13.11">
+<link rel="modulepreload" href="./campus-3d.js?v=2.13.13">
 <style>
   /* ==========================================================================
      PKU-3D ("燕园 · 循图，走进燕园") Editorial Design System
@@ -2905,6 +2905,9 @@ document.addEventListener('click', function(e) {
     border-radius: 5px;
     backdrop-filter: blur(4px);
   }
+  .gses-spot-preview-wrap.is-missing { background: #dfe8e2; }
+  .gses-spot-preview-wrap.is-missing .gses-spot-img { transform: none; }
+  .gses-spot-preview-wrap.is-missing .gses-spot-360-tag { background: rgba(146, 60, 50, 0.85); }
   .gses-spot-desc {
     margin: 0;
     font-size: 13px;
@@ -3410,7 +3413,7 @@ document.addEventListener('click', function(e) {
     </div>
     <h2 id="gsesSpotTitle" class="gses-spot-title">中庭花園與愛悅樓前廣場</h2>
     <div class="gses-spot-preview-wrap">
-      <img id="gsesSpotImg" class="gses-spot-img" src="./assets/campus_overview_preview.jpg" alt="實景縮圖" />
+      <img id="gsesSpotImg" class="gses-spot-img" src="./assets/pano_placeholder.svg" alt="實景縮圖" />
       <span class="gses-spot-360-tag">360° PANO</span>
     </div>
     <p id="gsesSpotDesc" class="gses-spot-desc"></p>
@@ -4005,7 +4008,7 @@ document.addEventListener('click', function(e) {
     </div>
     <div id="panoError" class="pano-error" role="alert" hidden>
       <strong>這張 360° 實景照片目前無法載入</strong>
-      <p>照片原本連結到 Google 地圖的相片網址，該網址可能已過期或不允許其他網站讀取。您仍可在 Google 地圖觀看此處的 360° 實景。</p>
+      <p>本站尚未上傳這個景點的 360° 照片，而原本連結的 Google 地圖相片網址已過期（或不允許其他網站讀取）。您仍可點下方按鈕，在 Google 地圖觀看此處的 360° 實景。</p>
       <div class="pano-error-actions">
         <a id="panoErrorLink" class="pano-error-btn primary" href="#" target="_blank" rel="noopener">在 Google 地圖觀看 360° 實景 ↗</a>
         <button type="button" class="pano-error-btn" onclick="window.__closePano && window.__closePano()">返回 3D 校園</button>
@@ -4027,7 +4030,7 @@ document.addEventListener('click', function(e) {
 
 <script src="./vendor/qrcode.min.js"></script>
 <script src="./data/spots.js"></script>
-<script src="./campus-ui.js?v=2.13.11"></script>
-<script type="module" src="./campus-3d.js?v=2.13.11"></script>
+<script src="./campus-ui.js?v=2.13.13"></script>
+<script type="module" src="./campus-3d.js?v=2.13.13"></script>
 </body>
 </html>

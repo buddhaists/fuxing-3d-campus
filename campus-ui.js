@@ -1078,7 +1078,7 @@ function renderPlacesList() {
         btn.className = 'spot-item' + (isSel ? ' is-selected' : '');
         btn.dataset.spotId = s.id;
         btn.innerHTML = `
-          <img class="spot-thumb" src="${s.thumb}" alt="${s.name}" onerror="this.src='./assets/campus_overview_preview.jpg'"/>
+          <img class="spot-thumb" src="${s.thumb}" alt="${s.name}" loading="lazy" onerror="this.onerror=null;this.src='./assets/pano_placeholder_sm.svg';this.title='360° 實景照片尚未上傳'"/>
           <div class="spot-meta">
             <div class="spot-title">
               <span class="tab-dot"></span>
@@ -1598,8 +1598,32 @@ function showSpotCard(spotId) {
   if (floorEl) floorEl.textContent = spot.floor || '1F';
   if (titleEl) titleEl.textContent = spot.name;
   if (imgEl) {
-    imgEl.src = spot.thumb;
-    imgEl.onerror = () => { imgEl.src = './assets/campus_overview_preview.jpg'; };
+    // 縮圖載入鏈：Google 縮圖 → 自架 ./pano/<spot-id>.jpg → 「照片尚未上傳」佔位圖
+    // （Google 地圖相片網址為有時效的簽章連結，過期後回 403，因此需要可辨識的佔位提示）
+    const wrapEl = imgEl.closest('.gses-spot-preview-wrap');
+    const tagEl = wrapEl && wrapEl.querySelector('.gses-spot-360-tag');
+    const thumbCandidates = [
+      spot.thumb,
+      spot.localPano || `./pano/${spot.id}.jpg`
+    ].filter((u, i, arr) => u && arr.indexOf(u) === i);
+    const setMissing = missing => {
+      if (wrapEl) wrapEl.classList.toggle('is-missing', missing);
+      if (tagEl) tagEl.textContent = missing ? '尚無實景照片' : '360° PANO';
+    };
+    let thumbIdx = 0;
+    setMissing(false);
+    imgEl.onerror = () => {
+      thumbIdx++;
+      if (thumbIdx < thumbCandidates.length) {
+        imgEl.src = thumbCandidates[thumbIdx];
+      } else {
+        imgEl.onerror = null;
+        imgEl.src = './assets/pano_placeholder.svg';
+        setMissing(true);
+      }
+    };
+    imgEl.src = thumbCandidates[0] || './assets/pano_placeholder.svg';
+    if (!thumbCandidates.length) setMissing(true);
   }
   if (descEl) descEl.textContent = spot.desc;
   if (mapsBtn && spot.externalUrl) mapsBtn.href = spot.externalUrl;
