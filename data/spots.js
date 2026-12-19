@@ -927,8 +927,7 @@ window.CAMPUS_360_SPOTS = [
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,60h,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDH7YrLew!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgpms-cs-s%2FAM4Q-U_E5YZORq_rfCxBm3RSzE9R32yuHilYL1lEiikxvT2KKv1LSMSmtyk-XK_IqEZCC_Erp3uHs5t3AHsj7oRNPDtyIGcJBpjgLfL1-Q6XX0iuWNe6q6P6GwZHETYLkxDZ2vf2ybtD%3Dw900-h600-k-no-pi0-ya59-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "新棟非營利幼兒園安全防撞走廊，色彩繽紛明亮，專為幼兒量身打造。",
     "adjacentSpotIds": [
-      "spot-46",
-      "spot-19"
+      "spot-46"
     ]
   },
   {
@@ -1035,51 +1034,10 @@ window.CAMPUS_360_SPOTS = [
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH9_HTbg!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgpms-cs-s%2FAM4Q-U8hGJj5Ma8amrSFxPeUVXklM7ppZOpUDu3Fepywr4XT0ICIYksmUIrFRY6zEvxzii49hKiEiAUQN5n9nL32AM66RLWzhDp95ZSef26ILIe6mCN6sJjJ3dj7kacQ1wz2fP00F51S%3Dw900-h600-k-no-pi0-ya359-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "深受小朋友喜愛的安全共融遊具、攀爬架與彩色溜滑梯園地。",
     "adjacentSpotIds": [
-      "spot-26",
       "spot-52",
       "spot-55"
     ],
     "localPano": "./pano/spot-25.jpg?v=mxuiza05"
-  },
-  {
-    "id": "spot-26",
-    "num": 26,
-    "name": "綠能自行車棚與生態園",
-    "group": "操場球場與遊戲區",
-    "floor": "1F",
-    "px": 400.15,
-    "py": 89.46,
-    "x": -29.08,
-    "y": 2.2,
-    "z": -39.14,
-    "thumb": "https://lh3.googleusercontent.com/gpms-cs-s/AM4Q-U-SggcFQVr7pLGyaZY_dowp8h0jwuiMP8S2CIU55v8LYonUFP4XtWsmaQA8ipCkp51uQoBymxuVajk6As6_sh-8aDN--Wu4PC5y2H5AbYOelCywGEAayg26oSOBltrrf2Myz0a7dg=w400-h250-k-no",
-    "panoUrl": "https://lh3.googleusercontent.com/gpms-cs-s/AM4Q-U-SggcFQVr7pLGyaZY_dowp8h0jwuiMP8S2CIU55v8LYonUFP4XtWsmaQA8ipCkp51uQoBymxuVajk6As6_sh-8aDN--Wu4PC5y2H5AbYOelCywGEAayg26oSOBltrrf2Myz0a7dg=w2048",
-    "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,300h,100t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH98XJogE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgpms-cs-s%2FAM4Q-U-SggcFQVr7pLGyaZY_dowp8h0jwuiMP8S2CIU55v8LYonUFP4XtWsmaQA8ipCkp51uQoBymxuVajk6As6_sh-8aDN--Wu4PC5y2H5AbYOelCywGEAayg26oSOBltrrf2Myz0a7dg%3Dw900-h600-k-no-pi-10-ya300-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
-    "desc": "北側綠能遮陽自行車停車棚與校園原生植物生態觀察區。",
-    "adjacentSpotIds": [
-      "spot-25",
-      "spot-62"
-    ]
-  },
-  {
-    "id": "spot-19",
-    "num": 19,
-    "name": "西棟/南棟後方連鎖磚步道",
-    "group": "操場球場與遊戲區",
-    "floor": "1F",
-    "px": 370,
-    "py": 275.38,
-    "x": -36.92,
-    "y": 2.2,
-    "z": 9.2,
-    "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9T5NrnJxXsZUIrjLLHsg2IdIaQ2lfcWdwzFjZGUU8spY-S8iVlai0huIFniteoM54jr-n3osXvgDZuNCRmFbmR0jHAbmlw_iXhrwJWfv3A3ESxJZPcICeRiD9CYL9k9DMVr9XrV=w400-h250-k-no",
-    "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9T5NrnJxXsZUIrjLLHsg2IdIaQ2lfcWdwzFjZGUU8spY-S8iVlai0huIFniteoM54jr-n3osXvgDZuNCRmFbmR0jHAbmlw_iXhrwJWfv3A3ESxJZPcICeRiD9CYL9k9DMVr9XrV=w2048",
-    "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,320h,100t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDHtM75bw!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9T5NrnJxXsZUIrjLLHsg2IdIaQ2lfcWdwzFjZGUU8spY-S8iVlai0huIFniteoM54jr-n3osXvgDZuNCRmFbmR0jHAbmlw_iXhrwJWfv3A3ESxJZPcICeRiD9CYL9k9DMVr9XrV%3Dw900-h600-k-no-pi-10-ya319-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
-    "desc": "連接各棟後側的林蔭連鎖磚步道，幽靜舒適。",
-    "adjacentSpotIds": [
-      "spot-5",
-      "spot-46"
-    ]
   },
   {
     "id": "spot-40",
@@ -1119,7 +1077,6 @@ window.CAMPUS_360_SPOTS = [
     "desc": "幼兒園專屬庭院綠地、花草步道與生態景觀小水池。",
     "adjacentSpotIds": [
       "spot-5",
-      "spot-19",
       "spot-40"
     ],
     "localPano": "./pano/spot-46.jpg?v=mxugq5le"
@@ -1143,7 +1100,6 @@ window.CAMPUS_360_SPOTS = [
     "desc": "運動場北側林蔭步道與機車棚，一旁可眺望田徑場。",
     "adjacentSpotIds": [
       "spot-40",
-      "spot-26",
       "spot-27"
     ]
   },
