@@ -210,11 +210,11 @@ window.CAMPUS_360_SPOTS = [
     "name": "前庭有機農場",
     "group": "校門與戶外前庭",
     "floor": "1F",
-    "px": 854.54,
-    "py": 39.77,
-    "x": 89.06,
+    "px": 855.12,
+    "py": 36.31,
+    "x": 89.21,
     "y": 2.2,
-    "z": -52.06,
+    "z": -52.96,
     "localPano": "./pano/spot-49.jpg?v=fsps2026",
     "thumb": "./pano/thumbs/spot-49.jpg?v=fsps2026",
     "tourScene": "9-e026_",
@@ -256,11 +256,11 @@ window.CAMPUS_360_SPOTS = [
     "name": "中庭幾何花磚廣場（北向視角）",
     "group": "中庭花園與愛悅樓",
     "floor": "1F",
-    "px": 568.15,
-    "py": 156.92,
-    "x": 14.6,
+    "px": 569.38,
+    "py": 141.19,
+    "x": 14.92,
     "y": 2.2,
-    "z": -21.6,
+    "z": -25.69,
     "localPano": "./pano/spot-1.jpg?v=fsps2026",
     "thumb": "./pano/thumbs/spot-1.jpg?v=fsps2026",
     "tourScene": "14-__",
@@ -269,7 +269,6 @@ window.CAMPUS_360_SPOTS = [
     "desc": "幾何紅磚地坪鋪設的開闊中庭廣場，正對北棟愛悅樓典雅立面。",
     "adjacentSpotIds": [
       "spot-10",
-      "spot-35",
       "spot-57"
     ]
   },
@@ -292,32 +291,8 @@ window.CAMPUS_360_SPOTS = [
     "desc": "校園心臟地帶中庭花園，四周綠樹花圃環繞，四棟大樓交匯之處。",
     "adjacentSpotIds": [
       "spot-1",
-      "spot-29",
-      "spot-35",
       "spot-57",
       "spot-59"
-    ]
-  },
-  {
-    "id": "spot-29",
-    "num": 29,
-    "name": "中庭愛悅樓前拱門廣場",
-    "group": "中庭花園與愛悅樓",
-    "floor": "1F",
-    "px": 713.19,
-    "py": 218.42,
-    "x": 52.31,
-    "y": 2.2,
-    "z": -5.61,
-    "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SKHvnzeWz6vCs7iUgHHEbyGG7tkFf0HI9DTuOZSuCOGeBSQ2QtM5L9dFiSmdwJEEsdnhIxRDlxYXW7ApbOrueKD5cPF8qJemHOD-aKVLky1riunBA97o533dmRIzNuQzxeOlTH=w400-h250-k-no",
-    "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SKHvnzeWz6vCs7iUgHHEbyGG7tkFf0HI9DTuOZSuCOGeBSQ2QtM5L9dFiSmdwJEEsdnhIxRDlxYXW7ApbOrueKD5cPF8qJemHOD-aKVLky1riunBA97o533dmRIzNuQzxeOlTH=w2048",
-    "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,59.89h,90.11t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH94Wc5AE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9SKHvnzeWz6vCs7iUgHHEbyGG7tkFf0HI9DTuOZSuCOGeBSQ2QtM5L9dFiSmdwJEEsdnhIxRDlxYXW7ApbOrueKD5cPF8qJemHOD-aKVLky1riunBA97o533dmRIzNuQzxeOlTH%3Dw900-h600-k-no-pi-0.11253999999999564-ya59.887460000000004-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
-    "desc": "愛悅樓標誌性圓拱造型前的綠意休閒廣場，學生課間聚會場所。",
-    "adjacentSpotIds": [
-      "spot-10",
-      "spot-35",
-      "spot-51",
-      "spot-56"
     ]
   },
   {
@@ -338,29 +313,6 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-32",
       "spot-9",
-      "spot-35",
-      "spot-54"
-    ]
-  },
-  {
-    "id": "spot-35",
-    "num": 35,
-    "name": "愛悅樓 1F 黃色圓洞走廊景觀",
-    "group": "中庭花園與愛悅樓",
-    "floor": "1F",
-    "px": 591.69,
-    "py": 252.88,
-    "x": 20.72,
-    "y": 2.2,
-    "z": 3.35,
-    "thumb": "https://lh3.googleusercontent.com/gpms-cs-s/AM4Q-U-ATXAXKyGNdw3YaXSUNtzb5ee4aCjRhg6399g9-Gy1uQ0-o6E9jyJBsrZromUKdVoq7rHluxRS-CG-C4cBBStj7hW2MbFaY3j9YAY2VF2J2UUrXXtLBW2c7rt7cI5aW-FMQCo=w400-h250-k-no",
-    "panoUrl": "https://lh3.googleusercontent.com/gpms-cs-s/AM4Q-U-ATXAXKyGNdw3YaXSUNtzb5ee4aCjRhg6399g9-Gy1uQ0-o6E9jyJBsrZromUKdVoq7rHluxRS-CG-C4cBBStj7hW2MbFaY3j9YAY2VF2J2UUrXXtLBW2c7rt7cI5aW-FMQCo=w2048",
-    "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,20h,110t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDH7YqPPg!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgpms-cs-s%2FAM4Q-U-ATXAXKyGNdw3YaXSUNtzb5ee4aCjRhg6399g9-Gy1uQ0-o6E9jyJBsrZromUKdVoq7rHluxRS-CG-C4cBBStj7hW2MbFaY3j9YAY2VF2J2UUrXXtLBW2c7rt7cI5aW-FMQCo%3Dw900-h600-k-no-pi-20-ya19-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
-    "desc": "愛悅樓一樓走廊明亮的黃色造型圓洞，光影交錯別具現代建築美感。",
-    "adjacentSpotIds": [
-      "spot-29",
-      "spot-10",
-      "spot-3",
       "spot-54"
     ]
   },
@@ -384,7 +336,6 @@ window.CAMPUS_360_SPOTS = [
     "adjacentSpotIds": [
       "spot-3",
       "spot-14",
-      "spot-35",
       "spot-59"
     ]
   },
@@ -417,11 +368,11 @@ window.CAMPUS_360_SPOTS = [
     "name": "西棟有樂樓前廣場",
     "group": "中庭花園與愛悅樓",
     "floor": "1F",
-    "px": 458.15,
-    "py": 186.15,
-    "x": -14,
+    "px": 459.62,
+    "py": 181.31,
+    "x": -13.62,
     "y": 2.2,
-    "z": -14,
+    "z": -15.26,
     "localPano": "./pano/spot-57.jpg?v=fsps2026",
     "thumb": "./pano/thumbs/spot-57.jpg?v=fsps2026",
     "tourScene": "20-",
@@ -677,7 +628,6 @@ window.CAMPUS_360_SPOTS = [
     "externalUrl": "https://buddhaists.github.io/360fsps2026/",
     "desc": "東棟穿堂西側出口，「READ」閱讀列車展示牆旁，步下台階即是中庭花磚廣場與遊戲場。",
     "adjacentSpotIds": [
-      "spot-29",
       "spot-28",
       "spot-56"
     ]
@@ -746,7 +696,6 @@ window.CAMPUS_360_SPOTS = [
     "externalUrl": "https://buddhaists.github.io/360fsps2026/",
     "desc": "東棟二樓走廊，俯瞰中庭花磚廣場、兒童遊戲場與愛悅樓。",
     "adjacentSpotIds": [
-      "spot-29",
       "spot-51"
     ]
   },
@@ -912,25 +861,6 @@ window.CAMPUS_360_SPOTS = [
     ]
   },
   {
-    "id": "spot-5",
-    "num": 5,
-    "name": "幼兒園室內活動走廊",
-    "group": "圖書館與特色教室",
-    "floor": "1F",
-    "px": 420,
-    "py": 285.38,
-    "x": -23.92,
-    "y": 2.2,
-    "z": 11.8,
-    "thumb": "https://lh3.googleusercontent.com/gpms-cs-s/AM4Q-U_E5YZORq_rfCxBm3RSzE9R32yuHilYL1lEiikxvT2KKv1LSMSmtyk-XK_IqEZCC_Erp3uHs5t3AHsj7oRNPDtyIGcJBpjgLfL1-Q6XX0iuWNe6q6P6GwZHETYLkxDZ2vf2ybtD=w400-h250-k-no",
-    "panoUrl": "https://lh3.googleusercontent.com/gpms-cs-s/AM4Q-U_E5YZORq_rfCxBm3RSzE9R32yuHilYL1lEiikxvT2KKv1LSMSmtyk-XK_IqEZCC_Erp3uHs5t3AHsj7oRNPDtyIGcJBpjgLfL1-Q6XX0iuWNe6q6P6GwZHETYLkxDZ2vf2ybtD=w2048",
-    "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,60h,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDH7YrLew!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgpms-cs-s%2FAM4Q-U_E5YZORq_rfCxBm3RSzE9R32yuHilYL1lEiikxvT2KKv1LSMSmtyk-XK_IqEZCC_Erp3uHs5t3AHsj7oRNPDtyIGcJBpjgLfL1-Q6XX0iuWNe6q6P6GwZHETYLkxDZ2vf2ybtD%3Dw900-h600-k-no-pi0-ya59-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
-    "desc": "新棟非營利幼兒園安全防撞走廊，色彩繽紛明亮，專為幼兒量身打造。",
-    "adjacentSpotIds": [
-      "spot-46"
-    ]
-  },
-  {
     "id": "spot-60",
     "num": 60,
     "name": "圖書室櫃檯與開架書區",
@@ -1067,17 +997,16 @@ window.CAMPUS_360_SPOTS = [
     "name": "幼兒園庭院花園水池",
     "group": "操場球場與遊戲區",
     "floor": "1F",
-    "px": 440,
-    "py": 305.38,
-    "x": -18.72,
+    "px": 442,
+    "py": 297.42,
+    "x": -18.2,
     "y": 2.2,
-    "z": 17,
+    "z": 14.93,
     "thumb": "./pano/thumbs/spot-46.jpg?v=mxugq5le",
     "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RRlGoljn_2lonvTL5ghcYQbOaS0wHbZtksVU1fhQw2SMjI7F9EtNOF22dKzF2DTQ69UPG1ZUt0JE-pIn-Z-AQb09o7YZdQ6712v2KQlFzSojayO1Upd4Q683Msh_DCOogNcG88Bg=w2048",
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,100h,100t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICH98XgogE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9RRlGoljn_2lonvTL5ghcYQbOaS0wHbZtksVU1fhQw2SMjI7F9EtNOF22dKzF2DTQ69UPG1ZUt0JE-pIn-Z-AQb09o7YZdQ6712v2KQlFzSojayO1Upd4Q683Msh_DCOogNcG88Bg%3Dw900-h600-k-no-pi-10-ya100-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "幼兒園專屬庭院綠地、花草步道與生態景觀小水池。",
     "adjacentSpotIds": [
-      "spot-5",
       "spot-40"
     ],
     "localPano": "./pano/spot-46.jpg?v=mxugq5le"
