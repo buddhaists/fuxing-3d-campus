@@ -1050,5 +1050,23 @@ window.CAMPUS_360_SPOTS = [
     "localPano": "./pano/spot-63.jpg?v=mxugy0pw",
     "px": 774.88,
     "py": 319.19
+  },
+  {
+    "id": "spot-64",
+    "num": 64,
+    "name": "北1F_水畫牆",
+    "group": "大樓穿堂與走廊",
+    "floor": "1F",
+    "x": 54.08,
+    "y": 2.2,
+    "z": -31.36,
+    "thumb": "./pano/thumbs/spot-64.jpg?v=mxvbnz93",
+    "panoUrl": "",
+    "externalUrl": "",
+    "desc": "",
+    "adjacentSpotIds": [],
+    "localPano": "./pano/spot-64.jpg?v=mxvbnz93",
+    "px": 720,
+    "py": 119.38
   }
 ];
