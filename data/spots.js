@@ -672,7 +672,6 @@ window.CAMPUS_360_SPOTS = [
     "externalUrl": "https://buddhaists.github.io/360fsps2026/",
     "desc": "東棟南段三樓走廊，沿欄杆望向中庭與遠方的愛悅樓。",
     "adjacentSpotIds": [
-      "spot-33",
       "spot-60",
       "spot-45",
       "spot-58"
@@ -817,48 +816,26 @@ window.CAMPUS_360_SPOTS = [
     ]
   },
   {
-    "id": "spot-33",
-    "num": 33,
-    "name": "智慧數位學習創客教室",
-    "group": "圖書館與特色教室",
-    "floor": "2F",
-    "px": 731.04,
-    "py": 249.65,
-    "x": 56.95,
-    "y": 6.8,
-    "z": 2.51,
-    "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9R122zk0_VWRBo9DMLJXro--HIMjsAiwT-nw201h4PvUaKjnlVOB58SDi-aYUsZtEYsOtrhBVBRIW2VJYNFZGggvs6AS6o4yPlDsM-VqgMEtdHqslT7jzT4jduXzovz418U9V7ElA=w400-h250-k-no",
-    "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9R122zk0_VWRBo9DMLJXro--HIMjsAiwT-nw201h4PvUaKjnlVOB58SDi-aYUsZtEYsOtrhBVBRIW2VJYNFZGggvs6AS6o4yPlDsM-VqgMEtdHqslT7jzT4jduXzovz418U9V7ElA=w2048",
-    "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,240h,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDH3YHxwgE!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9R122zk0_VWRBo9DMLJXro--HIMjsAiwT-nw201h4PvUaKjnlVOB58SDi-aYUsZtEYsOtrhBVBRIW2VJYNFZGggvs6AS6o4yPlDsM-VqgMEtdHqslT7jzT4jduXzovz418U9V7ElA%3Dw900-h600-k-no-pi0-ya239-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
-    "desc": "配備最新觸控大螢幕與平板電腦，進行科技創新與程式創客課程。",
-    "adjacentSpotIds": [
-      "spot-9",
-      "spot-34",
-      "spot-53",
-      "spot-60"
-    ]
-  },
-  {
     "id": "spot-34",
     "num": 34,
     "name": "綜合多功能會議研習室",
     "group": "圖書館與特色教室",
     "floor": "2F",
-    "px": 757,
-    "py": 284.15,
-    "x": 63.7,
+    "px": 751.69,
+    "py": 284.42,
+    "x": 62.32,
     "y": 6.8,
-    "z": 11.48,
-    "thumb": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TkFZOWhMXm8Xo7HVAFHn1BLQgYxNRTrO5beCulpy6ng8_3xZiZGt1gnn8XSWkbhMCYSpigO0YhmFpbobQDZ3q9HALbzh-5cTWAP04zoes2KFc2XEVuqd8OQJawFaN_QYisCJXf=w400-h250-k-no",
+    "z": 11.55,
+    "thumb": "./pano/thumbs/spot-34.jpg?v=mxvbqv3s",
     "panoUrl": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TkFZOWhMXm8Xo7HVAFHn1BLQgYxNRTrO5beCulpy6ng8_3xZiZGt1gnn8XSWkbhMCYSpigO0YhmFpbobQDZ3q9HALbzh-5cTWAP04zoes2KFc2XEVuqd8OQJawFaN_QYisCJXf=w2048",
     "externalUrl": "https://www.google.com/maps/place/%E5%B1%8F%E6%9D%B1%E7%B8%A3%E5%B1%8F%E6%9D%B1%E5%B8%82%E5%BE%A9%E8%88%88%E5%9C%8B%E6%B0%91%E5%B0%8F%E5%AD%B8/@22.6594591,120.4870018,3a,75y,260h,90t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgIDH3d7NEQ!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FANWiy9TkFZOWhMXm8Xo7HVAFHn1BLQgYxNRTrO5beCulpy6ng8_3xZiZGt1gnn8XSWkbhMCYSpigO0YhmFpbobQDZ3q9HALbzh-5cTWAP04zoes2KFc2XEVuqd8OQJawFaN_QYisCJXf%3Dw900-h600-k-no-pi0-ya259-ro0-fo100!7i5504!8i2752!4m9!3m8!1s0x346e182bdb63a341:0x5634cd796a33119d!8m2!3d22.6594591!4d120.4870018!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F1ttdw5s9?entry=ttu&g_ep=EgoyMDI2MTEwOC4wIKXMDSoASAFQAw%3D%3D",
     "desc": "現代化音響投影設備與機動性座椅，支援各類研習會與教學研討。",
     "adjacentSpotIds": [
       "spot-14",
-      "spot-33",
       "spot-13",
       "spot-61"
-    ]
+    ],
+    "localPano": "./pano/spot-34.jpg?v=mxvbqv3s"
   },
   {
     "id": "spot-60",
@@ -879,8 +856,7 @@ window.CAMPUS_360_SPOTS = [
     "desc": "圖書室借還書櫃檯與開架書區，位於共讀站左側動線。",
     "adjacentSpotIds": [
       "spot-45",
-      "spot-13",
-      "spot-33"
+      "spot-13"
     ]
   },
   {
@@ -889,11 +865,11 @@ window.CAMPUS_360_SPOTS = [
     "name": "圖書室閱讀坐墊區",
     "group": "圖書館與特色教室",
     "floor": "2F",
-    "px": 760.08,
-    "py": 288.08,
-    "x": 64.5,
+    "px": 756.08,
+    "py": 288.81,
+    "x": 63.46,
     "y": 6.8,
-    "z": 12.5,
+    "z": 12.69,
     "localPano": "./pano/spot-61.jpg?v=fsps2026",
     "thumb": "./pano/thumbs/spot-61.jpg?v=fsps2026",
     "tourScene": "28-03",
